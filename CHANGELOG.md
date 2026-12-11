@@ -2,6 +2,11 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.3.1 – 2026-12
+
+- Package name shown after installation is now “Course Manager” in all languages
+  (matches the Joomla Extensions Directory entry).
+
 ## 1.3.0 – 2026-12
 
 First public release.
