@@ -1,0 +1,10 @@
+DROP TABLE IF EXISTS `#__coursemanager_rate_limits`;
+DROP TABLE IF EXISTS `#__coursemanager_booking_tokens`;
+DROP TABLE IF EXISTS `#__coursemanager_bookings`;
+DROP TABLE IF EXISTS `#__coursemanager_participants`;
+DROP TABLE IF EXISTS `#__coursemanager_dates`;
+DROP TABLE IF EXISTS `#__coursemanager_trainers`;
+DROP TABLE IF EXISTS `#__coursemanager_courses`;
+DROP TABLE IF EXISTS `#__coursemanager_mail_templates`;
+DROP TABLE IF EXISTS `#__coursemanager_date_costs`;
+DROP TABLE IF EXISTS `#__coursemanager_import_map`;

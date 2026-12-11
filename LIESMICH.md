@@ -1,0 +1,239 @@
+# Kursverwaltung für Joomla 6 (Course Manager)
+
+Kurs- und Buchungsverwaltung für Joomla: Termine veröffentlichen, Besucher online buchen lassen,
+Buchungen, Wartelisten und Zahlungen verwalten und Einnahmen und Kosten im Blick behalten.
+
+Die Kursverwaltung ist ein Paket aus drei Erweiterungen, die zusammenarbeiten:
+
+| Erweiterung | Aufgabe |
+|---|---|
+| **Komponente** `com_coursemanager` | Verwaltung im Backend, öffentliche Terminliste mit Buchung, Storno-Seite, Verwalter-Bereich im Frontend |
+| **Modul** `mod_coursemanager` | Terminliste mit Buchung an einer Template-Position |
+| **Inhalts-Plugin** `plg_content_coursemanager` | Terminliste mit Buchung in Beiträgen über `{coursemanager}` |
+
+Modul und Plugin haben keine eigene Buchungslogik, sie nutzen die Komponente. Deshalb verhalten
+sich alle Einbindungen gleich, und mehrere Listen mit verschiedenen Filtern können auf einer Seite
+stehen.
+
+## Funktionen
+
+**Für Besucher**
+- Liste der kommenden Termine mit Live-Suche, freien Plätzen, Preis, Ort und Kursbeschreibung.
+- Buchung in einem Dialog: Name, E-Mail, Telefon (optional), Datenschutz-Häkchen. Kein Konto
+  nötig.
+- Platz frei → Buchung sofort bestätigt. Termin voll oder Anmeldeschluss vorbei → Eintrag auf der
+  Warteliste.
+- Bestätigungsmail mit persönlichem Storno-Link. Stornieren geht bis zum Anmeldeschluss (ohne
+  Anmeldeschluss bis Terminbeginn).
+- Barrierearm (Tastatur, Screenreader, Fokusführung im Dialog) und für Handys geeignet.
+
+**Für Kursverwalter (Backend)**
+- Kurse, Termine, Trainer, Buchungen, Teilnehmer.
+- Termine mit Platzzahl (leer = unbegrenzt), Preis, Anmeldeschluss, Ort, Trainer, Notizen und
+  beliebig vielen Kostenposten (z. B. Raummiete, Material).
+- Buchungen: Status ändern (offen, bestätigt, Anfrage, Warteliste, storniert), Wartelistenplatz,
+  „Bezahlt am“. Buchungen von Hand eintragen, z. B. bei telefonischer Anmeldung (ohne Mails).
+- Übersicht mit Kennzahlen und den neuesten Buchungen.
+- Finanzübersicht je Jahr: durchgeführte Termine, bestätigte Buchungen, erwartete und bezahlte
+  Einnahmen, offene Beträge, Kosten, Ergebnis. CSV-Export für die Buchhaltung (öffnet direkt in
+  Excel).
+- Mail-Vorlagen für Teilnehmer-Mail, Verwalter-Mail und „Platz frei“-Mail, mit Platzhaltern.
+- Teilnehmer anonymisieren: Name, E-Mail und Telefon werden entfernt, Buchungen und Zahlungen
+  bleiben.
+- Import vorhandener Daten (siehe unten).
+
+**Für Kursverwalter (Frontend)**
+- Menüeintrag „Kursverwaltung (Verwalter-Bereich)“: Kennzahlen, kommende und vergangene Termine.
+- Teilnehmerliste je Termin mit Kontakt-Links, Statuswechsel, „bezahlt“ und Buchung eintragen.
+  Druckbar (mit Spalte „Anwesend“) und am Handy bedienbar.
+- Liste aller Buchungen mit Suche und Statusfilter.
+
+**Sicherheit**
+- Eine Datenbank-Sperre verhindert Überbuchung, auch bei gleichzeitigen Buchungen.
+- CSRF-Token bei allen schreibenden Aktionen, Honeypot-Feld und Begrenzung je IP gegen Spam.
+- E-Mail-Adressen der Verwalter erscheinen nie in öffentlichen Antworten.
+- Kurse mit Terminen und Termine mit Buchungen lassen sich nicht löschen; beim Löschen von
+  Buchungen und Teilnehmern kommt eine Rückfrage.
+
+## Voraussetzungen
+
+- Joomla 6.2 oder neuer
+- PHP 8.3 oder neuer
+- MySQL oder MariaDB
+- funktionierender Mailversand in der globalen Joomla-Konfiguration
+
+Sprachen: Deutsch (de-DE) und Englisch (en-GB).
+
+## Installation
+
+1. `pkg_coursemanager-<version>.zip` herunterladen.
+2. Im Joomla-Backend **System → Installieren → Erweiterungen** öffnen und die ZIP-Datei hochladen.
+3. Das Paket installiert Komponente, Modul und Inhalts-Plugin. Außerdem
+   - legt es die Benutzergruppe **Course Managers** an (unter „Registered“), mit Backend-Login und
+     allen Rechten der Komponente,
+   - aktiviert es das Inhalts-Plugin.
+
+Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
+
+> **Deinstallieren löscht alle Kursdaten** (Kurse, Termine, Buchungen, Teilnehmer). Vorher eine
+> Sicherung machen.
+
+## Einrichtung nach der Installation
+
+1. **Verwalter zuordnen.** Die Konten der Personen, die Kurse betreuen, der Gruppe
+   *Course Managers* zuordnen (**Benutzer → Verwalten**). Sie bekommen die Buchungsmails und
+   dürfen den Verwalter-Bereich nutzen.
+2. **Optionen** (**Komponenten → Kursverwaltung → Optionen**):
+   - *Verwaltergruppe*: Gruppe, deren Mitglieder die Benachrichtigungen bekommen (vorbelegt mit
+     Course Managers).
+   - *Absender-Adresse / Absender-Name / Antwort-an (Reply-To)*: Absender der Buchungsmails (leer =
+     Joomla-Vorgaben).
+   - *Standard-Schlusstext*: Grußzeile der Mails.
+   - *Datenschutzseite*: Menüeintrag der Datenschutzerklärung, verlinkt im Buchungsformular.
+   - *Buchungen pro Stunde und IP*: Spamschutz (Vorgabe 10).
+3. **Inhalte anlegen:** Trainer, Kurse, dann Termine.
+4. **Mail-Vorlagen** (**Kursverwaltung → Mail-Vorlagen**): Texte anpassen. In die
+   Teilnehmer-Vorlage `{{cancel_link}}` einfügen, damit Besucher stornieren können.
+5. **Öffentliche Seite:** Menüeintrag vom Typ **Kursverwaltung → Terminliste mit Buchung**
+   anlegen.
+6. **Verwalter-Bereich (optional):** Menüeintrag vom Typ
+   **Kursverwaltung → Kursverwaltung (Verwalter-Bereich)** anlegen, am besten in einem Menü, das
+   nur angemeldete Benutzer sehen.
+
+## Terminliste einbinden
+
+### Menüeintrag „Terminliste mit Buchung“
+
+| Option | Bedeutung |
+|---|---|
+| Kurse | Nur Termine dieser Kurse (leer = alle aktiven Kurse) |
+| Suche vorbelegen | Suchfeld mit diesem Text vorausfüllen |
+| Anzahl Termine | Höchstens so viele Termine (0 = alle) |
+| Eingebettete Darstellung | Transparente Darstellung ohne Hintergrund |
+| Button-Texte | Eigene Texte für „Buchen“ und „Warteliste“ |
+
+Auch der URL-Parameter `?search=…` füllt die Suche vor.
+
+### Modul
+
+**Inhalt → Site-Module → Neu → Kursverwaltung – Terminliste.** Dieselben Optionen wie beim
+Menüeintrag. Der Modul-Cache ist immer aus, damit die freien Plätze stimmen.
+
+### Inhalts-Plugin
+
+Platzhalter in einen Beitrag schreiben:
+
+```
+{coursemanager}
+{coursemanager search="Yoga" limit="3"}
+{coursemanager courses="3,5" book="Anmelden" waitlist="Auf die Warteliste" embed="1"}
+```
+
+| Attribut | Bedeutung |
+|---|---|
+| `search` | Suche vorbelegen |
+| `courses` | Kurs-IDs, mit Komma getrennt |
+| `limit` | Anzahl Termine |
+| `book`, `waitlist` | Button-Texte |
+| `embed` | `1` = ohne Hintergrund |
+
+In den Plugin-Optionen lässt sich ein zweiter Platzhaltername festlegen, z. B. `kurse` für
+`{kurse …}`.
+
+## Buchungsregeln
+
+| Status | Belegt einen Platz | Gesetzt durch |
+|---|---|---|
+| Bestätigt | ja | öffentliche Buchung mit freiem Platz oder Verwalter |
+| Offen | ja | Verwalter (und importierte Daten) |
+| Warteliste | nein | öffentliche Buchung bei vollem Termin oder nach Anmeldeschluss, oder Verwalter |
+| Anfrage | nein | Verwalter (und importierte Daten) |
+| Storniert | nein | Besucher über den Storno-Link oder Verwalter |
+
+- Freie Plätze = Platzzahl − (bestätigt + offen).
+- Ohne Anmeldeschluss gilt der Terminbeginn als Anmeldeschluss.
+- Vergangene Termine und Termine inaktiver Kurse werden öffentlich nicht angezeigt.
+- Mails gehen bei öffentlichen Buchungen raus (Teilnehmer + Verwalter + Trainer des Termins) und
+  bei Storno über den Link („Platz frei“ an die Verwalter). Statuswechsel durch Verwalter
+  verschicken keine Mails. Ein Mailfehler bricht nie eine Buchung ab; Fehler stehen in
+  `administrator/logs/com_coursemanager.php`.
+- Kein automatisches Nachrücken von der Warteliste: Verwalter entscheiden, wer einen frei
+  gewordenen Platz bekommt.
+
+## Platzhalter in Mails
+
+`{{participant_name}}`, `{{participant_email}}`, `{{participant_phone}}`, `{{course_title}}`,
+`{{course_location}}`, `{{trainer_name}}`, `{{start_at}}`, `{{end_at}}`, `{{status_label}}`,
+`{{cancel_link}}` (Teilnehmer-Mail), `{{open_requests}}` („Platz frei“-Mail), `{{footer}}`.
+
+Die Werte werden HTML-maskiert. Ohne gespeicherte Vorlage wird ein neutraler Standardtext
+verwendet.
+
+## Finanzen
+
+**Kursverwaltung → Finanzen** zeigt ein Kalenderjahr:
+
+- *Erwartete Einnahmen* = bestätigte Buchungen × Terminpreis
+- *Bezahlte Einnahmen* = Buchungen mit „Bezahlt am“ × Terminpreis
+- *Offen* = erwartet − bezahlt
+- *Ausgaben* = Summe der Kostenposten der Termine
+- *Ergebnis* = bezahlte Einnahmen − Ausgaben
+- *Durchgeführt* = Termine, deren Beginn vorbei ist und die nicht abgesagt sind
+
+Der CSV-Export nutzt Semikolon, Dezimalkomma und UTF-8 mit BOM.
+
+## Datenschutz
+
+- Jede Buchung legt einen eigenen Teilnehmer-Datensatz an. Teilnehmer werden nicht per E-Mail
+  zusammengeführt (eine Adresse wird oft für mehrere Personen genutzt).
+- **Anonymisieren** entfernt Name, E-Mail und Telefon und macht Storno-Links ungültig, behält die
+  Buchung aber für die Buchhaltung. **Löschen** entfernt den Teilnehmer samt aller Buchungen.
+- IP-Adressen für die Spam-Begrenzung werden nur als verschlüsselter Hash gespeichert und nach
+  einem Tag gelöscht.
+
+## Import
+
+**Kursverwaltung → Import** liest eine JSON-Datei im Format `coursemanager-import`, Version 1.
+Zuerst mit „Nur prüfen“ einen Probelauf machen.
+
+- Vorhandene Daten werden nie geändert oder gelöscht; importierte Datensätze bekommen neue IDs.
+- Die Zuordnung alte → neue ID wird je `source` gespeichert. Ein erneuter Import derselben Quelle
+  übernimmt nur, was noch fehlt; ein neuerer Export lässt sich also beim Umstieg ohne Dubletten
+  nachziehen.
+- Alles oder nichts: Bei einem Fehler wird nichts gespeichert.
+- Zeiten werden aus `timezone` nach UTC umgerechnet.
+- Mail-Vorlagen werden nur für Typen übernommen, für die es noch keine Vorlage gibt.
+- Option „Offene Buchungen als bestätigt übernehmen“.
+
+Ein vollständiges Beispiel der Datei steht in der englischen `README.md` (Abschnitt *Import*).
+Kurz:
+
+- `id`-Werte sind die IDs des Quellsystems und dienen nur für Verweise und die Zuordnung.
+- Datum/Zeit: `JJJJ-MM-TT HH:MM:SS` in `timezone`; `null` oder `0000-00-00…` = leer.
+- Termin-`status`: `active`, `inactive`, `cancelled`. Buchungs-`status`: `offen`, `bestaetigt`,
+  `anfrage`, `warteliste`, `storniert`.
+- Vorlagen-`type`: `participant`, `admin`, `slot_freed`.
+
+## Ausgabe anpassen
+
+Template-Overrides werden unterstützt:
+
+- Terminliste (alle drei Einbindungen): `templates/<template>/html/layouts/com_coursemanager/datelist.php`
+- Ansichten: `templates/<template>/html/com_coursemanager/<ansicht>/…`
+- Modul: `templates/<template>/html/mod_coursemanager/default.php`
+
+Styles: `media/com_coursemanager/css/datelist.css` und `manage.css` (über den Media-Ordner des
+Templates überschreibbar).
+
+## Rechte
+
+Die Komponente nutzt die Joomla-Rechte (Optionen → Berechtigungen). Die Gruppe Course Managers
+bekommt bei der Installation alle Aktionen; spätere Änderungen bleiben bei Updates erhalten. Den
+Verwalter-Bereich im Frontend dürfen die Verwaltergruppe und Benutzer mit dem Recht
+„Administrationszugriff“ für die Komponente nutzen.
+
+## Lizenz
+
+GNU General Public License Version 2 oder später, siehe `LICENSE.txt`.
+
+© 2026 CourseManager Contributors

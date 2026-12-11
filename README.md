@@ -1,0 +1,280 @@
+# Course Manager for Joomla 6
+
+Course and booking management for Joomla: publish your course dates, let visitors book online,
+manage bookings, waiting lists and payments, and keep track of income and costs.
+
+Course Manager is a package of three extensions that work together:
+
+| Extension | What it does |
+|---|---|
+| **Component** `com_coursemanager` | Backend administration, public date list with booking, cancellation page, manager area in the frontend |
+| **Module** `mod_coursemanager` | Shows the date list with booking at a template position |
+| **Content plugin** `plg_content_coursemanager` | Shows the date list with booking inside articles via `{coursemanager}` |
+
+Module and plugin contain no booking logic of their own. They use the component, so every
+embedding behaves exactly the same, and several lists with different filters can appear on one
+page.
+
+## Features
+
+**For visitors**
+- List of upcoming dates with live search, free places, price, location and course description.
+- Booking in a dialog: name, email, optional phone, privacy checkbox. No account needed.
+- Free place → booking is confirmed immediately. Date full or registration deadline passed →
+  registration on the waiting list.
+- Confirmation email with a personal cancellation link. Cancelling is possible until the
+  registration deadline (or until the start of the date).
+- Accessible (keyboard, screen readers, focus handling in dialogs) and responsive.
+
+**For course managers (backend)**
+- Courses, dates, trainers, bookings, participants.
+- Dates with capacity (empty = unlimited), price, registration deadline, location, trainer,
+  notes and any number of cost items (e.g. room rent, material).
+- Bookings: change status (open, confirmed, request, waiting list, cancelled), waiting list
+  position, “paid on” date. Manual bookings for phone registrations (no emails sent).
+- Dashboard with key figures and the newest bookings.
+- Financial overview per year: dates held, confirmed bookings, expected and paid income, open
+  amounts, costs, result. CSV export for the bookkeeping (opens directly in Excel).
+- Email templates for participant mail, manager mail and “place available” mail, with
+  placeholders.
+- Participants can be anonymised: name, email and phone are removed, bookings and payments stay.
+- Import of existing data (see below).
+
+**For course managers (frontend)**
+- Menu item “Course management (manager area)”: key figures, upcoming and past dates.
+- Participant list per date with contact links, status change, “mark as paid” and manual
+  booking. Printable (with a “present” column) and usable on a phone.
+- List of all bookings with search and status filter.
+
+**Security**
+- Overbooking is prevented by a database lock, even with simultaneous bookings.
+- CSRF tokens on all write actions, honeypot field and rate limit per IP against spam.
+- Email addresses of managers are never shown in public responses.
+- Deleting courses with dates or dates with bookings is refused; deleting bookings and
+  participants asks for confirmation.
+
+## Requirements
+
+- Joomla 6.2 or newer
+- PHP 8.3 or newer
+- MySQL or MariaDB
+- Working email delivery in the global Joomla configuration
+
+Languages: English (en-GB) and German (de-DE).
+
+## Installation
+
+1. Download `pkg_coursemanager-<version>.zip`.
+2. In the Joomla backend open **System → Install → Extensions** and upload the ZIP file.
+3. The package installs the component, the module and the content plugin. It also
+   - creates the user group **Course Managers** (below “Registered”) with backend login and all
+     permissions of the component,
+   - enables the content plugin.
+
+Updates are installed the same way; data and settings are kept.
+
+> **Uninstalling deletes all course data** (courses, dates, bookings, participants). Make a
+> backup first.
+
+## Setup after installation
+
+1. **Assign managers.** Add the accounts of the people who manage courses to the group
+   *Course Managers* (**Users → Manage**). They receive the booking notifications and may use
+   the manager area.
+2. **Options** (**Components → Course Manager → Options**):
+   - *Manager group*: the group whose members receive notifications (preset to Course Managers).
+   - *From address / From name / Reply-To*: sender of the booking emails (empty = Joomla
+     defaults).
+   - *Default closing text*: closing line of the emails.
+   - *Privacy page*: menu item of your privacy policy, linked in the booking form.
+   - *Bookings per hour and IP*: spam protection (default 10).
+3. **Create content:** trainers, courses, then dates.
+4. **Email templates** (**Course Manager → Mail Templates**): adapt the texts. Put
+   `{{cancel_link}}` into the participant template so visitors can cancel.
+5. **Public page:** create a menu item of type **Course Manager → Date list with booking**.
+6. **Manager area (optional):** create a menu item of type
+   **Course Manager → Course management (manager area)**, ideally in a menu that is only visible
+   to logged-in users.
+
+## Showing the date list
+
+### Menu item “Date list with booking”
+
+| Option | Meaning |
+|---|---|
+| Courses | Only dates of these courses (empty = all active courses) |
+| Preset search | Search field pre-filled with this text |
+| Number of dates | At most this many dates (0 = all) |
+| Embed | Transparent display without background |
+| Button texts | Own texts for the book and waiting list buttons |
+
+The URL parameter `?search=…` pre-fills the search as well.
+
+### Module
+
+**Content → Site Modules → New → Course Manager – date list.** Same options as the menu item.
+The module cache is always off, so free places are always current.
+
+### Content plugin
+
+Write a placeholder into an article:
+
+```
+{coursemanager}
+{coursemanager search="Yoga" limit="3"}
+{coursemanager courses="3,5" book="Sign up" waitlist="Join list" embed="1"}
+```
+
+| Attribute | Meaning |
+|---|---|
+| `search` | Preset search |
+| `courses` | Comma-separated course IDs |
+| `limit` | Number of dates |
+| `book`, `waitlist` | Button texts |
+| `embed` | `1` = without background |
+
+In the plugin options you can define a second placeholder name, e.g. `courses` for
+`{courses …}`.
+
+## Booking rules
+
+| Status | Occupies a place | Set by |
+|---|---|---|
+| Confirmed | yes | public booking with a free place, or manager |
+| Open | yes | manager (and imported data) |
+| Waiting list | no | public booking when full or after the deadline, or manager |
+| Request | no | manager (and imported data) |
+| Cancelled | no | visitor via cancellation link, or manager |
+
+- Free places = capacity − (confirmed + open).
+- Without a registration deadline, the start of the date counts as deadline.
+- Past dates and dates of inactive courses are not shown publicly.
+- Emails are sent for public bookings (participant + managers + trainer of the date) and for
+  cancellations via the link (“place available” to the managers). Status changes by managers
+  send no emails. A failed email never cancels a booking; errors are written to
+  `administrator/logs/com_coursemanager.php`.
+- No automatic move-up from the waiting list: managers decide who gets a freed place.
+
+## Email placeholders
+
+`{{participant_name}}`, `{{participant_email}}`, `{{participant_phone}}`, `{{course_title}}`,
+`{{course_location}}`, `{{trainer_name}}`, `{{start_at}}`, `{{end_at}}`, `{{status_label}}`,
+`{{cancel_link}}` (participant mail), `{{open_requests}}` (“place available” mail), `{{footer}}`.
+
+Values are HTML-escaped. If no template is saved, a neutral default text is used.
+
+## Finance
+
+**Course Manager → Finances** shows one calendar year:
+
+- *Expected income* = confirmed bookings × price of the date
+- *Paid income* = bookings with a “paid on” date × price
+- *Open* = expected − paid
+- *Costs* = sum of the cost items of the dates
+- *Result* = paid income − costs
+- *Held* = dates whose start has passed and that are not cancelled
+
+The CSV export uses semicolons, decimal commas and UTF-8 with BOM.
+
+## Privacy
+
+- Every booking creates its own participant record. Participants are not merged by email
+  (one email address is often used for several people).
+- **Anonymise** removes name, email and phone and invalidates cancellation links, but keeps the
+  booking for the bookkeeping. **Delete** removes the participant including all bookings.
+- IP addresses for the rate limit are stored only as a keyed hash and deleted after one day.
+
+## Import
+
+**Course Manager → Import** reads a JSON file in the format `coursemanager-import`, version 1.
+Use “Check only” for a dry run first.
+
+- Existing data is never changed or deleted; imported records get new IDs.
+- The mapping of old to new IDs is stored per `source`. Importing the same source again only
+  adds records that were not imported yet, so a newer export can be imported at the switch-over
+  without duplicates.
+- All or nothing: on any error nothing is saved.
+- Times are converted from `timezone` to UTC.
+- Email templates are only imported for types that do not have a template yet.
+- Option “Import open bookings as confirmed”.
+
+Example:
+
+```json
+{
+  "format": "coursemanager-import",
+  "version": 1,
+  "source": "old-system",
+  "timezone": "Europe/Berlin",
+  "trainers": [
+    {"id": 1, "name": "Jane Doe", "email": null, "phone": null, "bio": null, "photo_url": null,
+     "state": 1, "created": "2025-01-10 09:00:00", "modified": null}
+  ],
+  "courses": [
+    {"id": 7, "title": "Yoga for beginners", "description": "<p>…</p>", "state": 1,
+     "created": "2025-01-10 09:00:00", "modified": null}
+  ],
+  "dates": [
+    {"id": 12, "course_id": 7, "trainer_id": 1, "start_at": "2025-03-01 10:30:00",
+     "end_at": "2025-03-01 12:00:00", "registration_deadline": "2025-02-22 18:00:00",
+     "location": "Studio", "max_participants": 10, "price": "20.00", "notes": null,
+     "status": "active", "registrations_count": 0, "created": "2025-01-10 09:00:00",
+     "modified": null}
+  ],
+  "participants": [
+    {"id": 100, "name": "John Smith", "email": "john@example.org", "phone": null,
+     "confirmed_at": null, "created": "2025-02-01 08:15:00"}
+  ],
+  "bookings": [
+    {"id": 500, "date_id": 12, "participant_id": 100, "status": "bestaetigt",
+     "waitlist_position": null, "paid_at": null, "created": "2025-02-01 08:15:00",
+     "modified": null}
+  ],
+  "mail_templates": [
+    {"type": "participant", "subject": "Your booking", "body_html": "<p>…</p>",
+     "created": null, "modified": null}
+  ]
+}
+```
+
+- `id` values are the IDs of the source system and only used for references and the mapping.
+- Date/time values: `YYYY-MM-DD HH:MM:SS` in `timezone`; `null` or `0000-00-00…` = empty.
+- Date `status`: `active`, `inactive`, `cancelled`. Booking `status`: `offen` (open),
+  `bestaetigt` (confirmed), `anfrage` (request), `warteliste` (waiting list),
+  `storniert` (cancelled).
+- Template `type`: `participant`, `admin`, `slot_freed`.
+
+## Customising the output
+
+Template overrides are supported:
+
+- Date list (all three embeddings): `templates/<template>/html/layouts/com_coursemanager/datelist.php`
+- Views: `templates/<template>/html/com_coursemanager/<view>/…`
+- Module: `templates/<template>/html/mod_coursemanager/default.php`
+
+Styles: `media/com_coursemanager/css/datelist.css` and `manage.css` (overridable via the
+template's media folder).
+
+## Permissions
+
+The component uses the Joomla permissions (Options → Permissions). The group Course Managers
+receives all actions on installation; changes made later are kept on updates. The manager area
+in the frontend is available to the manager group and to users with the “Access Administration
+Interface” permission of the component.
+
+## License
+
+GNU General Public License version 2 or later, see `LICENSE.txt`.
+
+© 2026 CourseManager Contributors
+
+## Building from source
+
+```
+php build/build.php
+```
+
+Creates `build/dist/pkg_coursemanager-<version>.zip` and `build/dist/updates.xml` (copy the latter
+to the repository root when releasing). Uses the PHP zip extension, otherwise `tar.exe` on Windows.
+
+Issues and pull requests are welcome.

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form addfieldprefix="CourseManager\Component\CourseManager\Administrator\Field">
+    <fieldset name="details">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field name="date_id" type="coursedate" label="COM_COURSEMANAGER_FIELD_DATE_LABEL" required="true" filter="integer">
+            <option value="">COM_COURSEMANAGER_SELECT_DATE</option>
+        </field>
+        <field name="participant_name" type="text" label="COM_COURSEMANAGER_FIELD_PARTICIPANT_NAME_LABEL" required="true" maxlength="200" filter="trim" />
+        <field name="participant_email" type="email" label="COM_COURSEMANAGER_FIELD_EMAIL_LABEL" required="true" validate="email" maxlength="255" filter="string" />
+    </fieldset>
+    <fieldset name="booking">
+        <field name="status" type="list" label="COM_COURSEMANAGER_FIELD_STATUS_LABEL" default="offen" validate="options">
+            <option value="offen">COM_COURSEMANAGER_BOOKING_STATUS_OFFEN</option>
+            <option value="bestaetigt">COM_COURSEMANAGER_BOOKING_STATUS_BESTAETIGT</option>
+            <option value="anfrage">COM_COURSEMANAGER_BOOKING_STATUS_ANFRAGE</option>
+            <option value="warteliste">COM_COURSEMANAGER_BOOKING_STATUS_WARTELISTE</option>
+            <option value="storniert">COM_COURSEMANAGER_BOOKING_STATUS_STORNIERT</option>
+        </field>
+        <field name="paid_at" type="calendar" label="COM_COURSEMANAGER_FIELD_PAID_AT_LABEL" description="COM_COURSEMANAGER_FIELD_PAID_AT_DESC"
+               translateformat="true" showtime="false" filter="user_utc" />
+        <field name="waitlist_position" type="number" label="COM_COURSEMANAGER_FIELD_WAITLIST_POSITION_LABEL" description="COM_COURSEMANAGER_FIELD_WAITLIST_POSITION_DESC" min="1" filter="string" />
+    </fieldset>
+</form>

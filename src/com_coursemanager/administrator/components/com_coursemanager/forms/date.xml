@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <fieldset name="details">
+        <field name="id" type="number" label="JGLOBAL_FIELD_ID_LABEL" default="0" readonly="true" class="readonly" />
+        <field name="course_id" type="sql" key_field="value" value_field="text" label="COM_COURSEMANAGER_FIELD_COURSE_LABEL" required="true" filter="integer"
+               query="SELECT id AS value, title AS text FROM #__coursemanager_courses ORDER BY title">
+            <option value="">COM_COURSEMANAGER_SELECT_COURSE</option>
+        </field>
+        <field name="start_at" type="calendar" label="COM_COURSEMANAGER_FIELD_START_LABEL" required="true"
+               showtime="true" translateformat="true" filter="user_utc" />
+        <field name="end_at" type="calendar" label="COM_COURSEMANAGER_FIELD_END_LABEL"
+               showtime="true" translateformat="true" filter="user_utc" />
+        <field name="status" type="list" label="COM_COURSEMANAGER_FIELD_STATUS_LABEL" default="active" validate="options">
+            <option value="active">COM_COURSEMANAGER_DATE_STATUS_ACTIVE</option>
+            <option value="inactive">COM_COURSEMANAGER_DATE_STATUS_INACTIVE</option>
+            <option value="cancelled">COM_COURSEMANAGER_DATE_STATUS_CANCELLED</option>
+        </field>
+        <field name="trainer_id" type="sql" key_field="value" value_field="text" label="COM_COURSEMANAGER_FIELD_TRAINER_LABEL" filter="integer"
+               query="SELECT id AS value, name AS text FROM #__coursemanager_trainers ORDER BY name">
+            <option value="">COM_COURSEMANAGER_NO_TRAINER</option>
+        </field>
+        <field name="location" type="text" label="COM_COURSEMANAGER_FIELD_LOCATION_LABEL" maxlength="255" filter="trim" />
+    </fieldset>
+    <fieldset name="booking">
+        <field name="max_participants" type="number" label="COM_COURSEMANAGER_FIELD_MAX_PARTICIPANTS_LABEL"
+               description="COM_COURSEMANAGER_FIELD_MAX_PARTICIPANTS_DESC" min="1" filter="string" />
+        <field name="price" type="number" label="COM_COURSEMANAGER_FIELD_PRICE_LABEL"
+               description="COM_COURSEMANAGER_FIELD_PRICE_DESC" min="0" step="0.01" filter="string" />
+        <field name="registrations_count" type="number" label="COM_COURSEMANAGER_FIELD_REGISTRATIONS_COUNT_LABEL"
+               description="COM_COURSEMANAGER_FIELD_REGISTRATIONS_COUNT_DESC" min="0" default="0" filter="integer" />
+        <field name="registration_deadline" type="calendar" label="COM_COURSEMANAGER_FIELD_DEADLINE_LABEL"
+               description="COM_COURSEMANAGER_FIELD_DEADLINE_DESC" showtime="true" translateformat="true" filter="user_utc" />
+        <field name="notes" type="textarea" label="COM_COURSEMANAGER_FIELD_NOTES_LABEL" rows="4" filter="string" />
+    </fieldset>
+    <fieldset name="costs">
+        <field name="costs" type="subform" label="COM_COURSEMANAGER_FIELD_COSTS_LABEL" description="COM_COURSEMANAGER_FIELD_COSTS_DESC"
+               multiple="true" min="0" max="50" buttons="add,remove" layout="joomla.form.field.subform.repeatable-table">
+            <form>
+                <field name="label" type="text" label="COM_COURSEMANAGER_FIELD_COST_LABEL_LABEL" hint="COM_COURSEMANAGER_FIELD_COST_LABEL_HINT" maxlength="200" filter="trim" />
+                <field name="amount" type="number" label="COM_COURSEMANAGER_FIELD_COST_AMOUNT_LABEL" min="0" step="0.01" filter="string" />
+            </form>
+        </field>
+    </fieldset>
+    <fieldset name="audit">
+        <field name="checked_out" type="hidden" filter="unset" />
+        <field name="checked_out_time" type="hidden" filter="unset" />
+    </fieldset>
+</form>

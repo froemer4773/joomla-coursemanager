@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form addfieldprefix="CourseManager\Component\CourseManager\Administrator\Field">
+    <fields name="filter">
+        <field name="search" type="text" inputmode="search" label="COM_COURSEMANAGER_FILTER_SEARCH_LABEL" description="COM_COURSEMANAGER_FILTER_SEARCH_BOOKINGS_DESC" hint="JSEARCH_FILTER" />
+        <field name="status" type="list" label="COM_COURSEMANAGER_FIELD_STATUS_LABEL" onchange="this.form.submit();">
+            <option value="">COM_COURSEMANAGER_FILTER_SELECT_STATUS</option>
+            <option value="offen">COM_COURSEMANAGER_BOOKING_STATUS_OFFEN</option>
+            <option value="bestaetigt">COM_COURSEMANAGER_BOOKING_STATUS_BESTAETIGT</option>
+            <option value="anfrage">COM_COURSEMANAGER_BOOKING_STATUS_ANFRAGE</option>
+            <option value="warteliste">COM_COURSEMANAGER_BOOKING_STATUS_WARTELISTE</option>
+            <option value="storniert">COM_COURSEMANAGER_BOOKING_STATUS_STORNIERT</option>
+        </field>
+        <field name="paid" type="list" label="COM_COURSEMANAGER_FIELD_PAID_LABEL" onchange="this.form.submit();">
+            <option value="">COM_COURSEMANAGER_FILTER_SELECT_PAID</option>
+            <option value="1">COM_COURSEMANAGER_PAID_YES</option>
+            <option value="0">COM_COURSEMANAGER_PAID_NO</option>
+        </field>
+        <field name="course_id" type="sql" key_field="value" value_field="text" label="COM_COURSEMANAGER_FIELD_COURSE_LABEL" onchange="this.form.submit();"
+               query="SELECT id AS value, title AS text FROM #__coursemanager_courses ORDER BY title">
+            <option value="">COM_COURSEMANAGER_FILTER_SELECT_COURSE</option>
+        </field>
+        <field name="date_id" type="coursedate" label="COM_COURSEMANAGER_FIELD_DATE_LABEL" onchange="this.form.submit();">
+            <option value="">COM_COURSEMANAGER_FILTER_SELECT_DATE</option>
+        </field>
+    </fields>
+    <fields name="list">
+        <field name="fullordering" type="list" label="JGLOBAL_SORT_BY" default="a.created DESC" onchange="this.form.submit();" validate="options">
+            <option value="">JGLOBAL_SORT_BY</option>
+            <option value="a.created DESC">COM_COURSEMANAGER_SORT_NEWEST</option>
+            <option value="a.created ASC">COM_COURSEMANAGER_SORT_OLDEST</option>
+            <option value="d.start_at ASC">COM_COURSEMANAGER_SORT_START_ASC</option>
+            <option value="d.start_at DESC">COM_COURSEMANAGER_SORT_START_DESC</option>
+            <option value="p.name ASC">COM_COURSEMANAGER_SORT_NAME_ASC</option>
+            <option value="p.name DESC">COM_COURSEMANAGER_SORT_NAME_DESC</option>
+            <option value="a.status ASC">JSTATUS_ASC</option>
+            <option value="a.status DESC">JSTATUS_DESC</option>
+        </field>
+        <field name="limit" type="limitbox" label="JGLOBAL_LIST_LIMIT" default="25" onchange="this.form.submit();" />
+    </fields>
+</form>

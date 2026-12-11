@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <fieldset name="details">
+        <field name="id" type="number" label="JGLOBAL_FIELD_ID_LABEL" default="0" readonly="true" class="readonly" />
+        <field name="name" type="text" label="COM_COURSEMANAGER_FIELD_NAME_LABEL" required="true" maxlength="200" filter="trim" />
+        <field name="email" type="email" label="COM_COURSEMANAGER_FIELD_EMAIL_LABEL" required="true" validate="email" maxlength="255" filter="string" />
+        <field name="confirmed_at" type="calendar" label="COM_COURSEMANAGER_FIELD_CONFIRMED_AT_LABEL" showtime="true" translateformat="true" filter="user_utc" />
+    </fieldset>
+</form>

@@ -1,0 +1,26 @@
+/* com_coursemanager: public date list */
+.cm-datelist .cm-table th,
+.cm-datelist .cm-table td { vertical-align: middle; }
+.cm-datelist .cm-action { text-align: end; white-space: nowrap; }
+.cm-datelist .cm-info { padding: 0 .25rem; vertical-align: baseline; }
+.cm-datelist .cm-status:empty { display: none; }
+.cm-datelist .cm-status { margin-bottom: 1rem; }
+.cm-datelist .cm-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.cm-datelist.cm-embed,
+.cm-datelist.cm-embed .cm-table { background: transparent; --bs-table-bg: transparent; }
+
+.cm-dialog { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); border: 0; border-radius: .5rem; padding: 1.25rem; box-shadow: 0 .5rem 2rem rgba(0, 0, 0, .3); }
+.cm-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.cm-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.cm-dialog-header h2 { margin: 0; }
+.cm-dialog-footer { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+.cm-info-text { white-space: pre-line; }
+
+@media (max-width: 40em) {
+  .cm-datelist .cm-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cm-datelist .cm-table tr { display: block; border-bottom: 1px solid var(--bs-border-color, #dee2e6); padding: .5rem 0; }
+  .cm-datelist .cm-table th,
+  .cm-datelist .cm-table td { display: block; border: 0; padding: .15rem 0; }
+  .cm-datelist .cm-table td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; }
+  .cm-datelist .cm-action { text-align: start; padding-top: .5rem; }
+}

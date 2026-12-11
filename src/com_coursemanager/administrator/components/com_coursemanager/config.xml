@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <fieldset name="mail" label="COM_COURSEMANAGER_CONFIG_MAIL_LABEL">
+        <field name="mail_from_email" type="email" label="COM_COURSEMANAGER_CONFIG_MAIL_FROM_EMAIL_LABEL" description="COM_COURSEMANAGER_CONFIG_MAIL_FROM_EMAIL_DESC" validate="email" filter="string" />
+        <field name="mail_from_name" type="text" label="COM_COURSEMANAGER_CONFIG_MAIL_FROM_NAME_LABEL" description="COM_COURSEMANAGER_CONFIG_MAIL_FROM_NAME_DESC" filter="string" />
+        <field name="mail_reply_to" type="email" label="COM_COURSEMANAGER_CONFIG_MAIL_REPLY_TO_LABEL" validate="email" filter="string" />
+        <field name="manager_group" type="usergrouplist" label="COM_COURSEMANAGER_CONFIG_MANAGER_GROUP_LABEL" description="COM_COURSEMANAGER_CONFIG_MANAGER_GROUP_DESC" filter="integer">
+            <option value="">JSELECT</option>
+        </field>
+        <field name="mail_default_footer" type="editor" label="COM_COURSEMANAGER_CONFIG_MAIL_DEFAULT_FOOTER_LABEL" description="COM_COURSEMANAGER_CONFIG_MAIL_DEFAULT_FOOTER_DESC" filter="safehtml" buttons="false" />
+    </fieldset>
+    <fieldset name="booking" label="COM_COURSEMANAGER_CONFIG_BOOKING_LABEL">
+        <field name="privacy_menuitem" type="menuitem" label="COM_COURSEMANAGER_CONFIG_PRIVACY_MENUITEM_LABEL" description="COM_COURSEMANAGER_CONFIG_PRIVACY_MENUITEM_DESC" required="true">
+            <option value="">JSELECT</option>
+        </field>
+        <field name="rate_limit_per_hour" type="number" label="COM_COURSEMANAGER_CONFIG_RATE_LIMIT_LABEL" description="COM_COURSEMANAGER_CONFIG_RATE_LIMIT_DESC" default="10" min="1" max="1000" filter="integer" />
+    </fieldset>
+    <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
+        <field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" component="com_coursemanager" filter="rules" section="component" validate="rules" />
+    </fieldset>
+</config>

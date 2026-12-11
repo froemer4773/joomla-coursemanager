@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" method="upgrade">
+    <name>com_coursemanager</name>
+    <author>CourseManager Contributors</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>(C) 2026 CourseManager Contributors</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <version>1.3.0</version>
+    <description>COM_COURSEMANAGER_XML_DESCRIPTION</description>
+    <namespace path="src">CourseManager\Component\CourseManager</namespace>
+
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+        </sql>
+    </install>
+    <uninstall>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+        </sql>
+    </uninstall>
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+        </schemas>
+    </update>
+
+    <files folder="components/com_coursemanager">
+        <folder>language</folder>
+        <folder>layouts</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+    </files>
+
+    <media destination="com_coursemanager" folder="media/com_coursemanager">
+        <filename>joomla.asset.json</filename>
+        <folder>css</folder>
+        <folder>js</folder>
+    </media>
+
+    <administration>
+        <menu img="class:calendar">COM_COURSEMANAGER</menu>
+        <submenu>
+            <menu link="option=com_coursemanager&amp;view=dashboard">COM_COURSEMANAGER_MENU_DASHBOARD</menu>
+            <menu link="option=com_coursemanager&amp;view=courses">COM_COURSEMANAGER_MENU_COURSES</menu>
+            <menu link="option=com_coursemanager&amp;view=dates">COM_COURSEMANAGER_MENU_DATES</menu>
+            <menu link="option=com_coursemanager&amp;view=bookings">COM_COURSEMANAGER_MENU_BOOKINGS</menu>
+            <menu link="option=com_coursemanager&amp;view=participants">COM_COURSEMANAGER_MENU_PARTICIPANTS</menu>
+            <menu link="option=com_coursemanager&amp;view=trainers">COM_COURSEMANAGER_MENU_TRAINERS</menu>
+            <menu link="option=com_coursemanager&amp;view=finance">COM_COURSEMANAGER_MENU_FINANCE</menu>
+            <menu link="option=com_coursemanager&amp;view=mailtemplates">COM_COURSEMANAGER_MENU_MAILTEMPLATES</menu>
+            <menu link="option=com_coursemanager&amp;view=import">COM_COURSEMANAGER_MENU_IMPORT</menu>
+        </submenu>
+        <files folder="administrator/components/com_coursemanager">
+            <filename>access.xml</filename>
+            <filename>config.xml</filename>
+            <folder>forms</folder>
+            <folder>language</folder>
+            <folder>services</folder>
+            <folder>sql</folder>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+        </files>
+    </administration>
+</extension>

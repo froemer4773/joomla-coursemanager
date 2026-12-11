@@ -1,0 +1,116 @@
+<?php
+
+/**
+ * @package     com_coursemanager
+ * @copyright   (C) 2026 CourseManager Contributors
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace CourseManager\Component\CourseManager\Site\Helper;
+
+\defined('_JEXEC') or die;
+
+use CourseManager\Component\CourseManager\Administrator\Helper\Format;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\FileLayout;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
+
+/**
+ * Renders date list plus booking dialog. Shared by menu item, module and content plugin (PRD §7.2),
+ * so every embedding uses the same model and markup and can appear several times per page.
+ */
+final class DateListRenderer
+{
+    private static int $instance = 0;
+
+    /**
+     * @param array{course_ids?: list<int>, limit?: int, search?: string, embed?: bool, book_label?: string, waitlist_label?: string} $options
+     */
+    public static function render(array $options = []): string
+    {
+        self::loadLanguage();
+
+        $app = Factory::getApplication();
+
+        /** @var \CourseManager\Component\CourseManager\Site\Model\DatesModel $model */
+        $model = $app->bootComponent('com_coursemanager')->getMVCFactory()->createModel('Dates', 'Site', ['ignore_request' => true]);
+        $items = $model->getDates($options['course_ids'] ?? [], (int) ($options['limit'] ?? 0));
+
+        $wa = $app->getDocument()->getWebAssetManager();
+        $wa->getRegistry()->addExtensionRegistryFile('com_coursemanager');
+        $wa->useStyle('com_coursemanager.datelist')->useScript('com_coursemanager.datelist');
+
+        $params      = ComponentHelper::getParams('com_coursemanager');
+        $privacyItem = (int) $params->get('privacy_menuitem', 0);
+
+        $data = [
+            'id'           => 'cm-datelist-' . ++self::$instance,
+            'items'        => $items,
+            'search'       => trim((string) ($options['search'] ?? '')),
+            'embed'        => !empty($options['embed']),
+            'bookLabel'    => trim((string) ($options['book_label'] ?? '')) ?: Text::_('COM_COURSEMANAGER_BOOK'),
+            'waitlistLabel' => trim((string) ($options['waitlist_label'] ?? '')) ?: Text::_('COM_COURSEMANAGER_WAITLIST'),
+            'privacyUrl'   => $privacyItem > 0 ? Route::_('index.php?Itemid=' . $privacyItem) : '',
+            'action'       => Route::_('index.php?option=com_coursemanager&task=booking.submit'),
+            'return'       => base64_encode(Uri::getInstance()->toString()),
+            'itemId'       => (int) $app->getInput()->getInt('Itemid', 0),
+        ];
+
+        $layout = new FileLayout('datelist', JPATH_SITE . '/components/com_coursemanager/layouts', ['component' => 'com_coursemanager']);
+
+        return $layout->render($data);
+    }
+
+    /**
+     * Site texts plus the shared texts of the backend file (status labels, validation messages).
+     */
+    public static function loadLanguage(): void
+    {
+        $language = Factory::getApplication()->getLanguage();
+        $language->load('com_coursemanager', JPATH_ADMINISTRATOR . '/components/com_coursemanager')
+            || $language->load('com_coursemanager', JPATH_ADMINISTRATOR);
+        $language->load('com_coursemanager', JPATH_SITE . '/components/com_coursemanager', null, true)
+            || $language->load('com_coursemanager', JPATH_SITE, null, true);
+    }
+
+    /**
+     * "unbegrenzt" or "3/10 frei".
+     */
+    public static function slotsText(object $date): string
+    {
+        if ($date->max_participants === null) {
+            return Text::_('COM_COURSEMANAGER_SLOTS_UNLIMITED');
+        }
+
+        return Text::sprintf('COM_COURSEMANAGER_SLOTS_FREE', $date->available_slots, $date->max_participants);
+    }
+
+    /**
+     * State of one row after a booking, for the script.
+     *
+     * @return array{id: int, slots: string, waitlist: bool}
+     */
+    public static function rowState(object $date): array
+    {
+        return ['id' => (int) $date->id, 'slots' => self::slotsText($date), 'waitlist' => (bool) $date->waitlist_only];
+    }
+
+    /**
+     * Lower-case text the live search runs over (PRD §7.1).
+     */
+    public static function searchText(object $date): string
+    {
+        return mb_strtolower(implode(' ', [
+            $date->course_title,
+            $date->description_text,
+            Format::dateTime($date->start_at),
+            Format::dateTime($date->end_at),
+            (string) $date->location,
+            self::slotsText($date),
+            Format::price($date->price),
+        ]));
+    }
+}

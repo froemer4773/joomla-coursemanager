@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <fields name="filter">
+        <field name="search" type="text" inputmode="search" label="COM_COURSEMANAGER_FILTER_SEARCH_LABEL" description="COM_COURSEMANAGER_FILTER_SEARCH_TRAINERS_DESC" hint="JSEARCH_FILTER" />
+        <field name="state" type="list" label="COM_COURSEMANAGER_FIELD_ACTIVE_LABEL" onchange="this.form.submit();">
+            <option value="">COM_COURSEMANAGER_FILTER_SELECT_STATE</option>
+            <option value="1">COM_COURSEMANAGER_ACTIVE</option>
+            <option value="0">COM_COURSEMANAGER_INACTIVE</option>
+        </field>
+    </fields>
+    <fields name="list">
+        <field name="fullordering" type="list" label="JGLOBAL_SORT_BY" default="a.name ASC" onchange="this.form.submit();" validate="options">
+            <option value="">JGLOBAL_SORT_BY</option>
+            <option value="a.name ASC">COM_COURSEMANAGER_SORT_NAME_ASC</option>
+            <option value="a.name DESC">COM_COURSEMANAGER_SORT_NAME_DESC</option>
+            <option value="a.state ASC">JSTATUS_ASC</option>
+            <option value="a.state DESC">JSTATUS_DESC</option>
+            <option value="a.id ASC">JGRID_HEADING_ID_ASC</option>
+            <option value="a.id DESC">JGRID_HEADING_ID_DESC</option>
+        </field>
+        <field name="limit" type="limitbox" label="JGLOBAL_LIST_LIMIT" default="25" onchange="this.form.submit();" />
+    </fields>
+</form>

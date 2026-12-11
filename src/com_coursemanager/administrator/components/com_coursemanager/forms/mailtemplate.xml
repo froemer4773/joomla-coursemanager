@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <fieldset name="details">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field name="template_type" type="list" label="COM_COURSEMANAGER_FIELD_TEMPLATE_TYPE_LABEL" required="true" validate="options">
+            <option value="participant">COM_COURSEMANAGER_MAILTEMPLATE_TYPE_PARTICIPANT</option>
+            <option value="admin">COM_COURSEMANAGER_MAILTEMPLATE_TYPE_ADMIN</option>
+            <option value="slot_freed">COM_COURSEMANAGER_MAILTEMPLATE_TYPE_SLOT_FREED</option>
+        </field>
+        <field name="subject" type="text" label="COM_COURSEMANAGER_FIELD_SUBJECT_LABEL" required="true" maxlength="255" filter="trim" />
+        <field name="body_html" type="editor" label="COM_COURSEMANAGER_FIELD_BODY_LABEL" description="COM_COURSEMANAGER_FIELD_BODY_DESC" required="true" height="420" buttons="false" filter="\Joomla\CMS\Component\ComponentHelper::filterText" />
+    </fieldset>
+</form>

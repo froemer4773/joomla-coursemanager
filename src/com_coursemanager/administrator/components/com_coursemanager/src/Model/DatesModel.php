@@ -1,0 +1,125 @@
+<?php
+
+/**
+ * @package     com_coursemanager
+ * @copyright   (C) 2026 CourseManager Contributors
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace CourseManager\Component\CourseManager\Administrator\Model;
+
+\defined('_JEXEC') or die;
+
+use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
+use Joomla\CMS\MVC\Model\ListModel;
+use Joomla\Database\DatabaseQuery;
+use Joomla\Database\ParameterType;
+use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
+
+/**
+ * List of course dates (PRD §5.3). Default ordering: start ascending.
+ * "booked_count" follows the unified counting rule (offen + bestaetigt, PRD §14.2).
+ */
+class DatesModel extends ListModel
+{
+    public function __construct($config = [], ?MVCFactoryInterface $factory = null)
+    {
+        if (empty($config['filter_fields'])) {
+            $config['filter_fields'] = [
+                'id', 'a.id',
+                'start_at', 'a.start_at',
+                'end_at', 'a.end_at',
+                'status', 'a.status',
+                'location', 'a.location',
+                'max_participants', 'a.max_participants',
+                'price', 'a.price',
+                'registration_deadline', 'a.registration_deadline',
+                'course_title', 'c.title',
+                'trainer_name', 't.name',
+                'booked_count',
+                'course_id',
+            ];
+        }
+
+        parent::__construct($config, $factory);
+    }
+
+    protected function populateState($ordering = 'a.start_at', $direction = 'ASC'): void
+    {
+        parent::populateState($ordering, $direction);
+    }
+
+    protected function getStoreId($id = ''): string
+    {
+        $id .= ':' . $this->getState('filter.search');
+        $id .= ':' . $this->getState('filter.status');
+        $id .= ':' . $this->getState('filter.course_id');
+
+        return parent::getStoreId($id);
+    }
+
+    protected function getListQuery(): DatabaseQuery
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery();
+
+        $booked = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__coursemanager_bookings', 'b'))
+            ->where($db->quoteName('b.date_id') . ' = ' . $db->quoteName('a.id'))
+            ->where($db->quoteName('b.status') . ' IN (' . implode(',', array_map([$db, 'quote'], BookingStatus::occupying())) . ')');
+
+        $query->select([
+                $db->quoteName('a') . '.*',
+                $db->quoteName('c.title', 'course_title'),
+                $db->quoteName('t.name', 'trainer_name'),
+                '(' . $booked . ') AS ' . $db->quoteName('booked_count'),
+                $db->quoteName('u.name', 'editor'),
+            ])
+            ->from($db->quoteName('#__coursemanager_dates', 'a'))
+            ->join('INNER', $db->quoteName('#__coursemanager_courses', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.course_id'))
+            ->join('LEFT', $db->quoteName('#__coursemanager_trainers', 't'), $db->quoteName('t.id') . ' = ' . $db->quoteName('a.trainer_id'))
+            ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('a.checked_out'));
+
+        $status = (string) $this->getState('filter.status');
+
+        if ($status !== '') {
+            $query->where($db->quoteName('a.status') . ' = :status')
+                ->bind(':status', $status);
+        }
+
+        $courseId = (int) $this->getState('filter.course_id');
+
+        if ($courseId > 0) {
+            $query->where($db->quoteName('a.course_id') . ' = :courseId')
+                ->bind(':courseId', $courseId, ParameterType::INTEGER);
+        }
+
+        $search = trim((string) $this->getState('filter.search'));
+
+        if ($search !== '') {
+            if (stripos($search, 'id:') === 0) {
+                $id = (int) substr($search, 3);
+                $query->where($db->quoteName('a.id') . ' = :id')
+                    ->bind(':id', $id, ParameterType::INTEGER);
+            } else {
+                $columns = ['c.title', 't.name', 'a.status', 'a.location', 'a.notes', 'a.price', 'a.max_participants'];
+                $parts   = [];
+                $like    = '%' . $search . '%';
+
+                foreach ($columns as $i => $column) {
+                    $parts[] = $db->quoteName($column) . ' LIKE :s' . $i;
+                    $query->bind(':s' . $i, $like);
+                }
+
+                $query->where('(' . implode(' OR ', $parts) . ')');
+            }
+        }
+
+        $ordering  = $this->getState('list.ordering', 'a.start_at');
+        $direction = strtoupper($this->getState('list.direction', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        $query->order($db->escape($ordering) . ' ' . $direction);
+
+        return $query;
+    }
+}

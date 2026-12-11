@@ -1,0 +1,1 @@
+-- Basisversion 1.0.0: Schema siehe install.mysql.utf8.sql

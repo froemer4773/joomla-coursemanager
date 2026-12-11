@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<updates>
+    <update>
+        <name>Course Manager</name>
+        <description>Course and booking management for Joomla (component, module, content plugin)</description>
+        <element>pkg_coursemanager</element>
+        <type>package</type>
+        <version>1.3.0</version>
+        <client>site</client>
+        <infourl title="Course Manager 1.3.0">https://github.com/froemer4773/joomla-coursemanager/releases/tag/v1.3.0</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/froemer4773/joomla-coursemanager/releases/download/v1.3.0/pkg_coursemanager-1.3.0.zip</downloadurl>
+        </downloads>
+        <sha512>48e3abe773a9b15a8628b40bcb30584e6c11347f839cba95a43857a3be5da3b2ede43b2e0308b71c053cc57bf2ac9c722904de0b96efee2428ecddad1101d9be</sha512>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>CourseManager Contributors</maintainer>
+        <maintainerurl>https://github.com/froemer4773/joomla-coursemanager</maintainerurl>
+        <targetplatform name="joomla" version="6\.[2-9]" />
+        <php_minimum>8.3</php_minimum>
+    </update>
+</updates>

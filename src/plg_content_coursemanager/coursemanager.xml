@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="content" method="upgrade">
+    <name>plg_content_coursemanager</name>
+    <author>CourseManager Contributors</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>(C) 2026 CourseManager Contributors</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <version>1.3.0</version>
+    <description>PLG_CONTENT_COURSEMANAGER_XML_DESCRIPTION</description>
+    <namespace path="src">CourseManager\Plugin\Content\CourseManager</namespace>
+
+    <files>
+        <folder plugin="coursemanager">services</folder>
+        <folder>src</folder>
+    </files>
+
+    <languages folder="language">
+        <language tag="de-DE">de-DE/plg_content_coursemanager.ini</language>
+        <language tag="de-DE">de-DE/plg_content_coursemanager.sys.ini</language>
+        <language tag="en-GB">en-GB/plg_content_coursemanager.ini</language>
+        <language tag="en-GB">en-GB/plg_content_coursemanager.sys.ini</language>
+    </languages>
+
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field name="usage" type="note" label="PLG_CONTENT_COURSEMANAGER_USAGE_LABEL" description="PLG_CONTENT_COURSEMANAGER_USAGE_DESC" />
+                <field name="alias" type="text" label="PLG_CONTENT_COURSEMANAGER_ALIAS_LABEL" description="PLG_CONTENT_COURSEMANAGER_ALIAS_DESC" filter="cmd" />
+            </fieldset>
+        </fields>
+    </config>
+</extension>

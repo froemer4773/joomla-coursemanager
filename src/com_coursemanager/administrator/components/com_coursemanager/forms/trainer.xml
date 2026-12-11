@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <fieldset name="details">
+        <field name="id" type="number" label="JGLOBAL_FIELD_ID_LABEL" default="0" readonly="true" class="readonly" />
+        <field name="name" type="text" label="COM_COURSEMANAGER_FIELD_NAME_LABEL" required="true" maxlength="200" filter="trim" />
+        <field name="email" type="email" label="COM_COURSEMANAGER_FIELD_EMAIL_LABEL" description="COM_COURSEMANAGER_FIELD_TRAINER_EMAIL_DESC" validate="email" maxlength="255" filter="string" />
+        <field name="phone" type="tel" label="COM_COURSEMANAGER_FIELD_PHONE_LABEL" maxlength="50" filter="string" />
+        <field name="bio" type="textarea" label="COM_COURSEMANAGER_FIELD_BIO_LABEL" rows="6" filter="string" />
+        <field name="photo_url" type="url" label="COM_COURSEMANAGER_FIELD_PHOTO_URL_LABEL" validate="url" maxlength="255" filter="url" />
+        <field name="state" type="list" label="COM_COURSEMANAGER_FIELD_ACTIVE_LABEL" default="1" filter="integer" validate="options" class="form-select-color-state">
+            <option value="1">COM_COURSEMANAGER_ACTIVE</option>
+            <option value="0">COM_COURSEMANAGER_INACTIVE</option>
+        </field>
+    </fieldset>
+    <fieldset name="audit">
+        <field name="checked_out" type="hidden" filter="unset" />
+        <field name="checked_out_time" type="hidden" filter="unset" />
+    </fieldset>
+</form>
