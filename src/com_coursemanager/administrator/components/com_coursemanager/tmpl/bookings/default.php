@@ -66,6 +66,9 @@ $badges = [
                                 <?php else : ?>
                                     <?php echo $this->escape($item->participant_name); ?>
                                 <?php endif; ?>
+                                <?php if (!empty($item->anonymized_at)) : ?>
+                                    <span class="badge bg-secondary"><?php echo Text::_('COM_COURSEMANAGER_ANONYMIZED'); ?></span>
+                                <?php endif; ?>
                                 <div class="small text-body-secondary"><?php echo $this->escape($item->participant_email); ?></div>
                             </th>
                             <td><?php echo $this->escape($item->course_title); ?></td>

@@ -67,6 +67,8 @@ class HtmlView extends BaseHtmlView
         if ($user->authorise('core.edit', 'com_coursemanager')) {
             $toolbar->standardButton('paid', 'COM_COURSEMANAGER_TOOLBAR_PAID', 'bookings.paid')->icon('icon-check')->listCheck(true);
             $toolbar->standardButton('unpaid', 'COM_COURSEMANAGER_TOOLBAR_UNPAID', 'bookings.unpaid')->icon('icon-times')->listCheck(true);
+            $toolbar->confirmButton('anonymize', 'COM_COURSEMANAGER_TOOLBAR_ANONYMIZE', 'bookings.anonymize')
+                ->icon('icon-user')->listCheck(true)->message('COM_COURSEMANAGER_BOOKING_ANONYMIZE_CONFIRM');
         }
 
         if ($user->authorise('core.delete', 'com_coursemanager')) {

@@ -36,15 +36,21 @@ $isNew = empty($this->item->id);
                             <dd class="col-sm-8"><?php echo $this->escape($this->item->course_title); ?></dd>
                             <dt class="col-sm-4"><?php echo Text::_('COM_COURSEMANAGER_FIELD_DATE_LABEL'); ?></dt>
                             <dd class="col-sm-8"><?php echo $this->escape(Format::dateRange($this->item->start_at, $this->item->end_at)); ?></dd>
-                            <dt class="col-sm-4"><?php echo Text::_('COM_COURSEMANAGER_FIELD_PARTICIPANT_NAME_LABEL'); ?></dt>
-                            <dd class="col-sm-8"><?php echo $this->escape($this->item->participant_name); ?></dd>
-                            <dt class="col-sm-4"><?php echo Text::_('COM_COURSEMANAGER_FIELD_EMAIL_LABEL'); ?></dt>
-                            <dd class="col-sm-8"><?php echo $this->escape($this->item->participant_email); ?></dd>
-                            <dt class="col-sm-4"><?php echo Text::_('COM_COURSEMANAGER_FIELD_PHONE_LABEL'); ?></dt>
-                            <dd class="col-sm-8"><?php echo $this->escape($this->item->participant_phone ?: '-'); ?></dd>
                             <dt class="col-sm-4"><?php echo Text::_('JGLOBAL_FIELD_CREATED_LABEL'); ?></dt>
                             <dd class="col-sm-8"><?php echo Format::dateTime($this->item->created); ?></dd>
                         </dl>
+                        <?php if (!empty($this->item->anonymized_at)) : ?>
+                            <p class="mt-3 mb-0">
+                                <span class="badge bg-secondary"><?php echo Text::_('COM_COURSEMANAGER_ANONYMIZED'); ?></span>
+                                <?php echo Format::dateTime($this->item->anonymized_at); ?>
+                            </p>
+                        <?php else : ?>
+                            <div class="mt-3">
+                                <?php echo $this->form->renderField('participant_name'); ?>
+                                <?php echo $this->form->renderField('participant_email'); ?>
+                                <?php echo $this->form->renderField('participant_phone'); ?>
+                            </div>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </fieldset>
             </div>

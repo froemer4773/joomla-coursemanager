@@ -28,7 +28,6 @@ $tiles = [
     ['COM_COURSEMANAGER_DASHBOARD_COURSES', Text::sprintf('COM_COURSEMANAGER_DASHBOARD_COURSES_VALUE', $stats['courses_total'], $stats['courses_active'])],
     ['COM_COURSEMANAGER_DASHBOARD_DATES', Text::sprintf('COM_COURSEMANAGER_DASHBOARD_TOTAL_VALUE', $stats['dates_total'])],
     ['COM_COURSEMANAGER_DASHBOARD_BOOKINGS', Text::sprintf('COM_COURSEMANAGER_DASHBOARD_TOTAL_VALUE', $stats['bookings_total'])],
-    ['COM_COURSEMANAGER_DASHBOARD_PARTICIPANTS', Text::sprintf('COM_COURSEMANAGER_DASHBOARD_TOTAL_VALUE', $stats['participants_total'])],
     ['COM_COURSEMANAGER_DASHBOARD_UTILIZATION', $utilization],
 ];
 ?>

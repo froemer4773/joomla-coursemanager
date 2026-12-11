@@ -64,6 +64,7 @@ class BookingsModel extends ListModel
                 $db->quoteName('p.name', 'participant_name'),
                 $db->quoteName('p.email', 'participant_email'),
                 $db->quoteName('p.phone', 'participant_phone'),
+                $db->quoteName('p.anonymized_at'),
                 $db->quoteName('d.start_at'),
                 $db->quoteName('d.end_at'),
                 $db->quoteName('d.course_id'),
@@ -111,7 +112,7 @@ class BookingsModel extends ListModel
                 $like  = '%' . $search . '%';
                 $parts = [];
 
-                foreach (['c.title', 'p.name', 'p.email', 'a.status'] as $i => $column) {
+                foreach (['c.title', 'p.name', 'p.email', 'p.phone', 'a.status'] as $i => $column) {
                     $parts[] = $db->quoteName($column) . ' LIKE :s' . $i;
                     $query->bind(':s' . $i, $like);
                 }

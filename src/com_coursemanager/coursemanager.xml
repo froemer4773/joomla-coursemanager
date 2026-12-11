@@ -5,7 +5,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>(C) 2026 CourseManager Contributors</copyright>
     <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-    <version>1.3.1</version>
+    <version>1.4.0</version>
     <description>COM_COURSEMANAGER_XML_DESCRIPTION</description>
     <namespace path="src">CourseManager\Component\CourseManager</namespace>
 
@@ -45,7 +45,6 @@
             <menu link="option=com_coursemanager&amp;view=courses">COM_COURSEMANAGER_MENU_COURSES</menu>
             <menu link="option=com_coursemanager&amp;view=dates">COM_COURSEMANAGER_MENU_DATES</menu>
             <menu link="option=com_coursemanager&amp;view=bookings">COM_COURSEMANAGER_MENU_BOOKINGS</menu>
-            <menu link="option=com_coursemanager&amp;view=participants">COM_COURSEMANAGER_MENU_PARTICIPANTS</menu>
             <menu link="option=com_coursemanager&amp;view=trainers">COM_COURSEMANAGER_MENU_TRAINERS</menu>
             <menu link="option=com_coursemanager&amp;view=finance">COM_COURSEMANAGER_MENU_FINANCE</menu>
             <menu link="option=com_coursemanager&amp;view=mailtemplates">COM_COURSEMANAGER_MENU_MAILTEMPLATES</menu>

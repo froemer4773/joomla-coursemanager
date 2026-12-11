@@ -23,7 +23,7 @@ class DashboardModel extends BaseDatabaseModel
     /**
      * @return array{
      *     courses_total: int, courses_active: int, dates_total: int, bookings_total: int,
-     *     participants_total: int, booked: int, capacity: int, utilization: ?int, unconfirmed: int
+     *     booked: int, capacity: int, utilization: ?int, unconfirmed: int
      * }
      */
     public function getStats(): array
@@ -59,7 +59,6 @@ class DashboardModel extends BaseDatabaseModel
             'courses_active'     => (int) $courses->active,
             'dates_total'        => (int) $dates->total,
             'bookings_total'     => $this->countBookings(),
-            'participants_total' => $this->countRows('#__coursemanager_participants'),
             'booked'             => $booked,
             'capacity'           => $capacity,
             'utilization'        => $utilization,

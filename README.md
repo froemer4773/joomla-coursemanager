@@ -27,17 +27,17 @@ page.
 - Accessible (keyboard, screen readers, focus handling in dialogs) and responsive.
 
 **For course managers (backend)**
-- Courses, dates, trainers, bookings, participants.
+- Courses, dates, trainers, bookings (with the person's name, email and phone).
 - Dates with capacity (empty = unlimited), price, registration deadline, location, trainer,
   notes and any number of cost items (e.g. room rent, material).
 - Bookings: change status (open, confirmed, request, waiting list, cancelled), waiting list
-  position, “paid on” date. Manual bookings for phone registrations (no emails sent).
+  position, “paid on” date, correct name, email and phone. Manual bookings for phone registrations (no emails sent).
 - Dashboard with key figures and the newest bookings.
 - Financial overview per year: dates held, confirmed bookings, expected and paid income, open
   amounts, costs, result. CSV export for the bookkeeping (opens directly in Excel).
 - Email templates for participant mail, manager mail and “place available” mail, with
   placeholders.
-- Participants can be anonymised: name, email and phone are removed, bookings and payments stay.
+- Bookings can be anonymised: name, email and phone are removed, bookings and payments stay.
 - Import of existing data (see below).
 
 **For course managers (frontend)**
@@ -50,8 +50,8 @@ page.
 - Overbooking is prevented by a database lock, even with simultaneous bookings.
 - CSRF tokens on all write actions, honeypot field and rate limit per IP against spam.
 - Email addresses of managers are never shown in public responses.
-- Deleting courses with dates or dates with bookings is refused; deleting bookings and
-  participants asks for confirmation.
+- Deleting courses with dates or dates with bookings is refused; deleting bookings asks for
+  confirmation.
 
 ## Requirements
 
@@ -179,9 +179,10 @@ The CSV export uses semicolons, decimal commas and UTF-8 with BOM.
 ## Privacy
 
 - Every booking creates its own participant record. Participants are not merged by email
-  (one email address is often used for several people).
+  (one email address is often used for several people). That is why there is no separate
+  participant administration: contact data is maintained in the booking.
 - **Anonymise** removes name, email and phone and invalidates cancellation links, but keeps the
-  booking for the bookkeeping. **Delete** removes the participant including all bookings.
+  booking for the bookkeeping. **Delete** removes the booking including its participant record.
 - IP addresses for the rate limit are stored only as a keyed hash and deleted after one day.
 
 ## Import
@@ -267,14 +268,3 @@ Interface” permission of the component.
 GNU General Public License version 2 or later, see `LICENSE.txt`.
 
 © 2026 CourseManager Contributors
-
-## Building from source
-
-```
-php build/build.php
-```
-
-Creates `build/dist/pkg_coursemanager-<version>.zip` and `build/dist/updates.xml` (copy the latter
-to the repository root when releasing). Uses the PHP zip extension, otherwise `tar.exe` on Windows.
-
-Issues and pull requests are welcome.

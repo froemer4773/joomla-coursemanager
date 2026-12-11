@@ -2,6 +2,15 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.4.0 – 2026-12
+
+- The separate participant administration (menu item “Participants” and dashboard tile) is gone:
+  every booking has its own participant, so the list only repeated the bookings.
+- Name, email and phone are now edited directly in the booking.
+- “Anonymise” is now an action in the booking list. Deleting a booking also removes its
+  participant record.
+- The booking search also covers the phone number.
+
 ## 1.3.1 – 2026-12
 
 - Package name shown after installation is now “Course Manager” in all languages

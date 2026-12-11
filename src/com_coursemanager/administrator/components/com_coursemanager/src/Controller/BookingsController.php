@@ -37,6 +37,28 @@ class BookingsController extends AdminController
         $this->setPaid(false);
     }
 
+    /**
+     * Anonymises the participants of the selected bookings (erasure request without losing bookings).
+     */
+    public function anonymize(): void
+    {
+        $this->checkToken();
+
+        $redirect = Route::_('index.php?option=com_coursemanager&view=bookings', false);
+
+        if (!$this->app->getIdentity()->authorise('core.edit', 'com_coursemanager')) {
+            $this->setRedirect($redirect, Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'), 'error');
+
+            return;
+        }
+
+        /** @var \CourseManager\Component\CourseManager\Administrator\Model\BookingModel $model */
+        $model = $this->getModel();
+        $count = $model->anonymize(array_map('intval', (array) $this->input->get('cid', [], 'array')));
+
+        $this->setRedirect($redirect, Text::plural('COM_COURSEMANAGER_BOOKING_N_ITEMS_ANONYMIZED', $count));
+    }
+
     private function setPaid(bool $paid): void
     {
         $this->checkToken();

@@ -28,17 +28,17 @@ stehen.
 - Barrierearm (Tastatur, Screenreader, Fokusführung im Dialog) und für Handys geeignet.
 
 **Für Kursverwalter (Backend)**
-- Kurse, Termine, Trainer, Buchungen, Teilnehmer.
+- Kurse, Termine, Trainer, Buchungen (mit Name, E-Mail und Telefon der Person).
 - Termine mit Platzzahl (leer = unbegrenzt), Preis, Anmeldeschluss, Ort, Trainer, Notizen und
   beliebig vielen Kostenposten (z. B. Raummiete, Material).
 - Buchungen: Status ändern (offen, bestätigt, Anfrage, Warteliste, storniert), Wartelistenplatz,
-  „Bezahlt am“. Buchungen von Hand eintragen, z. B. bei telefonischer Anmeldung (ohne Mails).
+  „Bezahlt am“, Name, E-Mail und Telefon korrigieren. Buchungen von Hand eintragen, z. B. bei telefonischer Anmeldung (ohne Mails).
 - Übersicht mit Kennzahlen und den neuesten Buchungen.
 - Finanzübersicht je Jahr: durchgeführte Termine, bestätigte Buchungen, erwartete und bezahlte
   Einnahmen, offene Beträge, Kosten, Ergebnis. CSV-Export für die Buchhaltung (öffnet direkt in
   Excel).
 - Mail-Vorlagen für Teilnehmer-Mail, Verwalter-Mail und „Platz frei“-Mail, mit Platzhaltern.
-- Teilnehmer anonymisieren: Name, E-Mail und Telefon werden entfernt, Buchungen und Zahlungen
+- Buchungen anonymisieren: Name, E-Mail und Telefon werden entfernt, Buchungen und Zahlungen
   bleiben.
 - Import vorhandener Daten (siehe unten).
 
@@ -53,7 +53,7 @@ stehen.
 - CSRF-Token bei allen schreibenden Aktionen, Honeypot-Feld und Begrenzung je IP gegen Spam.
 - E-Mail-Adressen der Verwalter erscheinen nie in öffentlichen Antworten.
 - Kurse mit Terminen und Termine mit Buchungen lassen sich nicht löschen; beim Löschen von
-  Buchungen und Teilnehmern kommt eine Rückfrage.
+  Buchungen kommt eine Rückfrage.
 
 ## Voraussetzungen
 
@@ -185,9 +185,10 @@ Der CSV-Export nutzt Semikolon, Dezimalkomma und UTF-8 mit BOM.
 ## Datenschutz
 
 - Jede Buchung legt einen eigenen Teilnehmer-Datensatz an. Teilnehmer werden nicht per E-Mail
-  zusammengeführt (eine Adresse wird oft für mehrere Personen genutzt).
+  zusammengeführt (eine Adresse wird oft für mehrere Personen genutzt). Deshalb gibt es keine
+  eigene Teilnehmerverwaltung: Kontaktdaten werden in der Buchung gepflegt.
 - **Anonymisieren** entfernt Name, E-Mail und Telefon und macht Storno-Links ungültig, behält die
-  Buchung aber für die Buchhaltung. **Löschen** entfernt den Teilnehmer samt aller Buchungen.
+  Buchung aber für die Buchhaltung. **Löschen** entfernt die Buchung samt ihrem Teilnehmer-Datensatz.
 - IP-Adressen für die Spam-Begrenzung werden nur als verschlüsselter Hash gespeichert und nach
   einem Tag gelöscht.
 

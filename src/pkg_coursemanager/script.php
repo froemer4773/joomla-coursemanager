@@ -19,6 +19,8 @@ use Joomla\CMS\Version;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\DI\Container;
+use Joomla\Filesystem\File;
+use Joomla\Filesystem\Folder;
 use Joomla\DI\ServiceProviderInterface;
 
 return new class () implements ServiceProviderInterface {
@@ -36,6 +38,27 @@ return new class () implements ServiceProviderInterface {
                  */
                 private const COMPONENT_ACTIONS = [
                     'core.options', 'core.manage', 'core.create', 'core.edit', 'core.edit.state', 'core.delete',
+                ];
+
+                /**
+                 * Files and folders of earlier versions that no longer exist (relative to the component's
+                 * administrator folder). The installer only copies files, it does not remove old ones.
+                 * 1.4.0: separate participant administration removed (PRD §14).
+                 */
+                private const OBSOLETE_FILES = [
+                    'forms/participant.xml',
+                    'forms/filter_participants.xml',
+                    'src/Controller/ParticipantController.php',
+                    'src/Controller/ParticipantsController.php',
+                    'src/Model/ParticipantModel.php',
+                    'src/Model/ParticipantsModel.php',
+                ];
+
+                private const OBSOLETE_FOLDERS = [
+                    'src/View/Participant',
+                    'src/View/Participants',
+                    'tmpl/participant',
+                    'tmpl/participants',
                 ];
 
                 /**
@@ -97,6 +120,10 @@ return new class () implements ServiceProviderInterface {
 
                     // Only on first installation: later changes by the site admin (rights) are kept.
                     if ($type !== 'install' && $type !== 'discover_install') {
+                        if ($type === 'update') {
+                            $this->removeObsoleteFiles();
+                        }
+
                         return true;
                     }
 
@@ -203,6 +230,23 @@ return new class () implements ServiceProviderInterface {
                         ->bind(':element', $element);
 
                     $this->db->setQuery($query)->execute();
+                }
+
+                private function removeObsoleteFiles(): void
+                {
+                    $base = JPATH_ADMINISTRATOR . '/components/com_coursemanager/';
+
+                    foreach (self::OBSOLETE_FILES as $file) {
+                        if (is_file($base . $file)) {
+                            File::delete($base . $file);
+                        }
+                    }
+
+                    foreach (self::OBSOLETE_FOLDERS as $folder) {
+                        if (is_dir($base . $folder)) {
+                            Folder::delete($base . $folder);
+                        }
+                    }
                 }
 
                 private function pluginExists(string $folder, string $element): bool
