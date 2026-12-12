@@ -286,12 +286,27 @@ final class Importer
                     'participant_id'    => $participantId,
                     'status'            => $status->value,
                     'waitlist_position' => $position !== null ? max(1, $position) : null,
+                    // Price at booking time (PRD §14); legacy data has none → current price of the date.
+                    'price'             => $this->nullableMoney($row['price'] ?? null) ?? $this->datePrice($dateId),
                     'paid_at'           => $this->utc($row['paid_at'] ?? null),
                     'created'           => $this->utc($row['created'] ?? null) ?? $this->now,
                     'modified'          => $this->utc($row['modified'] ?? null),
                 ];
             }, '#__coursemanager_bookings');
         }
+    }
+
+    private function datePrice(int $dateId): ?string
+    {
+        $price = $this->db->setQuery(
+            $this->db->createQuery()
+                ->select($this->db->quoteName('price'))
+                ->from($this->db->quoteName('#__coursemanager_dates'))
+                ->where($this->db->quoteName('id') . ' = :id')
+                ->bind(':id', $dateId, ParameterType::INTEGER)
+        )->loadResult();
+
+        return $price === null ? null : (string) $price;
     }
 
     /**

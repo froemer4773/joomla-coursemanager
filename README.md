@@ -29,12 +29,15 @@ page.
 **For course managers (backend)**
 - Courses, dates, trainers, bookings (with the person's name, email and phone).
 - Dates with capacity (empty = unlimited), price, registration deadline, location, trainer,
-  notes and any number of cost items (e.g. room rent, material).
+  notes and any number of cost items (e.g. room rent, material), charged once or per session.
+- Course series: one date with several sessions (e.g. every Monday for ten weeks), generated
+  from a rule with exception days and booked only as a whole. Single sessions can be moved,
+  cancelled or added.
 - Bookings: change status (open, confirmed, request, waiting list, cancelled), waiting list
-  position, “paid on” date, correct name, email and phone. Manual bookings for phone registrations (no emails sent).
+  position, price of the booking, “paid on” date, refunds, correct name, email and phone. Manual bookings for phone registrations (no emails sent).
 - Dashboard with key figures and the newest bookings.
-- Financial overview per year: dates held, confirmed bookings, expected and paid income, open
-  amounts, costs, result. CSV export for the bookkeeping (opens directly in Excel).
+- Financial overview per year, by course start or by payment date (cash basis): dates held,
+  confirmed bookings, expected and paid income, open amounts, refunds, costs, result. CSV export for the bookkeeping (opens directly in Excel).
 - Email templates for participant mail, manager mail and “place available” mail, with
   placeholders.
 - Bookings can be anonymised: name, email and phone are removed, bookings and payments stay.
@@ -158,19 +161,25 @@ In the plugin options you can define a second placeholder name, e.g. `courses` f
 ## Email placeholders
 
 `{{participant_name}}`, `{{participant_email}}`, `{{participant_phone}}`, `{{course_title}}`,
-`{{course_location}}`, `{{trainer_name}}`, `{{start_at}}`, `{{end_at}}`, `{{status_label}}`,
+`{{course_location}}`, `{{trainer_name}}`, `{{start_at}}`, `{{end_at}}`, `{{sessions}}` (course series),
+`{{price}}`, `{{status_label}}`,
 `{{cancel_link}}` (participant mail), `{{open_requests}}` (“place available” mail), `{{footer}}`.
 
 Values are HTML-escaped. If no template is saved, a neutral default text is used.
 
 ## Finance
 
-**Course Manager → Finances** shows one calendar year:
+**Course Manager → Finances** shows one calendar year. Every booking keeps the price it was
+booked at (adjustable per booking).
 
-- *Expected income* = confirmed bookings × price of the date
-- *Paid income* = bookings with a “paid on” date × price
-- *Open* = expected − paid
-- *Costs* = sum of the cost items of the dates
+- *By course start*: dates starting in the year.
+- *By payment date* (cash basis): payments and refunds dated in the year, whatever the course date.
+  Costs have no payment date and count in the year the course starts.
+
+- *Expected income* = sum of the prices of confirmed bookings
+- *Paid income* = prices of bookings with a “paid on” date, minus refunds
+- *Open* = confirmed but not yet paid
+- *Costs* = cost items of the dates (items “per session” × sessions taking place)
 - *Result* = paid income − costs
 - *Held* = dates whose start has passed and that are not cancelled
 

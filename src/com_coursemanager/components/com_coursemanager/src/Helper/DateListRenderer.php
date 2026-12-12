@@ -99,12 +99,21 @@ final class DateListRenderer
     }
 
     /**
+     * Date column text: start (and end) of a single date, the period of a series.
+     */
+    public static function whenText(object $date): string
+    {
+        return !empty($date->series) ? $date->series->period : Format::dateRange($date->start_at, $date->end_at);
+    }
+
+    /**
      * Lower-case text the live search runs over (PRD §7.1).
      */
     public static function searchText(object $date): string
     {
         return mb_strtolower(implode(' ', [
             $date->course_title,
+            !empty($date->series) ? Text::_('COM_COURSEMANAGER_SERIES') . ' ' . $date->series->pattern . ' ' . $date->series->period : '',
             $date->description_text,
             Format::dateTime($date->start_at),
             Format::dateTime($date->end_at),

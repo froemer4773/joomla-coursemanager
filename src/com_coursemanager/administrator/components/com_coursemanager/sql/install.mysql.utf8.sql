@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS `#__coursemanager_dates` (
   `price` decimal(10,2) NULL DEFAULT NULL,
   `registrations_count` int unsigned NOT NULL DEFAULT 0 COMMENT 'Altfeld, manuell pflegbar',
   `notes` text,
+  `recurrence` text NULL COMMENT 'Regel der Kursreihe (JSON), nur zur Anzeige/Neuerzeugung',
   `status` varchar(20) NOT NULL DEFAULT 'active' COMMENT 'active|inactive|cancelled',
   `created` datetime NOT NULL,
   `created_by` int unsigned NOT NULL DEFAULT 0,
@@ -78,7 +79,10 @@ CREATE TABLE IF NOT EXISTS `#__coursemanager_bookings` (
   `participant_id` int unsigned NOT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'offen' COMMENT 'offen|bestaetigt|anfrage|warteliste|storniert',
   `waitlist_position` int unsigned NULL DEFAULT NULL,
+  `price` decimal(10,2) NULL DEFAULT NULL COMMENT 'Preis zum Buchungszeitpunkt, NULL = Terminpreis',
   `paid_at` datetime NULL DEFAULT NULL COMMENT 'bezahlt am (UTC), NULL = offen',
+  `refund_amount` decimal(10,2) NULL DEFAULT NULL,
+  `refunded_at` datetime NULL DEFAULT NULL,
   `created` datetime NOT NULL,
   `modified` datetime NULL DEFAULT NULL,
   `modified_by` int unsigned NULL DEFAULT NULL,
@@ -126,6 +130,7 @@ CREATE TABLE IF NOT EXISTS `#__coursemanager_date_costs` (
   `date_id` int unsigned NOT NULL,
   `label` varchar(200) NOT NULL,
   `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `per_session` tinyint NOT NULL DEFAULT 0 COMMENT '1 = Betrag je nicht abgesagter Einheit',
   `ordering` int NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `idx_date` (`date_id`)
@@ -140,4 +145,15 @@ CREATE TABLE IF NOT EXISTS `#__coursemanager_import_map` (
   `created` datetime NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_source_entity_old` (`source`, `entity`, `old_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `#__coursemanager_date_sessions` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `date_id` int unsigned NOT NULL,
+  `start_at` datetime NOT NULL,
+  `end_at` datetime NULL DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active' COMMENT 'active|cancelled',
+  `note` varchar(255) NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_date_start` (`date_id`, `start_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

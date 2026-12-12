@@ -26,6 +26,11 @@ $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('f
                     <?php echo $this->form->renderFieldset('details'); ?>
                 </fieldset>
                 <fieldset class="options-form">
+                    <legend><?php echo Text::_('COM_COURSEMANAGER_FIELDSET_SERIES'); ?></legend>
+                    <p class="text-body-secondary"><?php echo Text::_('COM_COURSEMANAGER_SERIES_FORM_HINT'); ?></p>
+                    <?php echo $this->form->renderFieldset('series'); ?>
+                </fieldset>
+                <fieldset class="options-form">
                     <legend><?php echo Text::_('COM_COURSEMANAGER_FIELDSET_COSTS'); ?></legend>
                     <?php echo $this->form->renderFieldset('costs'); ?>
                 </fieldset>

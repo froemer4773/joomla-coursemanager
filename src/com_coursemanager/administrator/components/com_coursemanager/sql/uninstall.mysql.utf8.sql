@@ -8,3 +8,4 @@ DROP TABLE IF EXISTS `#__coursemanager_courses`;
 DROP TABLE IF EXISTS `#__coursemanager_mail_templates`;
 DROP TABLE IF EXISTS `#__coursemanager_date_costs`;
 DROP TABLE IF EXISTS `#__coursemanager_import_map`;
+DROP TABLE IF EXISTS `#__coursemanager_date_sessions`;

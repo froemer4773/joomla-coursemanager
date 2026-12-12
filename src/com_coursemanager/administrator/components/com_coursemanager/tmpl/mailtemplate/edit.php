@@ -19,7 +19,7 @@ $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('f
 
 $placeholders = [
     'participant_name', 'participant_email', 'participant_phone', 'course_title', 'course_location',
-    'trainer_name', 'start_at', 'end_at', 'status_label', 'cancel_link', 'open_requests', 'footer',
+    'trainer_name', 'start_at', 'end_at', 'sessions', 'price', 'status_label', 'cancel_link', 'open_requests', 'footer',
 ];
 ?>
 <form action="<?php echo Route::_('index.php?option=com_coursemanager&layout=edit&id=' . (int) $this->item->id); ?>"

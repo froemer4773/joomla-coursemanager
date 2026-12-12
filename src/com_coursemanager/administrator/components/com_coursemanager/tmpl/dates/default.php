@@ -94,6 +94,9 @@ $statusBadge = [
                                         <?php else : ?>
                                             <?php echo $this->escape($label); ?>
                                         <?php endif; ?>
+                                        <?php if ((int) $item->session_count > 0) : ?>
+                                            <div><span class="badge bg-info text-dark"><?php echo Text::sprintf('COM_COURSEMANAGER_SERIES_BADGE', (int) $item->session_count); ?></span></div>
+                                        <?php endif; ?>
                                     </th>
                                     <td><?php echo $this->escape($item->course_title); ?></td>
                                     <td class="d-none d-md-table-cell"><?php echo $this->escape($item->trainer_name ?? '-'); ?></td>

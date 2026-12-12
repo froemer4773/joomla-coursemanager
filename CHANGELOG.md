@@ -2,6 +2,23 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.5.0 – 2026-12
+
+- **Course series:** a date can consist of several sessions (e.g. every Monday from January to
+  March). Sessions are generated from a rule (weekdays, time, first/last day, interval, exception
+  days, daylight saving time handled) and can then be moved, cancelled or added one by one.
+  A series is booked, counted and paid as a whole; its start and end follow the first and last session.
+- Frontend: series show “Course series · n sessions”, the rule (e.g. “every Monday, 18:00–19:30”),
+  the price “for all n sessions”, an expandable list of all sessions and a note in the booking dialog.
+- Every booking stores its own price (taken from the date when booking, adjustable for discounts
+  or a late start). Existing bookings get the current price of their date on update.
+- Refunds per booking (amount and date).
+- Cost items can be charged “per session” (amount × sessions taking place).
+- Financial overview: switch between “by course start” and “by payment date” (cash basis);
+  the CSV export follows the chosen view and lists the number of sessions.
+- Email placeholders `{{sessions}}` and `{{price}}`; the default templates list the sessions of a series.
+- Manager area: series show their sessions (printable) and stay under “upcoming” until their last session.
+
 ## 1.4.0 – 2026-12
 
 - The separate participant administration (menu item “Participants” and dashboard tile) is gone:

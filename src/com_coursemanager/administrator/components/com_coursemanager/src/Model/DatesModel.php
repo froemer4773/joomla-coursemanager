@@ -74,6 +74,9 @@ class DatesModel extends ListModel
                 $db->quoteName('c.title', 'course_title'),
                 $db->quoteName('t.name', 'trainer_name'),
                 '(' . $booked . ') AS ' . $db->quoteName('booked_count'),
+                '(SELECT COUNT(*) FROM ' . $db->quoteName('#__coursemanager_date_sessions', 's')
+                    . ' WHERE ' . $db->quoteName('s.date_id') . ' = ' . $db->quoteName('a.id')
+                    . ' AND ' . $db->quoteName('s.status') . ' = ' . $db->quote('active') . ') AS ' . $db->quoteName('session_count'),
                 $db->quoteName('u.name', 'editor'),
             ])
             ->from($db->quoteName('#__coursemanager_dates', 'a'))

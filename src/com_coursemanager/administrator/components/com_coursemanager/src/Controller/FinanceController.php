@@ -30,41 +30,49 @@ class FinanceController extends BaseController
 
         /** @var \CourseManager\Component\CourseManager\Administrator\Model\FinanceModel $model */
         $model = $this->getModel('Finance', 'Administrator', ['ignore_request' => true]);
-        $year  = $this->input->getInt('year', (int) date('Y'));
-        $rows  = $model->getRows($year);
-        $sum   = $model->getTotals($rows);
+        $year    = $this->input->getInt('year', (int) date('Y'));
+        $mode    = $this->input->getCmd('mode') === $model::MODE_PAYMENT ? $model::MODE_PAYMENT : $model::MODE_START;
+        $rows    = $model->getRows($year, $mode);
+        $sum     = $model->getTotals($rows);
+        $columns = $model::columns($mode);
 
         $money = static fn (float $value): string => number_format($value, 2, ',', '');
+        $cell  = static fn (object $row, string $key, bool $isMoney): string => $isMoney ? $money((float) $row->$key) : (string) (int) $row->$key;
         $out   = fopen('php://temp', 'w+');
 
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, [
+        fputcsv($out, array_merge([
             Text::_('COM_COURSEMANAGER_FINANCE_COL_DATE'), Text::_('COM_COURSEMANAGER_FINANCE_COL_COURSE'), Text::_('COM_COURSEMANAGER_FINANCE_COL_STATUS'),
-            Text::_('COM_COURSEMANAGER_FINANCE_COL_PRICE'), Text::_('COM_COURSEMANAGER_FINANCE_COL_CONFIRMED'), Text::_('COM_COURSEMANAGER_FINANCE_COL_PAID'),
-            Text::_('COM_COURSEMANAGER_FINANCE_COL_EXPECTED'), Text::_('COM_COURSEMANAGER_FINANCE_COL_INCOME_PAID'), Text::_('COM_COURSEMANAGER_FINANCE_COL_OPEN'),
-            Text::_('COM_COURSEMANAGER_FINANCE_COL_COSTS'), Text::_('COM_COURSEMANAGER_FINANCE_COL_RESULT'),
-        ], ';', '"', '');
+            Text::_('COM_COURSEMANAGER_FINANCE_COL_SESSIONS'), Text::_('COM_COURSEMANAGER_FINANCE_COL_PRICE'),
+        ], array_map(static fn (array $column): string => Text::_($column[0]), array_values($columns))), ';', '"', '');
 
         foreach ($rows as $row) {
-            fputcsv($out, [
+            $line = [
                 Format::dateTime($row->start_at), $row->course_title, Text::_('COM_COURSEMANAGER_DATE_STATUS_' . strtoupper($row->status)),
-                $money($row->price), $row->confirmed, $row->paid,
-                $money($row->income_expected), $money($row->income_paid), $money($row->income_open),
-                $money($row->costs), $money($row->result),
-            ], ';', '"', '');
+                $row->is_series ? $row->sessions_active : 1, $money($row->price),
+            ];
+
+            foreach ($columns as $key => [$label, $isMoney]) {
+                $line[] = $cell($row, $key, $isMoney);
+            }
+
+            fputcsv($out, $line, ';', '"', '');
         }
 
-        fputcsv($out, [
-            Text::_('COM_COURSEMANAGER_FINANCE_TOTAL'), '', '', '', $sum->confirmed, $sum->paid,
-            $money($sum->income_expected), $money($sum->income_paid), $money($sum->income_open), $money($sum->costs), $money($sum->result),
-        ], ';', '"', '');
+        $line = [Text::_('COM_COURSEMANAGER_FINANCE_TOTAL'), '', '', '', ''];
+
+        foreach ($columns as $key => [$label, $isMoney]) {
+            $line[] = $cell($sum, $key, $isMoney);
+        }
+
+        fputcsv($out, $line, ';', '"', '');
 
         rewind($out);
         $csv = stream_get_contents($out);
         fclose($out);
 
         $this->app->setHeader('Content-Type', 'text/csv; charset=utf-8', true);
-        $this->app->setHeader('Content-Disposition', 'attachment; filename="coursemanager-finance-' . $year . '.csv"', true);
+        $this->app->setHeader('Content-Disposition', 'attachment; filename="coursemanager-finance-' . $year . '-' . $mode . '.csv"', true);
         $this->app->sendHeaders();
         echo $csv;
         $this->app->close();

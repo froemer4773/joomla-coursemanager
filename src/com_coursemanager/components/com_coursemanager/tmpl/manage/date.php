@@ -10,6 +10,7 @@
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
+use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -35,12 +36,33 @@ $nr     = 0;
     </div>
 
     <dl class="cm-facts">
-        <div><dt><?php echo Text::_('COM_COURSEMANAGER_COL_START'); ?></dt><dd><?php echo $this->escape(Format::dateRange($date->start_at, $date->end_at)); ?></dd></div>
+        <?php if ($date->series) : ?>
+            <div><dt><?php echo Text::_('COM_COURSEMANAGER_SERIES'); ?></dt><dd><?php echo Text::plural('COM_COURSEMANAGER_SERIES_N_SESSIONS', $date->series->count); ?>, <?php echo $this->escape($date->series->period); ?><?php echo $date->series->pattern !== '' ? '<br>' . $this->escape($date->series->pattern) : ''; ?></dd></div>
+        <?php else : ?>
+            <div><dt><?php echo Text::_('COM_COURSEMANAGER_COL_START'); ?></dt><dd><?php echo $this->escape(Format::dateRange($date->start_at, $date->end_at)); ?></dd></div>
+        <?php endif; ?>
         <div><dt><?php echo Text::_('COM_COURSEMANAGER_COL_LOCATION'); ?></dt><dd><?php echo $this->escape($date->location ?: '-'); ?></dd></div>
         <div><dt><?php echo Text::_('COM_COURSEMANAGER_MANAGE_TRAINER'); ?></dt><dd><?php echo $this->escape($date->trainer_name ?: '-'); ?></dd></div>
         <div><dt><?php echo Text::_('COM_COURSEMANAGER_MANAGE_COL_BOOKED'); ?></dt><dd><?php echo (int) $date->booked; ?> / <?php echo $max > 0 ? $max : Text::_('COM_COURSEMANAGER_MANAGE_UNLIMITED'); ?></dd></div>
         <div><dt><?php echo Text::_('COM_COURSEMANAGER_MANAGE_COL_WAITING'); ?></dt><dd><?php echo (int) $date->waiting; ?></dd></div>
     </dl>
+    <?php if ($date->series) : ?>
+        <details class="cm-sessions" open>
+            <summary><?php echo Text::_('COM_COURSEMANAGER_SERIES_SHOW_SESSIONS'); ?></summary>
+            <ol>
+                <?php foreach ($date->sessions as $session) : ?>
+                    <li>
+                        <?php if ($session->status === Sessions::STATUS_CANCELLED) : ?>
+                            <del><?php echo $this->escape(Sessions::label($session)); ?></del> <?php echo Text::_('COM_COURSEMANAGER_SESSION_CANCELLED'); ?>
+                        <?php else : ?>
+                            <?php echo $this->escape(Sessions::label($session)); ?>
+                        <?php endif; ?>
+                        <?php if (!empty($session->note)) : ?>(<?php echo $this->escape($session->note); ?>)<?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        </details>
+    <?php endif; ?>
     <p class="cm-printonly"><?php echo Text::sprintf('COM_COURSEMANAGER_MANAGE_PRINTED', HTMLHelper::_('date', Factory::getDate()->toSql(), Format::DATETIME)); ?></p>
 
     <?php if ($this->canEdit) : ?>

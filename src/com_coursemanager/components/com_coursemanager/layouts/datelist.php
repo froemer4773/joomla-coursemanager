@@ -12,6 +12,7 @@
 \defined('_JEXEC') or die;
 
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
+use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
 use CourseManager\Component\CourseManager\Site\Helper\DateListRenderer;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -55,7 +56,8 @@ $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUO
             </thead>
             <tbody>
                 <?php foreach ($items as $item) : ?>
-                    <?php $when = Format::dateRange($item->start_at, $item->end_at); ?>
+                    <?php $when = DateListRenderer::whenText($item); ?>
+                    <?php $series = $item->series ?? null; ?>
                     <tr data-cm-row data-id="<?php echo (int) $item->id; ?>" data-search="<?php echo $e(DateListRenderer::searchText($item)); ?>">
                         <th scope="row" data-label="<?php echo $e(Text::_('COM_COURSEMANAGER_COL_COURSE')); ?>">
                             <?php echo $e($item->course_title); ?>
@@ -66,9 +68,36 @@ $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUO
                                     <span class="visually-hidden"><?php echo Text::sprintf('COM_COURSEMANAGER_INFO_ABOUT', $e($item->course_title)); ?></span>
                                 </button>
                             <?php endif; ?>
+                            <?php if ($series) : ?>
+                                <div><span class="badge cm-series-badge"><?php echo Text::plural('COM_COURSEMANAGER_SERIES_N_SESSIONS', $series->count); ?></span></div>
+                            <?php endif; ?>
                         </th>
                         <td data-label="<?php echo $e(Text::_('COM_COURSEMANAGER_COL_START')); ?>">
                             <?php echo $e($when); ?>
+                            <?php if ($series) : ?>
+                                <?php if ($series->pattern !== '') : ?>
+                                    <div class="cm-series-pattern"><?php echo $e($series->pattern); ?></div>
+                                <?php endif; ?>
+                                <details class="cm-sessions">
+                                    <summary><?php echo Text::_('COM_COURSEMANAGER_SERIES_SHOW_SESSIONS'); ?></summary>
+                                    <ol>
+                                        <?php foreach ($item->sessions as $session) : ?>
+                                            <?php $cancelled = $session->status === Sessions::STATUS_CANCELLED; ?>
+                                            <li<?php echo $cancelled ? ' class="cm-session-cancelled"' : ''; ?>>
+                                                <?php if ($cancelled) : ?>
+                                                    <del><?php echo $e(Sessions::label($session)); ?></del>
+                                                    <span class="visually-hidden"><?php echo Text::_('COM_COURSEMANAGER_SESSION_CANCELLED'); ?></span>
+                                                <?php else : ?>
+                                                    <?php echo $e(Sessions::label($session)); ?>
+                                                <?php endif; ?>
+                                                <?php if (!empty($session->note)) : ?>
+                                                    <span class="small text-body-secondary">(<?php echo $e($session->note); ?>)</span>
+                                                <?php endif; ?>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ol>
+                                </details>
+                            <?php endif; ?>
                             <?php if ($item->registration_deadline) : ?>
                                 <div class="small text-body-secondary"><?php echo Text::sprintf('COM_COURSEMANAGER_DEADLINE', Format::dateTime($item->registration_deadline)); ?></div>
                             <?php endif; ?>
@@ -80,11 +109,17 @@ $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUO
                                 <div class="small text-body-secondary"><?php echo Text::_('COM_COURSEMANAGER_ONLY_WAITLIST'); ?></div>
                             <?php endif; ?>
                         </td>
-                        <td data-label="<?php echo $e(Text::_('COM_COURSEMANAGER_COL_PRICE')); ?>"><?php echo $e(Format::price($item->price)); ?></td>
+                        <td data-label="<?php echo $e(Text::_('COM_COURSEMANAGER_COL_PRICE')); ?>">
+                            <?php echo $e(Format::price($item->price)); ?>
+                            <?php if ($series && $item->price !== null && $series->count > 1) : ?>
+                                <div class="small text-body-secondary"><?php echo Text::plural('COM_COURSEMANAGER_SERIES_PRICE_FOR_ALL', $series->count); ?></div>
+                            <?php endif; ?>
+                        </td>
                         <td class="cm-action">
                             <button type="button" class="btn btn-sm <?php echo $item->waitlist_only ? 'btn-outline-primary' : 'btn-primary'; ?>" data-cm-book
                                     data-date-id="<?php echo (int) $item->id; ?>"
                                     data-waitlist="<?php echo $item->waitlist_only ? '1' : '0'; ?>"
+                                    data-series-note="<?php echo $series ? $e(Text::plural('COM_COURSEMANAGER_SERIES_BOOKING_NOTE', $series->count)) : ''; ?>"
                                     data-summary="<?php echo $e($item->course_title . ' – ' . $when . ($item->location ? ' – ' . $item->location : '')); ?>">
                                 <?php echo $e($item->waitlist_only ? $displayData['waitlistLabel'] : $displayData['bookLabel']); ?>
                             </button>
@@ -110,6 +145,7 @@ $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUO
                     <button type="button" class="btn-close" data-cm-close aria-label="<?php echo $e(Text::_('JCLOSE')); ?>"></button>
                 </div>
                 <p class="cm-summary fw-bold" data-cm-summary></p>
+                <p class="cm-series-note alert alert-info" data-cm-series-note hidden></p>
                 <div class="alert alert-danger" role="alert" tabindex="-1" data-cm-error hidden></div>
 
                 <div class="mb-3">

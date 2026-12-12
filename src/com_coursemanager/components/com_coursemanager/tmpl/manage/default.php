@@ -84,6 +84,9 @@ $cards = [
                             <?php if ($date->status !== 'active') : ?>
                                 <span class="badge bg-secondary"><?php echo Text::_('COM_COURSEMANAGER_MANAGE_INACTIVE'); ?></span>
                             <?php endif; ?>
+                            <?php if ($date->series) : ?>
+                                <div class="small"><?php echo Text::plural('COM_COURSEMANAGER_SERIES_N_SESSIONS', $date->series->count); ?>, <?php echo $this->escape($date->series->period); ?></div>
+                            <?php endif; ?>
                         </th>
                         <td data-label="<?php echo Text::_('COM_COURSEMANAGER_COL_COURSE'); ?>"><?php echo $this->escape($date->course_title); ?></td>
                         <td data-label="<?php echo Text::_('COM_COURSEMANAGER_COL_LOCATION'); ?>"><?php echo $this->escape($date->location ?: '-'); ?></td>

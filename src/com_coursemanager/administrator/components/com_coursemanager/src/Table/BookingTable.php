@@ -20,7 +20,7 @@ use Joomla\Event\DispatcherInterface;
  */
 class BookingTable extends AbstractTable
 {
-    protected array $nullableColumns = ['waitlist_position', 'paid_at', 'modified', 'modified_by'];
+    protected array $nullableColumns = ['waitlist_position', 'price', 'paid_at', 'refund_amount', 'refunded_at', 'modified', 'modified_by'];
 
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
@@ -43,6 +43,28 @@ class BookingTable extends AbstractTable
             $this->waitlist_position = null;
         } else {
             $this->waitlist_position = max(1, (int) $this->waitlist_position);
+        }
+
+        foreach (['price', 'refund_amount'] as $column) {
+            if (!property_exists($this, $column)) {
+                continue;
+            }
+
+            if ($this->$column === null || trim((string) $this->$column) === '') {
+                $this->$column = null;
+
+                continue;
+            }
+
+            $amount = str_replace(',', '.', trim((string) $this->$column));
+
+            if (!is_numeric($amount) || (float) $amount < 0) {
+                $this->setError(Text::_('COM_COURSEMANAGER_ERROR_PRICE_INVALID'));
+
+                return false;
+            }
+
+            $this->$column = round((float) $amount, 2);
         }
 
         return parent::check();

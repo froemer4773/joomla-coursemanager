@@ -21,8 +21,8 @@ use Joomla\Database\ParameterType;
  * Single booking (PRD §5.4).
  *
  * New (manual) booking: date, participant name and email → creates a participant and the booking.
- * No emails are sent. Existing booking: the date cannot be changed; status, paid date, waitlist
- * position and the participant's name, email and phone can (one participant per booking, PRD §14).
+ * No emails are sent. Existing booking: the date cannot be changed; status, price, paid date, refund,
+ * waitlist position and the participant's name, email and phone can (one participant per booking, PRD §14).
  * There is no separate participant administration.
  */
 class BookingModel extends AdminModel
@@ -152,12 +152,17 @@ class BookingModel extends AdminModel
                 return false;
             }
 
+            $price       = trim((string) ($data['price'] ?? ''));
             $bookingData = [
                 'date_id'           => $dateId,
                 'participant_id'    => (int) $participant->id,
                 'status'            => (string) ($data['status'] ?? ''),
                 'waitlist_position' => $data['waitlist_position'] ?? null,
+                // Empty price: the price of the date at booking time (PRD §14 "Preis je Buchung").
+                'price'             => $price !== '' ? $price : $this->datePrice($dateId),
                 'paid_at'           => $data['paid_at'] ?? null,
+                'refund_amount'     => $data['refund_amount'] ?? null,
+                'refunded_at'       => $data['refunded_at'] ?? null,
             ];
 
             if (!parent::save($bookingData)) {
@@ -220,7 +225,7 @@ class BookingModel extends AdminModel
                 }
             }
 
-            $bookingData = array_intersect_key($data, array_flip(['id', 'status', 'waitlist_position', 'paid_at']));
+            $bookingData = array_intersect_key($data, array_flip(['id', 'status', 'waitlist_position', 'price', 'paid_at', 'refund_amount', 'refunded_at']));
 
             if (!parent::save($bookingData)) {
                 $db->transactionRollback();
@@ -286,6 +291,20 @@ class BookingModel extends AdminModel
                 ->from($db->quoteName('#__coursemanager_bookings'))
                 ->whereIn($db->quoteName('id'), $bookingIds, ParameterType::INTEGER)
         )->loadColumn())));
+    }
+
+    private function datePrice(int $dateId): ?string
+    {
+        $db    = $this->getDatabase();
+        $price = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('price'))
+                ->from($db->quoteName('#__coursemanager_dates'))
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':id', $dateId, ParameterType::INTEGER)
+        )->loadResult();
+
+        return $price === null ? null : (string) $price;
     }
 
     private function dateExists(int $dateId): bool

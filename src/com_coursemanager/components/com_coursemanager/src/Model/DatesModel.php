@@ -12,6 +12,7 @@ namespace CourseManager\Component\CourseManager\Site\Model;
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
+use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
@@ -49,7 +50,7 @@ class DatesModel extends BaseDatabaseModel
             $query->setLimit($limit);
         }
 
-        return array_map([$this, 'decorate'], $db->setQuery($query)->loadObjectList() ?: []);
+        return $this->withSessions(array_map([$this, 'decorate'], $db->setQuery($query)->loadObjectList() ?: []));
     }
 
     /**
@@ -64,7 +65,27 @@ class DatesModel extends BaseDatabaseModel
 
         $row = $db->setQuery($query)->loadObject();
 
-        return $row ? $this->decorate($row) : null;
+        return $row ? $this->withSessions([$this->decorate($row)])[0] : null;
+    }
+
+    /**
+     * Adds the sessions of course series (PRD §14 "Kursreihen"): $row->sessions (all, ordered) and
+     * $row->series (summary, null for a single date).
+     *
+     * @param list<object> $rows
+     *
+     * @return list<object>
+     */
+    private function withSessions(array $rows): array
+    {
+        $sessions = Sessions::forDates($this->getDatabase(), array_map(static fn (object $row): int => (int) $row->id, $rows));
+
+        foreach ($rows as $row) {
+            $row->sessions = $sessions[(int) $row->id] ?? [];
+            $row->series   = Sessions::summary($row->sessions);
+        }
+
+        return $rows;
     }
 
     /**

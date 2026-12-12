@@ -11,6 +11,7 @@ namespace CourseManager\Component\CourseManager\Site\Model;
 \defined('_JEXEC') or die;
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
+use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
 use CourseManager\Component\CourseManager\Administrator\Table\BookingTable;
 use CourseManager\Component\CourseManager\Administrator\Table\ParticipantTable;
 use CourseManager\Component\CourseManager\Site\Exception\BookingException;
@@ -39,7 +40,7 @@ class ManageModel extends BaseDatabaseModel
     }
 
     /**
-     * Upcoming dates (start in the future or today) or past dates, with booking counts.
+     * Upcoming dates (ending today or later, so running course series stay here) or past dates, with booking counts.
      *
      * @return list<object>
      */
@@ -49,7 +50,7 @@ class ManageModel extends BaseDatabaseModel
         $boundary = Factory::getDate('today', 'UTC')->toSql();
 
         $query = $this->dateQuery()
-            ->where($db->quoteName('d.start_at') . ($past ? ' < ' : ' >= ') . ':boundary')
+            ->where('COALESCE(' . $db->quoteName('d.end_at') . ', ' . $db->quoteName('d.start_at') . ')' . ($past ? ' < ' : ' >= ') . ':boundary')
             ->bind(':boundary', $boundary)
             ->order($db->quoteName('d.start_at') . ($past ? ' DESC' : ' ASC'));
 
@@ -57,7 +58,7 @@ class ManageModel extends BaseDatabaseModel
             $query->setLimit($limit);
         }
 
-        return $db->setQuery($query)->loadObjectList();
+        return $this->withSessions($db->setQuery($query)->loadObjectList() ?: []);
     }
 
     public function getDate(int $id): ?object
@@ -67,7 +68,28 @@ class ManageModel extends BaseDatabaseModel
             ->where($db->quoteName('d.id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
 
-        return $db->setQuery($query)->loadObject() ?: null;
+        $date = $db->setQuery($query)->loadObject();
+
+        return $date ? $this->withSessions([$date])[0] : null;
+    }
+
+    /**
+     * Adds $date->sessions and $date->series (null for a single date), PRD §14 "Kursreihen".
+     *
+     * @param list<object> $dates
+     *
+     * @return list<object>
+     */
+    private function withSessions(array $dates): array
+    {
+        $sessions = Sessions::forDates($this->getDatabase(), array_map(static fn (object $d): int => (int) $d->id, $dates));
+
+        foreach ($dates as $date) {
+            $date->sessions = $sessions[(int) $date->id] ?? [];
+            $date->series   = Sessions::summary($date->sessions);
+        }
+
+        return $dates;
     }
 
     /**
@@ -271,11 +293,12 @@ class ManageModel extends BaseDatabaseModel
         $db->transactionStart();
 
         try {
-            $exists = $db->setQuery(
-                'SELECT 1 FROM ' . $db->quoteName('#__coursemanager_dates') . ' WHERE ' . $db->quoteName('id') . ' = ' . $dateId . ' FOR UPDATE'
-            )->loadResult();
+            $date = $db->setQuery(
+                'SELECT ' . $db->quoteName('id') . ', ' . $db->quoteName('price') . ' FROM ' . $db->quoteName('#__coursemanager_dates')
+                . ' WHERE ' . $db->quoteName('id') . ' = ' . $dateId . ' FOR UPDATE'
+            )->loadObject();
 
-            if (!$exists) {
+            if (!$date) {
                 throw new BookingException('COM_COURSEMANAGER_MANAGE_NOT_FOUND');
             }
 
@@ -305,6 +328,7 @@ class ManageModel extends BaseDatabaseModel
                 'participant_id'    => (int) $participant->id,
                 'status'            => $status->value,
                 'waitlist_position' => $position,
+                'price'             => $date->price,
             ])) {
                 throw new BookingException('COM_COURSEMANAGER_BOOKING_ERROR_FAILED');
             }

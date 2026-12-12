@@ -30,12 +30,16 @@ stehen.
 **Für Kursverwalter (Backend)**
 - Kurse, Termine, Trainer, Buchungen (mit Name, E-Mail und Telefon der Person).
 - Termine mit Platzzahl (leer = unbegrenzt), Preis, Anmeldeschluss, Ort, Trainer, Notizen und
-  beliebig vielen Kostenposten (z. B. Raummiete, Material).
+  beliebig vielen Kostenposten (z. B. Raummiete, Material), einmalig oder pro Einheit.
+- Kursreihen: ein Termin mit mehreren Einheiten (z. B. zehn Wochen jeden Montag), erzeugt aus
+  einer Regel mit Ausnahmetagen und nur als Ganzes buchbar. Einzelne Einheiten lassen sich
+  verschieben, absagen oder ergänzen.
 - Buchungen: Status ändern (offen, bestätigt, Anfrage, Warteliste, storniert), Wartelistenplatz,
-  „Bezahlt am“, Name, E-Mail und Telefon korrigieren. Buchungen von Hand eintragen, z. B. bei telefonischer Anmeldung (ohne Mails).
+  Preis der Buchung, „Bezahlt am“, Erstattungen, Name, E-Mail und Telefon korrigieren. Buchungen von Hand eintragen, z. B. bei telefonischer Anmeldung (ohne Mails).
 - Übersicht mit Kennzahlen und den neuesten Buchungen.
-- Finanzübersicht je Jahr: durchgeführte Termine, bestätigte Buchungen, erwartete und bezahlte
-  Einnahmen, offene Beträge, Kosten, Ergebnis. CSV-Export für die Buchhaltung (öffnet direkt in
+- Finanzübersicht je Jahr, nach Kursbeginn oder nach Zahlungseingang (Zuflussprinzip):
+  durchgeführte Termine, bestätigte Buchungen, erwartete und bezahlte Einnahmen, offene Beträge,
+  Erstattungen, Kosten, Ergebnis. CSV-Export für die Buchhaltung (öffnet direkt in
   Excel).
 - Mail-Vorlagen für Teilnehmer-Mail, Verwalter-Mail und „Platz frei“-Mail, mit Platzhaltern.
 - Buchungen anonymisieren: Name, E-Mail und Telefon werden entfernt, Buchungen und Zahlungen
@@ -163,7 +167,8 @@ In den Plugin-Optionen lässt sich ein zweiter Platzhaltername festlegen, z. B. 
 ## Platzhalter in Mails
 
 `{{participant_name}}`, `{{participant_email}}`, `{{participant_phone}}`, `{{course_title}}`,
-`{{course_location}}`, `{{trainer_name}}`, `{{start_at}}`, `{{end_at}}`, `{{status_label}}`,
+`{{course_location}}`, `{{trainer_name}}`, `{{start_at}}`, `{{end_at}}`, `{{sessions}}` (Kursreihen),
+`{{price}}`, `{{status_label}}`,
 `{{cancel_link}}` (Teilnehmer-Mail), `{{open_requests}}` („Platz frei“-Mail), `{{footer}}`.
 
 Die Werte werden HTML-maskiert. Ohne gespeicherte Vorlage wird ein neutraler Standardtext
@@ -171,12 +176,17 @@ verwendet.
 
 ## Finanzen
 
-**Kursverwaltung → Finanzen** zeigt ein Kalenderjahr:
+**Kursverwaltung → Finanzen** zeigt ein Kalenderjahr. Jede Buchung behält den Preis, zu dem sie
+gebucht wurde (je Buchung änderbar).
 
-- *Erwartete Einnahmen* = bestätigte Buchungen × Terminpreis
-- *Bezahlte Einnahmen* = Buchungen mit „Bezahlt am“ × Terminpreis
-- *Offen* = erwartet − bezahlt
-- *Ausgaben* = Summe der Kostenposten der Termine
+- *Nach Kursbeginn*: Termine mit Beginn im Jahr.
+- *Nach Zahlungseingang* (Zuflussprinzip): Zahlungen und Erstattungen mit Datum im Jahr, egal wann
+  der Kurs stattfindet. Ausgaben haben kein Zahlungsdatum und zählen im Jahr des Kursbeginns.
+
+- *Erwartete Einnahmen* = Summe der Preise bestätigter Buchungen
+- *Bezahlte Einnahmen* = Preise der Buchungen mit „Bezahlt am“, abzüglich Erstattungen
+- *Offen* = bestätigt, aber noch nicht bezahlt
+- *Ausgaben* = Kostenposten der Termine (Posten „pro Einheit“ × stattfindende Einheiten)
 - *Ergebnis* = bezahlte Einnahmen − Ausgaben
 - *Durchgeführt* = Termine, deren Beginn vorbei ist und die nicht abgesagt sind
 

@@ -65,6 +65,12 @@
 
         form.querySelector('[data-cm-date-id]').value = button.dataset.dateId;
         bookDialog.querySelector('[data-cm-summary]').textContent = button.dataset.summary;
+        const seriesNote = bookDialog.querySelector('[data-cm-series-note]');
+
+        if (seriesNote) {
+          seriesNote.textContent = button.dataset.seriesNote || '';
+          seriesNote.hidden = !button.dataset.seriesNote;
+        }
         bookDialog.querySelector('[data-cm-book-title]').textContent = waitlist ? root.dataset.titleWaitlist : root.dataset.titleBook;
         submit.textContent = waitlist ? root.dataset.submitWaitlist : root.dataset.submitBook;
         error.hidden = true;

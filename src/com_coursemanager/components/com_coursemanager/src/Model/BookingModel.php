@@ -41,7 +41,7 @@ class BookingModel extends BaseDatabaseModel
         try {
             $date = $db->setQuery(
                 'SELECT ' . $db->quoteName('d.start_at') . ', ' . $db->quoteName('d.registration_deadline') . ', '
-                . $db->quoteName('d.max_participants') . ', ' . $db->quoteName('d.status') . ', ' . $db->quoteName('c.state', 'course_state')
+                . $db->quoteName('d.max_participants') . ', ' . $db->quoteName('d.price') . ', ' . $db->quoteName('d.status') . ', ' . $db->quoteName('c.state', 'course_state')
                 . ' FROM ' . $db->quoteName('#__coursemanager_dates', 'd')
                 . ' INNER JOIN ' . $db->quoteName('#__coursemanager_courses', 'c') . ' ON ' . $db->quoteName('c.id') . ' = ' . $db->quoteName('d.course_id')
                 . ' WHERE ' . $db->quoteName('d.id') . ' = ' . (int) $dateId
@@ -77,6 +77,8 @@ class BookingModel extends BaseDatabaseModel
                 'participant_id'    => (int) $participant->id,
                 'status'            => $status,
                 'waitlist_position' => $waitlistOnly ? $this->maxWaitlistPosition($dateId) + 1 : null,
+                // Price at booking time (PRD §14 "Preis je Buchung").
+                'price'             => $date->price,
             ])) {
                 throw new BookingException('COM_COURSEMANAGER_BOOKING_ERROR_FAILED');
             }

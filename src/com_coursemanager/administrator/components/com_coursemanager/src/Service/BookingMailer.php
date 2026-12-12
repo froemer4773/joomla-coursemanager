@@ -12,6 +12,7 @@ namespace CourseManager\Component\CourseManager\Administrator\Service;
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
+use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -41,7 +42,7 @@ final class BookingMailer
     /**
      * Placeholders whose value is inserted as HTML (all others are escaped).
      */
-    private const RAW_PLACEHOLDERS = ['footer'];
+    private const RAW_PLACEHOLDERS = ['footer', 'sessions', 'sessions_row'];
 
     public function __construct(private DatabaseInterface $db, private Registry $params)
     {
@@ -155,6 +156,7 @@ final class BookingMailer
             'COM_COURSEMANAGER_MAIL_END'         => '{{end_at}}',
             'COM_COURSEMANAGER_MAIL_LOCATION'    => '{{course_location}}',
             'COM_COURSEMANAGER_MAIL_TRAINER'     => '{{trainer_name}}',
+            'COM_COURSEMANAGER_MAIL_PRICE'       => '{{price}}',
         ];
 
         $table = '';
@@ -163,6 +165,9 @@ final class BookingMailer
             $table .= '<tr><th style="text-align:left;padding:4px 12px 4px 0;vertical-align:top">'
                 . htmlspecialchars(Text::_($label), ENT_QUOTES, 'UTF-8') . '</th><td style="padding:4px 0">' . $placeholder . '</td></tr>';
         }
+
+        // Course series only: list of all sessions (empty for single dates).
+        $table .= '{{sessions_row}}';
 
         $intro = match ($type) {
             self::TYPE_PARTICIPANT => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_PARTICIPANT_INTRO') . '</p>',
@@ -202,6 +207,15 @@ final class BookingMailer
     {
         $isWaitlist = \in_array($context->status, BookingStatus::queued(), true);
         $footer    = trim((string) $this->params->get('mail_default_footer', ''));
+        $sessions  = Sessions::forDates($this->db, [(int) $context->date_id])[(int) $context->date_id] ?? [];
+        $series    = Sessions::summary($sessions);
+        $price     = $context->booking_price ?? $context->date_price;
+        $list      = '';
+
+        foreach ($sessions as $session) {
+            $label = htmlspecialchars(Sessions::label($session) . ($session->note ? ' (' . $session->note . ')' : ''), ENT_QUOTES, 'UTF-8');
+            $list .= ($list === '' ? '' : '<br>') . ($session->status === Sessions::STATUS_CANCELLED ? '<s>' . $label . '</s>' : $label);
+        }
 
         return array_merge([
             'participant_name'  => (string) $context->participant_name,
@@ -212,6 +226,12 @@ final class BookingMailer
             'trainer_name'      => (string) ($context->trainer_name ?: '-'),
             'start_at'          => Format::dateTime($context->start_at),
             'end_at'            => Format::dateTime($context->end_at),
+            'sessions'          => $list,
+            'sessions_row'      => $series === null ? '' : '<tr><th style="text-align:left;padding:4px 12px 4px 0;vertical-align:top">'
+                . htmlspecialchars(Text::plural('COM_COURSEMANAGER_MAIL_SESSIONS', $series->count), ENT_QUOTES, 'UTF-8')
+                . '</th><td style="padding:4px 0">' . $list . '</td></tr>',
+            'price'             => $price === null ? '-' : Format::price($price)
+                . ($series !== null && $series->count > 1 ? ' ' . Text::plural('COM_COURSEMANAGER_SERIES_PRICE_FOR_ALL', $series->count) : ''),
             'status_label'      => Text::_($isWaitlist ? 'COM_COURSEMANAGER_MAIL_LABEL_WAITLIST' : 'COM_COURSEMANAGER_MAIL_LABEL_BOOKING'),
             'cancel_link'       => '',
             'open_requests'     => '0',
@@ -274,6 +294,8 @@ final class BookingMailer
                 $db->quoteName('b.id'),
                 $db->quoteName('b.status'),
                 $db->quoteName('b.date_id'),
+                $db->quoteName('b.price', 'booking_price'),
+                $db->quoteName('d.price', 'date_price'),
                 $db->quoteName('p.name', 'participant_name'),
                 $db->quoteName('p.email', 'participant_email'),
                 $db->quoteName('p.phone', 'participant_phone'),

@@ -6,10 +6,15 @@
                query="SELECT id AS value, title AS text FROM #__coursemanager_courses ORDER BY title">
             <option value="">COM_COURSEMANAGER_SELECT_COURSE</option>
         </field>
-        <field name="start_at" type="calendar" label="COM_COURSEMANAGER_FIELD_START_LABEL" required="true"
-               showtime="true" translateformat="true" filter="user_utc" />
+        <field name="is_series" type="radio" layout="joomla.form.field.radio.switcher" label="COM_COURSEMANAGER_FIELD_IS_SERIES_LABEL"
+               description="COM_COURSEMANAGER_FIELD_IS_SERIES_DESC" default="0" filter="integer">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="start_at" type="calendar" label="COM_COURSEMANAGER_FIELD_START_LABEL"
+               showtime="true" translateformat="true" filter="user_utc" showon="is_series:0" />
         <field name="end_at" type="calendar" label="COM_COURSEMANAGER_FIELD_END_LABEL"
-               showtime="true" translateformat="true" filter="user_utc" />
+               showtime="true" translateformat="true" filter="user_utc" showon="is_series:0" />
         <field name="status" type="list" label="COM_COURSEMANAGER_FIELD_STATUS_LABEL" default="active" validate="options">
             <option value="active">COM_COURSEMANAGER_DATE_STATUS_ACTIVE</option>
             <option value="inactive">COM_COURSEMANAGER_DATE_STATUS_INACTIVE</option>
@@ -32,12 +37,58 @@
                description="COM_COURSEMANAGER_FIELD_DEADLINE_DESC" showtime="true" translateformat="true" filter="user_utc" />
         <field name="notes" type="textarea" label="COM_COURSEMANAGER_FIELD_NOTES_LABEL" rows="4" filter="string" />
     </fieldset>
+    <fieldset name="series">
+        <field name="rec_weekdays" type="checkboxes" label="COM_COURSEMANAGER_FIELD_REC_WEEKDAYS_LABEL" showon="is_series:1" filter="array">
+            <option value="1">MONDAY</option>
+            <option value="2">TUESDAY</option>
+            <option value="3">WEDNESDAY</option>
+            <option value="4">THURSDAY</option>
+            <option value="5">FRIDAY</option>
+            <option value="6">SATURDAY</option>
+            <option value="7">SUNDAY</option>
+        </field>
+        <field name="rec_time_start" type="time" label="COM_COURSEMANAGER_FIELD_REC_TIME_START_LABEL" showon="is_series:1" filter="string" />
+        <field name="rec_time_end" type="time" label="COM_COURSEMANAGER_FIELD_REC_TIME_END_LABEL" showon="is_series:1" filter="string" />
+        <field name="rec_from" type="calendar" label="COM_COURSEMANAGER_FIELD_REC_FROM_LABEL" showtime="false" translateformat="true"
+               filter="string" showon="is_series:1" />
+        <field name="rec_until" type="calendar" label="COM_COURSEMANAGER_FIELD_REC_UNTIL_LABEL" showtime="false" translateformat="true"
+               filter="string" showon="is_series:1" />
+        <field name="rec_interval" type="list" label="COM_COURSEMANAGER_FIELD_REC_INTERVAL_LABEL" default="1" filter="integer" showon="is_series:1">
+            <option value="1">COM_COURSEMANAGER_REC_INTERVAL_1</option>
+            <option value="2">COM_COURSEMANAGER_REC_INTERVAL_2</option>
+            <option value="3">COM_COURSEMANAGER_REC_INTERVAL_3</option>
+            <option value="4">COM_COURSEMANAGER_REC_INTERVAL_4</option>
+        </field>
+        <field name="rec_exceptions" type="textarea" label="COM_COURSEMANAGER_FIELD_REC_EXCEPTIONS_LABEL" description="COM_COURSEMANAGER_FIELD_REC_EXCEPTIONS_DESC"
+               rows="3" filter="string" hint="24.12.2027" showon="is_series:1" />
+        <field name="sessions_generate" type="radio" layout="joomla.form.field.radio.switcher" label="COM_COURSEMANAGER_FIELD_SESSIONS_GENERATE_LABEL"
+               description="COM_COURSEMANAGER_FIELD_SESSIONS_GENERATE_DESC" default="0" filter="integer" showon="is_series:1">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="sessions" type="subform" label="COM_COURSEMANAGER_FIELD_SESSIONS_LABEL" description="COM_COURSEMANAGER_FIELD_SESSIONS_DESC"
+               multiple="true" min="0" max="200" buttons="add,remove" layout="joomla.form.field.subform.repeatable-table" showon="is_series:1">
+            <form>
+                <field name="start_at" type="calendar" label="COM_COURSEMANAGER_FIELD_START_LABEL" showtime="true" translateformat="true" filter="string" />
+                <field name="end_at" type="calendar" label="COM_COURSEMANAGER_FIELD_END_LABEL" showtime="true" translateformat="true" filter="string" />
+                <field name="status" type="list" label="COM_COURSEMANAGER_FIELD_STATUS_LABEL" default="active">
+                    <option value="active">COM_COURSEMANAGER_SESSION_STATUS_ACTIVE</option>
+                    <option value="cancelled">COM_COURSEMANAGER_SESSION_STATUS_CANCELLED</option>
+                </field>
+                <field name="note" type="text" label="COM_COURSEMANAGER_FIELD_SESSION_NOTE_LABEL" maxlength="255" filter="trim" />
+            </form>
+        </field>
+    </fieldset>
     <fieldset name="costs">
         <field name="costs" type="subform" label="COM_COURSEMANAGER_FIELD_COSTS_LABEL" description="COM_COURSEMANAGER_FIELD_COSTS_DESC"
                multiple="true" min="0" max="50" buttons="add,remove" layout="joomla.form.field.subform.repeatable-table">
             <form>
                 <field name="label" type="text" label="COM_COURSEMANAGER_FIELD_COST_LABEL_LABEL" hint="COM_COURSEMANAGER_FIELD_COST_LABEL_HINT" maxlength="200" filter="trim" />
                 <field name="amount" type="number" label="COM_COURSEMANAGER_FIELD_COST_AMOUNT_LABEL" min="0" step="0.01" filter="string" />
+                <field name="per_session" type="list" label="COM_COURSEMANAGER_FIELD_COST_PER_SESSION_LABEL" default="0" filter="integer">
+                    <option value="0">COM_COURSEMANAGER_COST_ONCE</option>
+                    <option value="1">COM_COURSEMANAGER_COST_PER_SESSION</option>
+                </field>
             </form>
         </field>
     </fieldset>

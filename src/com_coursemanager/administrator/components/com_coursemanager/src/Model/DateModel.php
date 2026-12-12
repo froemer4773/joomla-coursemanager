@@ -10,6 +10,7 @@ namespace CourseManager\Component\CourseManager\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
@@ -18,12 +19,20 @@ use Joomla\Database\ParameterType;
 
 /**
  * Single course date (PRD §5.3). Deleting is refused while bookings exist (PRD §14.6).
+ *
+ * A date with sessions is a course series (PRD §14 "Kursreihen"): it is booked as a whole, and
+ * start_at/end_at always mirror the first and last active session.
  */
 class DateModel extends AdminModel
 {
     public $typeAlias = 'com_coursemanager.date';
 
     protected $text_prefix = 'COM_COURSEMANAGER_DATE';
+
+    /**
+     * Keys of the series rule; the form fields are named "rec_<key>".
+     */
+    private const RULE_KEYS = ['weekdays', 'time_start', 'time_end', 'from', 'until', 'interval', 'exceptions'];
 
     public function getForm($data = [], $loadData = true): Form|false
     {
@@ -53,28 +62,58 @@ class DateModel extends AdminModel
     }
 
     /**
-     * Adds the cost items (PRD §14 "Kosten je Termin").
+     * Adds the cost items (PRD §14 "Kosten je Termin"), the sessions (in the user's timezone, for the
+     * form) and the series rule.
      */
     public function getItem($pk = null)
     {
         $item = parent::getItem($pk);
 
-        if ($item && !empty($item->id)) {
-            $db    = $this->getDatabase();
-            $id    = (int) $item->id;
-            $query = $db->createQuery()
-                ->select($db->quoteName(['label', 'amount']))
-                ->from($db->quoteName('#__coursemanager_date_costs'))
-                ->where($db->quoteName('date_id') . ' = :id')
-                ->order($db->quoteName('ordering') . ' ASC')
-                ->bind(':id', $id, ParameterType::INTEGER);
+        if (!$item) {
+            return $item;
+        }
 
-            $item->costs = [];
+        $item->is_series = 0;
+        $item->sessions  = [];
+        $rule            = json_decode((string) ($item->recurrence ?? ''), true);
 
-            foreach ($db->setQuery($query)->loadAssocList() as $i => $row) {
-                $item->costs['costs' . $i] = $row;
+        foreach (\is_array($rule) ? $rule : [] as $key => $value) {
+            if (\in_array($key, self::RULE_KEYS, true)) {
+                $item->{'rec_' . $key} = $value;
             }
         }
+
+        if (empty($item->id)) {
+            return $item;
+        }
+
+        $db    = $this->getDatabase();
+        $id    = (int) $item->id;
+        $query = $db->createQuery()
+            ->select($db->quoteName(['label', 'amount', 'per_session']))
+            ->from($db->quoteName('#__coursemanager_date_costs'))
+            ->where($db->quoteName('date_id') . ' = :id')
+            ->order($db->quoteName('ordering') . ' ASC')
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        $item->costs = [];
+
+        foreach ($db->setQuery($query)->loadAssocList() as $i => $row) {
+            $item->costs['costs' . $i] = $row;
+        }
+
+        $tz = Sessions::timezone();
+
+        foreach (Sessions::forDates($db, [$id])[$id] ?? [] as $i => $session) {
+            $item->sessions['sessions' . $i] = [
+                'start_at' => Sessions::utcToLocal($session->start_at, $tz),
+                'end_at'   => Sessions::utcToLocal($session->end_at, $tz),
+                'status'   => $session->status,
+                'note'     => (string) $session->note,
+            ];
+        }
+
+        $item->is_series = $item->sessions ? 1 : 0;
 
         return $item;
     }
@@ -85,19 +124,162 @@ class DateModel extends AdminModel
         $costs = \is_array($data['costs'] ?? null) ? $data['costs'] : [];
         unset($data['costs']);
 
+        $sessions = $this->prepareSeries($data);
+
+        if ($sessions === false) {
+            return false;
+        }
+
         if (!parent::save($data)) {
             return false;
         }
 
-        $this->saveCosts((int) $this->getState($this->getName() . '.id'), $costs);
+        $dateId = (int) $this->getState($this->getName() . '.id');
+
+        $this->saveCosts($dateId, $costs);
+        $this->saveSessions($dateId, $sessions);
 
         return true;
     }
 
     /**
+     * Turns the series fields of the form into UTC sessions and sets start_at, end_at and the rule.
+     * Single date: no sessions, no rule.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return list<array{start_at: string, end_at: string|null, status: string, note: string|null}>|false
+     */
+    private function prepareSeries(array &$data): array|false
+    {
+        $isSeries = !empty($data['is_series']);
+        $rows     = \is_array($data['sessions'] ?? null) ? $data['sessions'] : [];
+        $generate = !empty($data['sessions_generate']);
+        $rule     = [];
+
+        foreach (self::RULE_KEYS as $key) {
+            $value = $data['rec_' . $key] ?? null;
+            unset($data['rec_' . $key]);
+
+            if ($value !== null && $value !== '' && $value !== []) {
+                $rule[$key] = \is_array($value) ? array_values(array_map('intval', $value)) : trim((string) $value);
+            }
+        }
+
+        unset($data['is_series'], $data['sessions'], $data['sessions_generate']);
+
+        if (!$isSeries) {
+            $data['recurrence'] = null;
+
+            return [];
+        }
+
+        $tz       = Sessions::timezone();
+        $sessions = [];
+
+        if ($generate || !$rows) {
+            try {
+                foreach (Sessions::generate($rule, $tz) as $session) {
+                    $sessions[] = $session + ['status' => Sessions::STATUS_ACTIVE, 'note' => null];
+                }
+            } catch (\InvalidArgumentException $e) {
+                $this->setError(Text::_($e->getMessage()));
+
+                return false;
+            }
+        } else {
+            foreach ($rows as $row) {
+                $start = Sessions::localToUtc((string) ($row['start_at'] ?? ''), $tz);
+
+                if ($start === null) {
+                    continue;
+                }
+
+                $end  = Sessions::localToUtc((string) ($row['end_at'] ?? ''), $tz);
+                $note = trim((string) ($row['note'] ?? ''));
+
+                $sessions[] = [
+                    'start_at' => $start,
+                    'end_at'   => $end !== null && $end > $start ? $end : null,
+                    'status'   => ($row['status'] ?? '') === Sessions::STATUS_CANCELLED ? Sessions::STATUS_CANCELLED : Sessions::STATUS_ACTIVE,
+                    'note'     => $note !== '' ? mb_substr($note, 0, 255) : null,
+                ];
+            }
+
+            usort($sessions, static fn (array $a, array $b): int => strcmp($a['start_at'], $b['start_at']));
+        }
+
+        if (!$sessions) {
+            $this->setError(Text::_('COM_COURSEMANAGER_ERROR_SERIES_NO_SESSIONS'));
+
+            return false;
+        }
+
+        if (\count($sessions) > Sessions::MAX_SESSIONS) {
+            $this->setError(Text::_('COM_COURSEMANAGER_ERROR_RECURRENCE_TOO_MANY'));
+
+            return false;
+        }
+
+        $active = array_values(array_filter($sessions, static fn (array $s): bool => $s['status'] === Sessions::STATUS_ACTIVE)) ?: $sessions;
+        $last   = $active[\count($active) - 1];
+
+        // Invariant (PRD §14): the series date spans its first to its last active session.
+        $data['start_at']   = $active[0]['start_at'];
+        $data['end_at']     = $last['end_at'];
+        $data['recurrence'] = $rule ? json_encode($rule, JSON_UNESCAPED_UNICODE) : null;
+
+        return $sessions;
+    }
+
+    /**
+     * Replaces the sessions of a date (empty list = single date).
+     *
+     * @param list<array{start_at: string, end_at: string|null, status: string, note: string|null}> $sessions
+     */
+    private function saveSessions(int $dateId, array $sessions): void
+    {
+        if ($dateId <= 0) {
+            return;
+        }
+
+        $db = $this->getDatabase();
+        $db->transactionStart();
+
+        try {
+            $db->setQuery(
+                $db->createQuery()
+                    ->delete($db->quoteName('#__coursemanager_date_sessions'))
+                    ->where($db->quoteName('date_id') . ' = :id')
+                    ->bind(':id', $dateId, ParameterType::INTEGER)
+            )->execute();
+
+            foreach ($sessions as $session) {
+                $query = $db->createQuery()
+                    ->insert($db->quoteName('#__coursemanager_date_sessions'))
+                    ->columns($db->quoteName(['date_id', 'start_at', 'end_at', 'status', 'note']))
+                    ->values(':date, :start, :end, :status, :note')
+                    ->bind(':date', $dateId, ParameterType::INTEGER)
+                    ->bind(':start', $session['start_at'])
+                    ->bind(':end', $session['end_at'], $session['end_at'] === null ? ParameterType::NULL : ParameterType::STRING)
+                    ->bind(':status', $session['status'])
+                    ->bind(':note', $session['note'], $session['note'] === null ? ParameterType::NULL : ParameterType::STRING);
+
+                $db->setQuery($query)->execute();
+            }
+
+            $db->transactionCommit();
+        } catch (\Throwable $e) {
+            $db->transactionRollback();
+
+            throw $e;
+        }
+    }
+
+    /**
      * Replaces the cost items of a date. Rows without label and amount are skipped.
      *
-     * @param array<string, array{label?: string, amount?: string}> $costs
+     * @param array<string, array{label?: string, amount?: string, per_session?: string}> $costs
      */
     private function saveCosts(int $dateId, array $costs): void
     {
@@ -128,16 +310,18 @@ class DateModel extends AdminModel
 
                 $label  = $label !== '' ? mb_substr($label, 0, 200) : Text::_('COM_COURSEMANAGER_FIELD_COST_LABEL_HINT');
                 $amount = number_format(max(0, (float) $amount), 2, '.', '');
+                $per    = (int) !empty($row['per_session']);
                 $order  = $ordering++;
 
                 $db->setQuery(
                     $db->createQuery()
                         ->insert($db->quoteName('#__coursemanager_date_costs'))
-                        ->columns($db->quoteName(['date_id', 'label', 'amount', 'ordering']))
-                        ->values(':date, :label, :amount, :ordering')
+                        ->columns($db->quoteName(['date_id', 'label', 'amount', 'per_session', 'ordering']))
+                        ->values(':date, :label, :amount, :per, :ordering')
                         ->bind(':date', $dateId, ParameterType::INTEGER)
                         ->bind(':label', $label)
                         ->bind(':amount', $amount)
+                        ->bind(':per', $per, ParameterType::INTEGER)
                         ->bind(':ordering', $order, ParameterType::INTEGER)
                 )->execute();
             }
@@ -179,11 +363,14 @@ class DateModel extends AdminModel
         }
 
         $db = $this->getDatabase();
-        $db->setQuery(
-            $db->createQuery()
-                ->delete($db->quoteName('#__coursemanager_date_costs'))
-                ->whereIn($db->quoteName('date_id'), array_map('intval', $pks), ParameterType::INTEGER)
-        )->execute();
+
+        foreach (['#__coursemanager_date_costs', '#__coursemanager_date_sessions'] as $table) {
+            $db->setQuery(
+                $db->createQuery()
+                    ->delete($db->quoteName($table))
+                    ->whereIn($db->quoteName('date_id'), array_map('intval', $pks), ParameterType::INTEGER)
+            )->execute();
+        }
 
         return true;
     }

@@ -23,6 +23,8 @@ class HtmlView extends BaseHtmlView
 {
     protected int $year = 0;
 
+    protected string $mode = 'start';
+
     /**
      * @var list<int>
      */
@@ -42,7 +44,8 @@ class HtmlView extends BaseHtmlView
         $this->years = $model->getYears();
         $requested   = Factory::getApplication()->getInput()->getInt('year', 0);
         $this->year  = \in_array($requested, $this->years, true) ? $requested : (int) date('Y');
-        $this->rows  = $model->getRows($this->year);
+        $this->mode  = Factory::getApplication()->getInput()->getCmd('mode') === $model::MODE_PAYMENT ? $model::MODE_PAYMENT : $model::MODE_START;
+        $this->rows  = $model->getRows($this->year, $this->mode);
         $this->totals = $model->getTotals($this->rows);
 
         $this->addToolbar();
@@ -56,7 +59,7 @@ class HtmlView extends BaseHtmlView
 
         $toolbar = $this->getDocument()->getToolbar();
         $toolbar->linkButton('export', 'COM_COURSEMANAGER_FINANCE_EXPORT')
-            ->url(Route::_('index.php?option=com_coursemanager&task=finance.export&year=' . $this->year . '&' . Factory::getApplication()->getFormToken() . '=1', false))
+            ->url(Route::_('index.php?option=com_coursemanager&task=finance.export&year=' . $this->year . '&mode=' . $this->mode . '&' . Factory::getApplication()->getFormToken() . '=1', false))
             ->icon('icon-download');
     }
 }

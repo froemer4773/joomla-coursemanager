@@ -23,7 +23,7 @@ class DateTable extends AbstractTable
     public const STATUSES = ['active', 'inactive', 'cancelled'];
 
     protected array $nullableColumns = [
-        'trainer_id', 'end_at', 'registration_deadline', 'location', 'max_participants', 'price', 'notes',
+        'trainer_id', 'end_at', 'registration_deadline', 'location', 'max_participants', 'price', 'notes', 'recurrence',
         'modified', 'modified_by', 'checked_out', 'checked_out_time',
     ];
 
