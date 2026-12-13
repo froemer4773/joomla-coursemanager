@@ -70,8 +70,8 @@ Languages: English (en-GB) and German (de-DE).
 1. Download `pkg_coursemanager-<version>.zip`.
 2. In the Joomla backend open **System → Install → Extensions** and upload the ZIP file.
 3. The package installs the component, the module and the content plugin. It also
-   - creates the user group **Course Managers** (below “Registered”) with backend login and all
-     permissions of the component,
+   - creates the user group **Course Managers** (below “Registered”) with backend login and the
+     permissions of the component (without “Configure Options”),
    - enables the content plugin.
 
 Updates are installed the same way; data and settings are kept.
@@ -84,11 +84,13 @@ Updates are installed the same way; data and settings are kept.
 1. **Assign managers.** Add the accounts of the people who manage courses to the group
    *Course Managers* (**Users → Manage**). They receive the booking notifications and may use
    the manager area.
-2. **Options** (**Components → Course Manager → Options**):
+2. **Options** (**Components → Course Manager → Options**, administrators only):
    - *Manager group*: the group whose members receive notifications (preset to Course Managers).
    - *From address / From name / Reply-To*: sender of the booking emails (empty = Joomla
      defaults).
    - *Default closing text*: closing line of the emails.
+   - *Website address*: e.g. `https://www.example.org`, used for the cancel link in the emails.
+     Fill it in if `live_site` is empty in the Joomla configuration.
    - *Privacy page*: menu item of your privacy policy, linked in the booking form.
    - *Bookings per hour and IP*: spam protection (default 10).
 3. **Create content:** trainers, courses, then dates.
@@ -196,7 +198,7 @@ The CSV export uses semicolons, decimal commas and UTF-8 with BOM.
 
 ## Import
 
-**Course Manager → Import** reads a JSON file in the format `coursemanager-import`, version 1.
+**Course Manager → Import** reads a JSON file in the format `coursemanager-import`, version 1. Import requires the “Configure Options” permission (normally administrators).
 Use “Check only” for a dry run first.
 
 - Existing data is never changed or deleted; imported records get new IDs.
@@ -268,7 +270,7 @@ template's media folder).
 ## Permissions
 
 The component uses the Joomla permissions (Options → Permissions). The group Course Managers
-receives all actions on installation; changes made later are kept on updates. The manager area
+receives all actions except “Configure Options” on installation; changes made later are kept on updates. The manager area
 in the frontend is available to the manager group and to users with the “Access Administration
 Interface” permission of the component.
 

@@ -4,6 +4,7 @@
         <field name="mail_from_email" type="email" label="COM_COURSEMANAGER_CONFIG_MAIL_FROM_EMAIL_LABEL" description="COM_COURSEMANAGER_CONFIG_MAIL_FROM_EMAIL_DESC" validate="email" filter="string" />
         <field name="mail_from_name" type="text" label="COM_COURSEMANAGER_CONFIG_MAIL_FROM_NAME_LABEL" description="COM_COURSEMANAGER_CONFIG_MAIL_FROM_NAME_DESC" filter="string" />
         <field name="mail_reply_to" type="email" label="COM_COURSEMANAGER_CONFIG_MAIL_REPLY_TO_LABEL" validate="email" filter="string" />
+        <field name="site_url" type="url" label="COM_COURSEMANAGER_CONFIG_SITE_URL_LABEL" description="COM_COURSEMANAGER_CONFIG_SITE_URL_DESC" validate="url" filter="url" />
         <field name="manager_group" type="usergrouplist" label="COM_COURSEMANAGER_CONFIG_MANAGER_GROUP_LABEL" description="COM_COURSEMANAGER_CONFIG_MANAGER_GROUP_DESC" filter="integer">
             <option value="">JSELECT</option>
         </field>

@@ -131,7 +131,7 @@ $nr     = 0;
                         <th scope="row"><?php echo $this->escape($booking->name); ?></th>
                         <td data-label="<?php echo Text::_('COM_COURSEMANAGER_MANAGE_COL_CONTACT'); ?>">
                             <?php if ($booking->email) : ?>
-                                <a href="mailto:<?php echo $this->escape($booking->email); ?>"><?php echo $this->escape($booking->email); ?></a>
+                                <a href="mailto:<?php echo $this->escape(str_replace('%40', '@', rawurlencode($booking->email))); ?>"><?php echo $this->escape($booking->email); ?></a>
                             <?php endif; ?>
                             <?php if ($booking->phone) : ?>
                                 <br><a href="tel:<?php echo $this->escape(preg_replace('/[^0-9+]/', '', $booking->phone)); ?>"><?php echo $this->escape($booking->phone); ?></a>

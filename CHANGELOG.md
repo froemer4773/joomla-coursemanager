@@ -2,6 +2,17 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.5.1 – 2026-12
+
+- Security hardening of the public booking form: names are limited to 80 characters and may not
+  contain web addresses; phone numbers may only contain digits, spaces and `+ - / ( )`.
+- The booking rate limit also holds for parallel requests and counts IPv6 addresses per /64.
+- New option “Website address” for the cancel link in the emails. Please fill it in after updating.
+- Email links in the manager area encode the address.
+- On new installations the group Course Managers no longer gets “Configure Options” (options,
+  permissions and import are for administrators). Existing permissions are not changed by the update;
+  revoke the right under Options → Permissions.
+
 ## 1.5.0 – 2026-12
 
 - **Course series:** a date can consist of several sessions (e.g. every Monday from January to

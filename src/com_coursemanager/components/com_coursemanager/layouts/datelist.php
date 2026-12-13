@@ -150,7 +150,7 @@ $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUO
 
                 <div class="mb-3">
                     <label class="form-label" for="<?php echo $id; ?>-name"><?php echo Text::_('COM_COURSEMANAGER_FORM_NAME'); ?> <span aria-hidden="true">*</span></label>
-                    <input class="form-control" type="text" id="<?php echo $id; ?>-name" name="name" required maxlength="200" autocomplete="name">
+                    <input class="form-control" type="text" id="<?php echo $id; ?>-name" name="name" required maxlength="80" autocomplete="name">
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="<?php echo $id; ?>-email"><?php echo Text::_('COM_COURSEMANAGER_FORM_EMAIL'); ?> <span aria-hidden="true">*</span></label>

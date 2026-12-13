@@ -14,6 +14,7 @@ use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Service\BookingMailer;
 use CourseManager\Component\CourseManager\Site\Exception\BookingException;
 use CourseManager\Component\CourseManager\Site\Helper\DateListRenderer;
+use CourseManager\Component\CourseManager\Site\Helper\InputRules;
 use CourseManager\Component\CourseManager\Site\Helper\RateLimiter;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -51,11 +52,23 @@ class BookingController extends BaseController
         $dateId  = $this->input->post->getInt('date_id', 0);
         $name    = trim($this->input->post->getString('name', ''));
         $email   = trim($this->input->post->getString('email', ''));
-        $phone   = mb_substr(trim($this->input->post->getString('phone', '')), 0, 50);
+        $phone   = trim($this->input->post->getString('phone', ''));
         $privacy = $this->input->post->getBool('privacy', false);
 
         if ($dateId <= 0 || $name === '' || $email === '') {
             $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_REQUIRED'));
+
+            return;
+        }
+
+        if (!InputRules::isValidName($name)) {
+            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_NAME'));
+
+            return;
+        }
+
+        if (mb_strlen($phone) > 50 || !InputRules::isValidPhone($phone)) {
+            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_PHONE'));
 
             return;
         }
@@ -85,7 +98,7 @@ class BookingController extends BaseController
         $model = $this->getModel('Booking', 'Site', ['ignore_request' => true]);
 
         try {
-            $result = $model->book($dateId, mb_substr($name, 0, 200), mb_substr($email, 0, 255), $phone);
+            $result = $model->book($dateId, $name, mb_substr($email, 0, 255), $phone);
         } catch (BookingException $e) {
             $this->respond(false, Text::_($e->getMessage()));
 
@@ -120,13 +133,24 @@ class BookingController extends BaseController
     {
         $itemId = $this->input->post->getInt('Itemid', 0);
 
-        return Route::link(
+        $path = Route::link(
             'site',
             'index.php?option=com_coursemanager&view=cancel&token=' . $token . ($itemId > 0 ? '&Itemid=' . $itemId : ''),
             false,
             Route::TLS_IGNORE,
-            true
+            false
         );
+
+        // The host of the request is chosen by the visitor, so a configured address takes precedence.
+        $configured = trim((string) ComponentHelper::getParams('com_coursemanager')->get('site_url', ''))
+            ?: trim((string) $this->app->get('live_site', ''));
+        $base = new Uri($configured);
+
+        if (!$base->getScheme() || !$base->getHost()) {
+            $base = new Uri(Uri::root());
+        }
+
+        return $base->toString(['scheme', 'host', 'port']) . $path;
     }
 
     /**

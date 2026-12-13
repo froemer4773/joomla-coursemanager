@@ -34,10 +34,11 @@ return new class () implements ServiceProviderInterface {
                 private const GROUP_TITLE = 'Course Managers';
 
                 /**
-                 * Actions granted to the group on com_coursemanager (PRD §14.7: one group with all rights).
+                 * Actions granted to the group on com_coursemanager (PRD §14.7). Without core.options:
+                 * options, permissions and import stay with the administrator.
                  */
                 private const COMPONENT_ACTIONS = [
-                    'core.options', 'core.manage', 'core.create', 'core.edit', 'core.edit.state', 'core.delete',
+                    'core.manage', 'core.create', 'core.edit', 'core.edit.state', 'core.delete',
                 ];
 
                 /**

@@ -74,7 +74,7 @@ Sprachen: Deutsch (de-DE) und Englisch (en-GB).
 2. Im Joomla-Backend **System → Installieren → Erweiterungen** öffnen und die ZIP-Datei hochladen.
 3. Das Paket installiert Komponente, Modul und Inhalts-Plugin. Außerdem
    - legt es die Benutzergruppe **Course Managers** an (unter „Registered“), mit Backend-Login und
-     allen Rechten der Komponente,
+     den Rechten der Komponente (ohne „Optionen“),
    - aktiviert es das Inhalts-Plugin.
 
 Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
@@ -87,12 +87,14 @@ Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
 1. **Verwalter zuordnen.** Die Konten der Personen, die Kurse betreuen, der Gruppe
    *Course Managers* zuordnen (**Benutzer → Verwalten**). Sie bekommen die Buchungsmails und
    dürfen den Verwalter-Bereich nutzen.
-2. **Optionen** (**Komponenten → Kursverwaltung → Optionen**):
+2. **Optionen** (**Komponenten → Kursverwaltung → Optionen**, nur für Administratoren):
    - *Verwaltergruppe*: Gruppe, deren Mitglieder die Benachrichtigungen bekommen (vorbelegt mit
      Course Managers).
    - *Absender-Adresse / Absender-Name / Antwort-an (Reply-To)*: Absender der Buchungsmails (leer =
      Joomla-Vorgaben).
    - *Standard-Schlusstext*: Grußzeile der Mails.
+   - *Adresse der Website*: z. B. `https://www.example.org`, für den Storno-Link in den Mails.
+     Unbedingt ausfüllen, wenn `live_site` in der Joomla-Konfiguration leer ist.
    - *Datenschutzseite*: Menüeintrag der Datenschutzerklärung, verlinkt im Buchungsformular.
    - *Buchungen pro Stunde und IP*: Spamschutz (Vorgabe 10).
 3. **Inhalte anlegen:** Trainer, Kurse, dann Termine.
@@ -204,7 +206,7 @@ Der CSV-Export nutzt Semikolon, Dezimalkomma und UTF-8 mit BOM.
 
 ## Import
 
-**Kursverwaltung → Import** liest eine JSON-Datei im Format `coursemanager-import`, Version 1.
+**Kursverwaltung → Import** liest eine JSON-Datei im Format `coursemanager-import`, Version 1. Der Import ist Benutzern mit dem Recht „Optionen“ vorbehalten (normalerweise Administratoren).
 Zuerst mit „Nur prüfen“ einen Probelauf machen.
 
 - Vorhandene Daten werden nie geändert oder gelöscht; importierte Datensätze bekommen neue IDs.
@@ -239,7 +241,7 @@ Templates überschreibbar).
 ## Rechte
 
 Die Komponente nutzt die Joomla-Rechte (Optionen → Berechtigungen). Die Gruppe Course Managers
-bekommt bei der Installation alle Aktionen; spätere Änderungen bleiben bei Updates erhalten. Den
+bekommt bei der Installation alle Aktionen außer „Optionen“; spätere Änderungen bleiben bei Updates erhalten. Den
 Verwalter-Bereich im Frontend dürfen die Verwaltergruppe und Benutzer mit dem Recht
 „Administrationszugriff“ für die Komponente nutzen.
 

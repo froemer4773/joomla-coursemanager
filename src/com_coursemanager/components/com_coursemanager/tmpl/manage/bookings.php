@@ -80,7 +80,7 @@ use Joomla\CMS\Router\Route;
                         <th scope="row">
                             <?php echo $this->escape($booking->name); ?>
                             <?php if ($booking->email) : ?>
-                                <br><a class="small" href="mailto:<?php echo $this->escape($booking->email); ?>"><?php echo $this->escape($booking->email); ?></a>
+                                <br><a class="small" href="mailto:<?php echo $this->escape(str_replace('%40', '@', rawurlencode($booking->email))); ?>"><?php echo $this->escape($booking->email); ?></a>
                             <?php endif; ?>
                         </th>
                         <td data-label="<?php echo Text::_('COM_COURSEMANAGER_COL_COURSE'); ?>"><?php echo $this->escape($booking->course_title); ?></td>
