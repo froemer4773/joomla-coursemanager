@@ -38,8 +38,9 @@ page.
 - Dashboard with key figures and the newest bookings.
 - Financial overview per year, by course start or by payment date (cash basis): dates held,
   confirmed bookings, expected and paid income, open amounts, refunds, costs, result. CSV export for the bookkeeping (opens directly in Excel).
-- Email templates for participant mail, manager mail and “place available” mail, with
+- Email templates for participant mail, manager mail, “place available” and cancellation mail, with
   placeholders.
+- Cancelling a date: after a question, everybody booked or waiting can be informed by email.
 - Bookings can be anonymised: name, email and phone are removed, bookings and payments stay.
 - Import of existing data (see below).
 
@@ -155,9 +156,13 @@ In the plugin options you can define a second placeholder name, e.g. `courses` f
 - Without a registration deadline, the start of the date counts as deadline.
 - Past dates and dates of inactive courses are not shown publicly.
 - Emails are sent for public bookings (participant + managers + trainer of the date) and for
-  cancellations via the link (“place available” to the managers). Status changes by managers
-  send no emails. A failed email never cancels a booking; errors are written to
+  cancellations via the link (“place available” to the managers). Status changes of a
+  booking by managers send no emails. A failed email never cancels a booking; errors are written to
   `administrator/logs/com_coursemanager.php`.
+- When a **date** is set to “Cancelled”, the form asks twice: whether to cancel and whether to
+  inform. All confirmed, open, waiting-list and request bookings are set to “Cancelled”; if
+  confirmed, they get an email. Payments stay recorded. Reactivating does not restore statuses.
+  Past dates send nothing.
 - No automatic move-up from the waiting list: managers decide who gets a freed place.
 
 ## Email placeholders
@@ -254,7 +259,7 @@ Example:
 - Date `status`: `active`, `inactive`, `cancelled`. Booking `status`: `offen` (open),
   `bestaetigt` (confirmed), `anfrage` (request), `warteliste` (waiting list),
   `storniert` (cancelled).
-- Template `type`: `participant`, `admin`, `slot_freed`.
+- Template `type`: `participant`, `admin`, `slot_freed`, `date_cancelled`.
 
 ## Customising the output
 

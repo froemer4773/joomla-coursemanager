@@ -14,10 +14,15 @@ use Joomla\CMS\Router\Route;
 
 /** @var \CourseManager\Component\CourseManager\Administrator\View\Date\HtmlView $this */
 
-$this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate');
+$this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate')->useScript('com_coursemanager.date-edit');
+
+Text::script('COM_COURSEMANAGER_DATE_CONFIRM_CANCEL');
+Text::script('COM_COURSEMANAGER_DATE_CONFIRM_NOTIFY');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_coursemanager&layout=edit&id=' . (int) $this->item->id); ?>"
-      method="post" name="adminForm" id="date-form" class="form-validate" aria-label="<?php echo $this->escape(Text::_('COM_COURSEMANAGER_DATE_FORM_LABEL')); ?>">
+      method="post" name="adminForm" id="date-form" class="form-validate"
+      data-cm-new="<?php echo empty($this->item->id) ? 1 : 0; ?>" data-cm-status="<?php echo $this->escape((string) ($this->item->status ?? '')); ?>"
+      data-cm-recipients="<?php echo $this->recipients; ?>" aria-label="<?php echo $this->escape(Text::_('COM_COURSEMANAGER_DATE_FORM_LABEL')); ?>">
     <div class="main-card">
         <div class="row">
             <div class="col-lg-8">

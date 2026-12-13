@@ -28,16 +28,17 @@ use Joomla\Registry\Registry;
 /**
  * Booking notifications (PRD §6.3, §14.5, §14.8, §14.9).
  *
- * Mails are only sent for public bookings and visitor cancellations. A failing mail never
- * aborts the booking: errors are logged, the public response never contains recipients.
+ * Mails are sent for public bookings, visitor cancellations and, on request, when a date is
+ * cancelled (FR-001). A failing mail never aborts the action: errors are logged, the public response never contains recipients.
  */
 final class BookingMailer
 {
     public const TYPE_PARTICIPANT = 'participant';
     public const TYPE_ADMIN       = 'admin';
     public const TYPE_SLOT_FREED  = 'slot_freed';
+    public const TYPE_DATE_CANCELLED = 'date_cancelled';
 
-    public const TYPES = [self::TYPE_PARTICIPANT, self::TYPE_ADMIN, self::TYPE_SLOT_FREED];
+    public const TYPES = [self::TYPE_PARTICIPANT, self::TYPE_ADMIN, self::TYPE_SLOT_FREED, self::TYPE_DATE_CANCELLED];
 
     /**
      * Placeholders whose value is inserted as HTML (all others are escaped).
@@ -109,6 +110,57 @@ final class BookingMailer
     }
 
     /**
+     * Tells everybody who holds or waits for a place that the date is cancelled (FR-001).
+     * One mail per booking.
+     *
+     * @param  list<int>  $bookingIds  from dateRecipientIds(), read before the bookings were cancelled
+     *
+     * @return array{sent: int, failed: int}
+     */
+    public function sendDateCancelled(array $bookingIds): array
+    {
+        $result = ['sent' => 0, 'failed' => 0];
+        // Without a configured footer none is added: the neutral default talks about attending.
+        $footer = trim((string) $this->params->get('mail_default_footer', ''));
+
+        foreach ($bookingIds as $bookingId) {
+            $context = $this->loadContext($bookingId);
+
+            if ($context === null) {
+                continue;
+            }
+
+            [$subject, $body] = $this->render(self::TYPE_DATE_CANCELLED, $this->placeholders($context, ['footer' => $footer]));
+
+            $result[$this->send($context->participant_email, $subject, $body) ? 'sent' : 'failed']++;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Bookings of a date that are informed about its cancellation. Anonymised bookings have no
+     * address and are left out.
+     *
+     * @return list<int>
+     */
+    public function dateRecipientIds(int $dateId): array
+    {
+        $db    = $this->db;
+        $query = $db->createQuery()
+            ->select($db->quoteName('b.id'))
+            ->from($db->quoteName('#__coursemanager_bookings', 'b'))
+            ->join('INNER', $db->quoteName('#__coursemanager_participants', 'p'), $db->quoteName('p.id') . ' = ' . $db->quoteName('b.participant_id'))
+            ->where($db->quoteName('b.date_id') . ' = :date')
+            ->where($db->quoteName('p.email') . ' <> ' . $db->quote(''))
+            ->whereIn($db->quoteName('b.status'), array_merge(BookingStatus::occupying(), BookingStatus::queued()), ParameterType::STRING)
+            ->order($db->quoteName('b.id'))
+            ->bind(':date', $dateId, ParameterType::INTEGER);
+
+        return array_map('intval', $this->db->setQuery($query)->loadColumn());
+    }
+
+    /**
      * Subject and HTML body of a template type with replaced placeholders.
      *
      * @param  array<string, string>  $values
@@ -159,6 +211,12 @@ final class BookingMailer
             'COM_COURSEMANAGER_MAIL_PRICE'       => '{{price}}',
         ];
 
+        $cancelled = $type === self::TYPE_DATE_CANCELLED;
+
+        if ($cancelled) {
+            $rows = array_intersect_key($rows, array_flip(['COM_COURSEMANAGER_MAIL_COURSE', 'COM_COURSEMANAGER_MAIL_START', 'COM_COURSEMANAGER_MAIL_LOCATION']));
+        }
+
         $table = '';
 
         foreach ($rows as $label => $placeholder) {
@@ -172,18 +230,22 @@ final class BookingMailer
         $intro = match ($type) {
             self::TYPE_PARTICIPANT => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_PARTICIPANT_INTRO') . '</p>',
             self::TYPE_SLOT_FREED  => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_SLOT_FREED_INTRO') . '</p>',
+            self::TYPE_DATE_CANCELLED => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_DATE_CANCELLED_INTRO') . '</p>',
             default                => '',
         };
 
         $outro = match ($type) {
             self::TYPE_PARTICIPANT => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_CANCEL_TEXT')
                 . ' <a href="{{cancel_link}}">' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_CANCEL_LINK') . '</a></p><p>{{footer}}</p>',
+            self::TYPE_DATE_CANCELLED => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_DATE_CANCELLED_OUTRO') . '</p><p>{{footer}}</p>',
             default => '',
         };
 
-        $header = $type === self::TYPE_SLOT_FREED
-            ? Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_SLOT_FREED_HEADER')
-            : Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_HEADER');
+        $header = Text::_(match ($type) {
+            self::TYPE_SLOT_FREED     => 'COM_COURSEMANAGER_MAIL_DEFAULT_SLOT_FREED_HEADER',
+            self::TYPE_DATE_CANCELLED => 'COM_COURSEMANAGER_MAIL_DEFAULT_DATE_CANCELLED_HEADER',
+            default                   => 'COM_COURSEMANAGER_MAIL_DEFAULT_HEADER',
+        });
 
         $body = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222">'
             . '<div style="background:#2f5d8a;color:#fff;padding:10px 14px;font-weight:bold">' . $header . '</div>'
@@ -191,9 +253,11 @@ final class BookingMailer
             . '<table style="border-collapse:collapse">' . $table . '</table>'
             . $outro . '</div></div>';
 
-        $subject = $type === self::TYPE_SLOT_FREED
-            ? Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_SLOT_FREED_SUBJECT')
-            : Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_SUBJECT');
+        $subject = Text::_(match ($type) {
+            self::TYPE_SLOT_FREED     => 'COM_COURSEMANAGER_MAIL_DEFAULT_SLOT_FREED_SUBJECT',
+            self::TYPE_DATE_CANCELLED => 'COM_COURSEMANAGER_MAIL_DEFAULT_DATE_CANCELLED_SUBJECT',
+            default                   => 'COM_COURSEMANAGER_MAIL_DEFAULT_SUBJECT',
+        });
 
         return [$subject, $body];
     }

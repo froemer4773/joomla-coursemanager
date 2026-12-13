@@ -25,6 +25,7 @@
             <option value="">COM_COURSEMANAGER_NO_TRAINER</option>
         </field>
         <field name="location" type="text" label="COM_COURSEMANAGER_FIELD_LOCATION_LABEL" maxlength="255" filter="trim" />
+        <field name="notify_participants" type="hidden" default="0" filter="integer" />
     </fieldset>
     <fieldset name="booking">
         <field name="max_participants" type="number" label="COM_COURSEMANAGER_FIELD_MAX_PARTICIPANTS_LABEL"

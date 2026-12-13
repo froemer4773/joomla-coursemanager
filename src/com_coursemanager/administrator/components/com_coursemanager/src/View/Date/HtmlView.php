@@ -10,6 +10,7 @@ namespace CourseManager\Component\CourseManager\Administrator\View\Date;
 
 \defined('_JEXEC') or die;
 
+use CourseManager\Component\CourseManager\Administrator\Service\BookingMailer;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
@@ -25,12 +26,23 @@ class HtmlView extends BaseHtmlView
 
     protected ?object $item = null;
 
+    /**
+     * Number of participants that would be informed about a cancellation (FR-001).
+     */
+    protected int $recipients = 0;
+
     public function display($tpl = null): void
     {
         $model = $this->getModel();
 
         $this->form = $model->getForm() ?: null;
         $this->item = $model->getItem() ?: null;
+
+        if (!empty($this->item->id) && $this->item->status !== 'cancelled'
+            && Factory::getDate((string) $this->item->start_at)->toUnix() > Factory::getDate()->toUnix()
+        ) {
+            $this->recipients = \count(BookingMailer::create()->dateRecipientIds((int) $this->item->id));
+        }
 
         $this->addToolbar();
 

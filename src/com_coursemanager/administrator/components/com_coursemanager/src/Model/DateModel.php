@@ -10,7 +10,9 @@ namespace CourseManager\Component\CourseManager\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
+use CourseManager\Component\CourseManager\Administrator\Service\BookingMailer;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
@@ -54,6 +56,11 @@ class DateModel extends AdminModel
                     $data->course_id = $courseId;
                 }
             }
+        }
+
+        // Never restore the answer of an earlier, failed save: it is asked again (FR-001).
+        if (\is_array($data)) {
+            $data['notify_participants'] = 0;
         }
 
         $this->preprocessData('com_coursemanager.date', $data);
@@ -124,6 +131,13 @@ class DateModel extends AdminModel
         $costs = \is_array($data['costs'] ?? null) ? $data['costs'] : [];
         unset($data['costs']);
 
+        $notify = !empty($data['notify_participants']);
+        unset($data['notify_participants']);
+
+        // Read before saving: mails only go out when an existing date changes to "cancelled".
+        $oldId     = (int) ($data['id'] ?? $this->getState($this->getName() . '.id'));
+        $oldStatus = $oldId > 0 ? ($this->loadStatus($oldId)->status ?? null) : null;
+
         $sessions = $this->prepareSeries($data);
 
         if ($sessions === false) {
@@ -139,7 +153,92 @@ class DateModel extends AdminModel
         $this->saveCosts($dateId, $costs);
         $this->saveSessions($dateId, $sessions);
 
+        if ($oldStatus !== null && $oldStatus !== 'cancelled' && ($this->loadStatus($dateId)->status ?? null) === 'cancelled') {
+            $this->cancelBookings($dateId, $notify);
+        }
+
         return true;
+    }
+
+    private function loadStatus(int $dateId): ?object
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName(['status', 'start_at']))
+            ->from($db->quoteName('#__coursemanager_dates'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $dateId, ParameterType::INTEGER);
+
+        return $db->setQuery($query)->loadObject() ?: null;
+    }
+
+    /**
+     * A freshly cancelled date (FR-001): all open places and waiting entries are set to "cancelled"
+     * first, then the participants are mailed if the user asked for it. That order keeps the
+     * bookings right even if sending fails. Payments stay recorded on the bookings. Reactivating
+     * the date does not restore the old statuses. No mails for past dates.
+     */
+    private function cancelBookings(int $dateId, bool $notify): void
+    {
+        $app    = Factory::getApplication();
+        $db     = $this->getDatabase();
+        $date   = $this->loadStatus($dateId);
+        $future = $date && Factory::getDate($date->start_at)->toUnix() > Factory::getDate()->toUnix();
+        $mailer = null;
+        $ids    = [];
+
+        try {
+            if ($notify && $future) {
+                $mailer = BookingMailer::create();
+                // Read before the update: afterwards no booking holds a place any more.
+                $ids = $mailer->dateRecipientIds($dateId);
+            }
+
+            $status  = BookingStatus::Cancelled->value;
+            $now     = Factory::getDate()->toSql();
+            $userId  = (int) $app->getIdentity()->id;
+            $query   = $db->createQuery()
+                ->update($db->quoteName('#__coursemanager_bookings'))
+                ->set($db->quoteName('status') . ' = :status')
+                ->set($db->quoteName('waitlist_position') . ' = NULL')
+                ->set($db->quoteName('modified') . ' = :now')
+                ->set($db->quoteName('modified_by') . ' = :user')
+                ->where($db->quoteName('date_id') . ' = :date')
+                ->whereIn($db->quoteName('status'), array_merge(BookingStatus::occupying(), BookingStatus::queued()), ParameterType::STRING)
+                ->bind(':status', $status)
+                ->bind(':now', $now)
+                ->bind(':user', $userId, ParameterType::INTEGER)
+                ->bind(':date', $dateId, ParameterType::INTEGER);
+
+            $db->setQuery($query)->execute();
+            $changed = (int) $db->getAffectedRows();
+
+            if ($changed > 0) {
+                $app->enqueueMessage(Text::sprintf('COM_COURSEMANAGER_DATE_BOOKINGS_CANCELLED', $changed));
+            }
+
+            if ($mailer === null || !$ids) {
+                return;
+            }
+
+            // Finish sending even if the browser gives up or the list is long.
+            ignore_user_abort(true);
+            @set_time_limit(300);
+
+            BookingMailer::log(\sprintf('Sending %d cancellation mails for date %d', \count($ids), $dateId));
+            $result = $mailer->sendDateCancelled($ids);
+            BookingMailer::log(\sprintf('Cancellation mails for date %d: %d sent, %d failed', $dateId, $result['sent'], $result['failed']));
+        } catch (\Throwable $e) {
+            BookingMailer::log('Cancelling bookings failed: ' . $e->getMessage());
+            $app->enqueueMessage(Text::_('COM_COURSEMANAGER_DATE_NOTIFY_ERROR'), 'error');
+
+            return;
+        }
+
+        $app->enqueueMessage(
+            Text::sprintf('COM_COURSEMANAGER_DATE_NOTIFY_RESULT', $result['sent'], $result['failed']),
+            $result['failed'] > 0 ? 'warning' : 'message'
+        );
     }
 
     /**

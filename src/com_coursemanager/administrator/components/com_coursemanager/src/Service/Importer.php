@@ -31,7 +31,7 @@ final class Importer
 
     private const ENTITIES = ['trainers', 'courses', 'dates', 'participants', 'bookings', 'mail_templates'];
 
-    private const TEMPLATE_TYPES = ['participant', 'admin', 'slot_freed'];
+    private const TEMPLATE_TYPES = BookingMailer::TYPES;
 
     private const DATE_STATUSES = ['active', 'inactive', 'cancelled'];
 

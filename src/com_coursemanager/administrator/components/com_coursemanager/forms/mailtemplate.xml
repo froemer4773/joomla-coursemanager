@@ -6,6 +6,7 @@
             <option value="participant">COM_COURSEMANAGER_MAILTEMPLATE_TYPE_PARTICIPANT</option>
             <option value="admin">COM_COURSEMANAGER_MAILTEMPLATE_TYPE_ADMIN</option>
             <option value="slot_freed">COM_COURSEMANAGER_MAILTEMPLATE_TYPE_SLOT_FREED</option>
+            <option value="date_cancelled">COM_COURSEMANAGER_MAILTEMPLATE_TYPE_DATE_CANCELLED</option>
         </field>
         <field name="subject" type="text" label="COM_COURSEMANAGER_FIELD_SUBJECT_LABEL" required="true" maxlength="255" filter="trim" />
         <field name="body_html" type="editor" label="COM_COURSEMANAGER_FIELD_BODY_LABEL" description="COM_COURSEMANAGER_FIELD_BODY_DESC" required="true" height="420" buttons="false" filter="\Joomla\CMS\Component\ComponentHelper::filterText" />

@@ -2,6 +2,13 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.6.1 – 2026-12
+
+- **Cancelled dates:** setting a date to “Cancelled” asks for confirmation and then whether the
+  participants should be informed. Confirmed, open, waiting-list and request bookings are set to
+  “Cancelled” and, if confirmed, get an email. Past dates send nothing.
+- New email template “Date cancelled (to participants)” with a ready-to-use default text.
+
 ## 1.5.1 – 2026-12
 
 - Security hardening of the public booking form: names are limited to 80 characters and may not

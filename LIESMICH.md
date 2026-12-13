@@ -41,7 +41,10 @@ stehen.
   durchgeführte Termine, bestätigte Buchungen, erwartete und bezahlte Einnahmen, offene Beträge,
   Erstattungen, Kosten, Ergebnis. CSV-Export für die Buchhaltung (öffnet direkt in
   Excel).
-- Mail-Vorlagen für Teilnehmer-Mail, Verwalter-Mail und „Platz frei“-Mail, mit Platzhaltern.
+- Mail-Vorlagen für Teilnehmer-Mail, Verwalter-Mail, „Platz frei“-Mail und Absage-Mail, mit
+  Platzhaltern.
+- Termin stornieren: nach Rückfrage können alle Angemeldeten und Wartenden per Mail informiert
+  werden.
 - Buchungen anonymisieren: Name, E-Mail und Telefon werden entfernt, Buchungen und Zahlungen
   bleiben.
 - Import vorhandener Daten (siehe unten).
@@ -160,8 +163,13 @@ In den Plugin-Optionen lässt sich ein zweiter Platzhaltername festlegen, z. B. 
 - Ohne Anmeldeschluss gilt der Terminbeginn als Anmeldeschluss.
 - Vergangene Termine und Termine inaktiver Kurse werden öffentlich nicht angezeigt.
 - Mails gehen bei öffentlichen Buchungen raus (Teilnehmer + Verwalter + Trainer des Termins) und
-  bei Storno über den Link („Platz frei“ an die Verwalter). Statuswechsel durch Verwalter
-  verschicken keine Mails. Ein Mailfehler bricht nie eine Buchung ab; Fehler stehen in
+  bei Storno über den Link („Platz frei“ an die Verwalter). Statuswechsel einer Buchung durch
+  Verwalter verschicken keine Mails.
+- Wird ein **Termin** auf „Storniert“ gesetzt, fragt das Formular zweimal nach: ob wirklich
+  storniert werden soll und ob benachrichtigt werden soll. Alle Buchungen mit Status Bestätigt,
+  Offen, Warteliste oder Anfrage werden auf „Storniert“ gesetzt; bei Zustimmung bekommen sie
+  eine Mail. Zahlungen bleiben erfasst. Reaktivieren stellt die alten Status nicht wieder her. Termine in der Vergangenheit
+  verschicken nichts. Ein Mailfehler bricht nie eine Buchung ab; Fehler stehen in
   `administrator/logs/com_coursemanager.php`.
 - Kein automatisches Nachrücken von der Warteliste: Verwalter entscheiden, wer einen frei
   gewordenen Platz bekommt.
@@ -225,7 +233,7 @@ Kurz:
 - Datum/Zeit: `JJJJ-MM-TT HH:MM:SS` in `timezone`; `null` oder `0000-00-00…` = leer.
 - Termin-`status`: `active`, `inactive`, `cancelled`. Buchungs-`status`: `offen`, `bestaetigt`,
   `anfrage`, `warteliste`, `storniert`.
-- Vorlagen-`type`: `participant`, `admin`, `slot_freed`.
+- Vorlagen-`type`: `participant`, `admin`, `slot_freed`, `date_cancelled`.
 
 ## Ausgabe anpassen
 
