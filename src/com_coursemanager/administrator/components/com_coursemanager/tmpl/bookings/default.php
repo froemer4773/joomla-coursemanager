@@ -9,6 +9,7 @@
 \defined('_JEXEC') or die;
 
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -24,6 +25,7 @@ $user      = $this->getCurrentUser();
 $listOrder = $this->escape($this->state->get('list.ordering'));
 $listDirn  = $this->escape($this->state->get('list.direction'));
 $canEdit   = $user->authorise('core.edit', 'com_coursemanager');
+$showPhoto = (bool) ComponentHelper::getParams('com_coursemanager')->get('photo_consent', 0);
 
 $badges = [
     'offen'      => 'bg-warning text-dark',
@@ -72,6 +74,8 @@ $badges = [
                                 <div class="small text-body-secondary"><?php echo $this->escape($item->participant_email); ?></div>
                                 <?php if (!empty($item->photo_consent_at)) : ?>
                                     <span class="badge bg-info text-dark"><?php echo Text::_('COM_COURSEMANAGER_PHOTO_CONSENT_BADGE'); ?></span>
+                                <?php elseif ($showPhoto && \in_array($item->status, BookingStatus::occupying(), true)) : ?>
+                                    <span class="badge bg-danger"><?php echo Text::_('COM_COURSEMANAGER_PHOTO_CONSENT_NONE_BADGE'); ?></span>
                                 <?php endif; ?>
                             </th>
                             <td><?php echo $this->escape($item->course_title); ?></td>

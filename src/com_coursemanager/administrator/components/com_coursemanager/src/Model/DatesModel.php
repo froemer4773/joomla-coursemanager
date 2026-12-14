@@ -63,17 +63,22 @@ class DatesModel extends ListModel
         $db    = $this->getDatabase();
         $query = $db->createQuery();
 
-        $booked = $db->createQuery()
+        $occupying = fn () => $db->createQuery()
             ->select('COUNT(*)')
             ->from($db->quoteName('#__coursemanager_bookings', 'b'))
             ->where($db->quoteName('b.date_id') . ' = ' . $db->quoteName('a.id'))
             ->where($db->quoteName('b.status') . ' IN (' . implode(',', array_map([$db, 'quote'], BookingStatus::occupying())) . ')');
+
+        $booked = $occupying();
+        // Occupying bookings with photo consent, compared with booked_count in the list.
+        $consented = $occupying()->where($db->quoteName('b.photo_consent_at') . ' IS NOT NULL');
 
         $query->select([
                 $db->quoteName('a') . '.*',
                 $db->quoteName('c.title', 'course_title'),
                 $db->quoteName('t.name', 'trainer_name'),
                 '(' . $booked . ') AS ' . $db->quoteName('booked_count'),
+                '(' . $consented . ') AS ' . $db->quoteName('consent_count'),
                 '(SELECT COUNT(*) FROM ' . $db->quoteName('#__coursemanager_date_sessions', 's')
                     . ' WHERE ' . $db->quoteName('s.date_id') . ' = ' . $db->quoteName('a.id')
                     . ' AND ' . $db->quoteName('s.status') . ' = ' . $db->quote('active') . ') AS ' . $db->quoteName('session_count'),

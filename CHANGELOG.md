@@ -2,6 +2,12 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.9.0 – 2026-12
+
+- **Photo consent per date:** the date list in the backend has a new column (only if the photo consent
+  is enabled): a green check if all confirmed and open bookings have consented, a red cross if at least
+  one has not, plus the numbers. It links to the bookings of the date, where missing consents are marked.
+
 ## 1.8.0 – 2026-12
 
 - **Photo consent:** optional, voluntary checkbox in the booking form (off by default, never

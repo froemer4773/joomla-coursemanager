@@ -94,7 +94,7 @@ Updates are installed the same way; data and settings are kept.
      Fill it in if `live_site` is empty in the Joomla configuration.
    - *Privacy page*: menu item of your privacy policy, linked in the booking form.
    - *Terms and conditions page* (optional): menu item of your terms. If selected, they must be accepted when booking.
-   - *Photo consent* (optional): voluntary checkbox, custom text possible (`{{privacy_link}}`). Withdrawal: clear the field on the booking.
+   - *Photo consent* (optional): voluntary checkbox, custom text possible (`{{privacy_link}}`). Withdrawal: clear the field on the booking. The date list shows per date whether everyone has consented.
    - *Bookings per hour and IP*: spam protection (default 10).
 3. **Create content:** trainers, courses, then dates.
 4. **Email templates** (**Course Manager → Mail Templates**): adapt the texts. Put

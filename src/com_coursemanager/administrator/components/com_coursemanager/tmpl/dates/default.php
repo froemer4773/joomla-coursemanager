@@ -8,6 +8,7 @@
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -22,6 +23,7 @@ $user      = $this->getCurrentUser();
 $listOrder = $this->escape($this->state->get('list.ordering'));
 $listDirn  = $this->escape($this->state->get('list.direction'));
 $canEdit   = $user->authorise('core.edit', 'com_coursemanager');
+$showPhoto = (bool) ComponentHelper::getParams('com_coursemanager')->get('photo_consent', 0);
 
 $statusBadge = [
     'active'    => 'bg-success',
@@ -68,6 +70,9 @@ $statusBadge = [
                                 <th scope="col" class="text-center">
                                     <?php echo HTMLHelper::_('searchtools.sort', 'COM_COURSEMANAGER_HEADING_BOOKED', 'booked_count', $listDirn, $listOrder); ?>
                                 </th>
+                                <?php if ($showPhoto) : ?>
+                                    <th scope="col" class="text-center"><?php echo Text::_('COM_COURSEMANAGER_HEADING_PHOTO_CONSENT'); ?></th>
+                                <?php endif; ?>
                                 <th scope="col" class="text-center d-none d-lg-table-cell"><?php echo Text::_('COM_COURSEMANAGER_HEADING_REGISTRATIONS_MANUAL'); ?></th>
                                 <th scope="col" class="d-none d-lg-table-cell">
                                     <?php echo HTMLHelper::_('searchtools.sort', 'COM_COURSEMANAGER_FIELD_PRICE_LABEL', 'a.price', $listDirn, $listOrder); ?>
@@ -112,6 +117,22 @@ $statusBadge = [
                                             <?php echo $item->max_participants === null ? Text::_('COM_COURSEMANAGER_UNLIMITED') : (int) $item->max_participants; ?>
                                         </a>
                                     </td>
+                                    <?php if ($showPhoto) : ?>
+                                        <td class="text-center">
+                                            <?php $booked = (int) $item->booked_count; ?>
+                                            <?php $consented = (int) $item->consent_count; ?>
+                                            <?php if ($booked === 0) : ?>
+                                                -
+                                            <?php else : ?>
+                                                <?php $all = $consented === $booked; ?>
+                                                <a href="<?php echo Route::_('index.php?option=com_coursemanager&view=bookings&filter[date_id]=' . (int) $item->id); ?>">
+                                                    <span class="<?php echo $all ? 'icon-check text-success' : 'icon-times text-danger'; ?>" aria-hidden="true"></span>
+                                                    <span class="visually-hidden"><?php echo Text::_($all ? 'COM_COURSEMANAGER_PHOTO_CONSENT_ALL' : 'COM_COURSEMANAGER_PHOTO_CONSENT_MISSING'); ?></span>
+                                                    <span class="small"><?php echo $consented . '/' . $booked; ?></span>
+                                                </a>
+                                            <?php endif; ?>
+                                        </td>
+                                    <?php endif; ?>
                                     <td class="text-center d-none d-lg-table-cell"><?php echo (int) $item->registrations_count; ?></td>
                                     <td class="d-none d-lg-table-cell"><?php echo $this->escape(Format::price($item->price)); ?></td>
                                     <td class="d-none d-lg-table-cell"><?php echo Format::dateTime($item->registration_deadline); ?></td>

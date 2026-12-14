@@ -100,7 +100,7 @@ Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
      Unbedingt ausfüllen, wenn `live_site` in der Joomla-Konfiguration leer ist.
    - *Datenschutzseite*: Menüeintrag der Datenschutzerklärung, verlinkt im Buchungsformular.
    - *AGB-Seite* (optional): Menüeintrag der AGB. Ist er gewählt, müssen sie bei der Buchung akzeptiert werden.
-   - *Fotoeinwilligung* (optional): freiwillige Checkbox, eigener Text möglich (`{{privacy_link}}`). Widerruf: Feld an der Buchung leeren.
+   - *Fotoeinwilligung* (optional): freiwillige Checkbox, eigener Text möglich (`{{privacy_link}}`). Widerruf: Feld an der Buchung leeren. Die Veranstaltungsliste zeigt je Termin, ob alle eingewilligt haben.
    - *Buchungen pro Stunde und IP*: Spamschutz (Vorgabe 10).
 3. **Inhalte anlegen:** Trainer, Kurse, dann Termine.
 4. **Mail-Vorlagen** (**Kursverwaltung → Mail-Vorlagen**): Texte anpassen. In die
