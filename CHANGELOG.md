@@ -2,6 +2,12 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.11.1 – 2026-12
+
+- Fixed: the photo consent checkbox in the booking dialog was not aligned with the other checkboxes.
+- Booking dialog: tidier buttons at medium and small widths, a wider form column on tablets and a
+  more compact course summary on phones.
+
 ## 1.11.0 – 2026-12
 
 - **More information per course:** select a Joomla article in the course. The date list shows
