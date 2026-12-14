@@ -15,12 +15,30 @@ Modul und Plugin haben keine eigene Buchungslogik, sie nutzen die Komponente. De
 sich alle Einbindungen gleich, und mehrere Listen mit verschiedenen Filtern können auf einer Seite
 stehen.
 
+## Neu seit der ersten Veröffentlichung (1.3.0)
+
+| Version | Neu |
+|---|---|
+| 1.11 | **Beitrag je Kurs:** „Mehr erfahren“ in der Terminliste und in der Buchungsmaske. **Neue Buchungsmaske** in zwei Spalten mit wählbarer Farbe |
+| 1.9 | Veranstaltungsliste im Backend zeigt je Termin, ob alle in Fotos eingewilligt haben |
+| 1.8 | Freiwillige **Fotoeinwilligung** im Buchungsformular, gespeichert an der Buchung |
+| 1.7 | Optionales Pflicht-Häkchen für die **AGB** |
+| 1.6 | **Termin absagen** informiert auf Wunsch die Teilnehmer per Mail |
+| 1.5 | **Kursreihen**, Preis je Buchung, Erstattungen, Kosten pro Einheit, Finanzen nach Zahlungseingang. Abgesichertes Buchungsformular (1.5.1) |
+| 1.4 | Einfachere Verwaltung: Kontaktdaten direkt in der Buchung, „Anonymisieren“ in der Buchungsliste |
+
+Einzelheiten im [Änderungsprotokoll](CHANGELOG.md) (englisch).
+
 ## Funktionen
 
 **Für Besucher**
 - Liste der kommenden Termine mit Live-Suche, freien Plätzen, Preis, Ort und Kursbeschreibung.
-- Buchung in einem Dialog: Name, E-Mail, Telefon (optional), Datenschutz-Häkchen, optional AGB-Häkchen. Kein Konto
-  nötig.
+- Kursreihen zeigen die Anzahl der Einheiten, die Regel (z. B. „montags“) und alle Termine.
+- Link „Mehr erfahren“ zu einem Joomla-Beitrag über den Kurs, in der Liste und in der Buchungsmaske.
+- Buchung in einer zweispaltigen Maske (am Handy untereinander) mit Kurs, Zeitraum, Ort und Umfang
+  neben dem Formular. Die Farbe ist in den Optionen wählbar. Kein Konto nötig.
+- Name, E-Mail, Telefon (optional), Datenschutz-Häkchen; auf Wunsch Pflicht-Häkchen für die AGB und
+  freiwillige Fotoeinwilligung.
 - Platz frei → Buchung sofort bestätigt. Termin voll oder Anmeldeschluss vorbei → Eintrag auf der
   Warteliste.
 - Bestätigungsmail mit persönlichem Storno-Link. Stornieren geht bis zum Anmeldeschluss (ohne
@@ -29,6 +47,10 @@ stehen.
 
 **Für Kursverwalter (Backend)**
 - Kurse, Termine, Trainer, Buchungen (mit Name, E-Mail und Telefon der Person).
+- Je Kurs ein Joomla-Beitrag mit weiteren Informationen; beim Kurs steht der Code, der die Termine
+  des Kurses im Beitrag anzeigt.
+- Fotoeinwilligung: je Buchung sichtbar, je Termin in der Veranstaltungsliste (alle oder nicht) und
+  bei Widerruf löschbar.
 - Termine mit Platzzahl (leer = unbegrenzt), Preis, Anmeldeschluss, Ort, Trainer, Notizen und
   beliebig vielen Kostenposten (z. B. Raummiete, Material), einmalig oder pro Einheit.
 - Kursreihen: ein Termin mit mehreren Einheiten (z. B. zehn Wochen jeden Montag), erzeugt aus
@@ -52,12 +74,13 @@ stehen.
 **Für Kursverwalter (Frontend)**
 - Menüeintrag „Kursverwaltung (Verwalter-Bereich)“: Kennzahlen, kommende und vergangene Termine.
 - Teilnehmerliste je Termin mit Kontakt-Links, Statuswechsel, „bezahlt“ und Buchung eintragen.
-  Druckbar (mit Spalte „Anwesend“) und am Handy bedienbar.
+  Druckbar (mit Spalte „Anwesend“) und am Handy bedienbar. Zeigt, wer fotografiert werden darf.
 - Liste aller Buchungen mit Suche und Statusfilter.
 
 **Sicherheit**
 - Eine Datenbank-Sperre verhindert Überbuchung, auch bei gleichzeitigen Buchungen.
 - CSRF-Token bei allen schreibenden Aktionen, Honeypot-Feld und Begrenzung je IP gegen Spam.
+- Namen dürfen keine Internet-Adressen enthalten, Telefonnummern nur Ziffern und `+ - / ( )`.
 - E-Mail-Adressen der Verwalter erscheinen nie in öffentlichen Antworten.
 - Kurse mit Terminen und Termine mit Buchungen lassen sich nicht löschen; beim Löschen von
   Buchungen kommt eine Rückfrage.

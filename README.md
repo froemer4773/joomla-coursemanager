@@ -15,11 +15,30 @@ Module and plugin contain no booking logic of their own. They use the component,
 embedding behaves exactly the same, and several lists with different filters can appear on one
 page.
 
+## New since the first release (1.3.0)
+
+| Version | New |
+|---|---|
+| 1.11 | **Article per course:** “Learn more” in the date list and in the booking dialog. **New booking dialog** in two columns with a selectable colour |
+| 1.9 | Date list in the backend shows per date whether everyone has agreed to photos |
+| 1.8 | Voluntary **photo consent** in the booking form, stored with the booking |
+| 1.7 | Optional mandatory **terms and conditions** checkbox |
+| 1.6 | **Cancelling a date** informs participants by email on request |
+| 1.5 | **Course series**, price per booking, refunds, costs per session, finances by payment date. Hardened booking form (1.5.1) |
+| 1.4 | Simpler administration: contact data is edited in the booking, “Anonymise” in the booking list |
+
+Details in the [changelog](CHANGELOG.md).
+
 ## Features
 
 **For visitors**
 - List of upcoming dates with live search, free places, price, location and course description.
-- Booking in a dialog: name, email, optional phone, privacy checkbox, optional terms checkbox. No account needed.
+- Series show how many sessions they have, the rule (e.g. “every Monday”) and all dates.
+- “Learn more” link to a Joomla article about the course, in the list and in the booking dialog.
+- Booking in a two-column dialog (stacked on phones) with course, period, location and scope beside
+  the form. Its colour can be chosen in the options. No account needed.
+- Name, email, optional phone, privacy checkbox; optional mandatory terms checkbox and voluntary
+  photo consent.
 - Free place → booking is confirmed immediately. Date full or registration deadline passed →
   registration on the waiting list.
 - Confirmation email with a personal cancellation link. Cancelling is possible until the
@@ -28,6 +47,10 @@ page.
 
 **For course managers (backend)**
 - Courses, dates, trainers, bookings (with the person's name, email and phone).
+- Per course a Joomla article with more information; the edit view shows the shortcode that lists
+  the course dates inside that article.
+- Photo consent: visible per booking, per date in the date list (everyone agreed or not) and clearable
+  when withdrawn.
 - Dates with capacity (empty = unlimited), price, registration deadline, location, trainer,
   notes and any number of cost items (e.g. room rent, material), charged once or per session.
 - Course series: one date with several sessions (e.g. every Monday for ten weeks), generated
@@ -47,12 +70,14 @@ page.
 **For course managers (frontend)**
 - Menu item “Course management (manager area)”: key figures, upcoming and past dates.
 - Participant list per date with contact links, status change, “mark as paid” and manual
-  booking. Printable (with a “present” column) and usable on a phone.
+  booking. Printable (with a “present” column) and usable on a phone. Shows who may be
+  photographed.
 - List of all bookings with search and status filter.
 
 **Security**
 - Overbooking is prevented by a database lock, even with simultaneous bookings.
 - CSRF tokens on all write actions, honeypot field and rate limit per IP against spam.
+- Names may not contain web addresses and phone numbers only digits and `+ - / ( )`.
 - Email addresses of managers are never shown in public responses.
 - Deleting courses with dates or dates with bookings is refused; deleting bookings asks for
   confirmation.
