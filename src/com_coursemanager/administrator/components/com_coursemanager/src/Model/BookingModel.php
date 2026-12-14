@@ -163,6 +163,7 @@ class BookingModel extends AdminModel
                 'paid_at'           => $data['paid_at'] ?? null,
                 'refund_amount'     => $data['refund_amount'] ?? null,
                 'refunded_at'       => $data['refunded_at'] ?? null,
+                'photo_consent_at'  => $data['photo_consent_at'] ?? null,
             ];
 
             if (!parent::save($bookingData)) {
@@ -225,7 +226,7 @@ class BookingModel extends AdminModel
                 }
             }
 
-            $bookingData = array_intersect_key($data, array_flip(['id', 'status', 'waitlist_position', 'price', 'paid_at', 'refund_amount', 'refunded_at']));
+            $bookingData = array_intersect_key($data, array_flip(['id', 'status', 'waitlist_position', 'price', 'paid_at', 'refund_amount', 'refunded_at', 'photo_consent_at']));
 
             if (!parent::save($bookingData)) {
                 $db->transactionRollback();

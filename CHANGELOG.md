@@ -2,6 +2,14 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.8.0 – 2026-12
+
+- **Photo consent:** optional, voluntary checkbox in the booking form (off by default, never
+  pre-checked). The time of consent is stored with the booking, shown in the booking list and in the
+  participant list of the manager area, and can be cleared in the backend when consent is withdrawn.
+  The text can be replaced in the options; `{{privacy_link}}` links to the privacy page. Enable it
+  under Options → Booking. Template overrides of `datelist.php` need the checkbox added.
+
 ## 1.7.0 – 2026-12
 
 - **Terms and conditions:** new option “Terms and conditions page”. When a menu item is selected, the

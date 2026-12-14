@@ -70,6 +70,9 @@ $badges = [
                                     <span class="badge bg-secondary"><?php echo Text::_('COM_COURSEMANAGER_ANONYMIZED'); ?></span>
                                 <?php endif; ?>
                                 <div class="small text-body-secondary"><?php echo $this->escape($item->participant_email); ?></div>
+                                <?php if (!empty($item->photo_consent_at)) : ?>
+                                    <span class="badge bg-info text-dark"><?php echo Text::_('COM_COURSEMANAGER_PHOTO_CONSENT_BADGE'); ?></span>
+                                <?php endif; ?>
                             </th>
                             <td><?php echo $this->escape($item->course_title); ?></td>
                             <td><?php echo $this->escape(Format::dateRange($item->start_at, $item->end_at)); ?></td>

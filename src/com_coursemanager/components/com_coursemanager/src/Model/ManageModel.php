@@ -111,6 +111,7 @@ class ManageModel extends BaseDatabaseModel
                 $db->quoteName('b.status'),
                 $db->quoteName('b.waitlist_position'),
                 $db->quoteName('b.paid_at'),
+                $db->quoteName('b.photo_consent_at'),
                 $db->quoteName('b.created'),
                 $db->quoteName('p.name'),
                 $db->quoteName('p.email'),

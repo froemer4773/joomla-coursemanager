@@ -83,6 +83,7 @@ CREATE TABLE IF NOT EXISTS `#__coursemanager_bookings` (
   `paid_at` datetime NULL DEFAULT NULL COMMENT 'bezahlt am (UTC), NULL = offen',
   `refund_amount` decimal(10,2) NULL DEFAULT NULL,
   `refunded_at` datetime NULL DEFAULT NULL,
+  `photo_consent_at` datetime NULL DEFAULT NULL COMMENT 'Fotoeinwilligung erteilt am (UTC), NULL = keine',
   `created` datetime NOT NULL,
   `modified` datetime NULL DEFAULT NULL,
   `modified_by` int unsigned NULL DEFAULT NULL,

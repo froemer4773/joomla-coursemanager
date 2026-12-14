@@ -94,6 +94,7 @@ Updates are installed the same way; data and settings are kept.
      Fill it in if `live_site` is empty in the Joomla configuration.
    - *Privacy page*: menu item of your privacy policy, linked in the booking form.
    - *Terms and conditions page* (optional): menu item of your terms. If selected, they must be accepted when booking.
+   - *Photo consent* (optional): voluntary checkbox, custom text possible (`{{privacy_link}}`). Withdrawal: clear the field on the booking.
    - *Bookings per hour and IP*: spam protection (default 10).
 3. **Create content:** trainers, courses, then dates.
 4. **Email templates** (**Course Manager → Mail Templates**): adapt the texts. Put
@@ -201,6 +202,7 @@ The CSV export uses semicolons, decimal commas and UTF-8 with BOM.
 - **Anonymise** removes name, email and phone and invalidates cancellation links, but keeps the
   booking for the bookkeeping. **Delete** removes the booking including its participant record.
 - IP addresses for the rate limit are stored only as a keyed hash and deleted after one day.
+- A photo consent is stored as the time it was given; clearing that field records a withdrawal.
 
 ## Import
 

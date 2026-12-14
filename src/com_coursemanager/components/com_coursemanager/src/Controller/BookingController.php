@@ -106,7 +106,8 @@ class BookingController extends BaseController
         $model = $this->getModel('Booking', 'Site', ['ignore_request' => true]);
 
         try {
-            $result = $model->book($dateId, $name, mb_substr($email, 0, 255), $phone);
+            $photoConsent = (bool) $params->get('photo_consent', 0) && $this->input->post->getBool('photo_consent', false);
+            $result       = $model->book($dateId, $name, mb_substr($email, 0, 255), $phone, $photoConsent);
         } catch (BookingException $e) {
             $this->respond(false, Text::_($e->getMessage()));
 

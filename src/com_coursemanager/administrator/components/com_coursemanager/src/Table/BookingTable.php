@@ -20,7 +20,7 @@ use Joomla\Event\DispatcherInterface;
  */
 class BookingTable extends AbstractTable
 {
-    protected array $nullableColumns = ['waitlist_position', 'price', 'paid_at', 'refund_amount', 'refunded_at', 'modified', 'modified_by'];
+    protected array $nullableColumns = ['waitlist_position', 'price', 'paid_at', 'refund_amount', 'refunded_at', 'photo_consent_at', 'modified', 'modified_by'];
 
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {

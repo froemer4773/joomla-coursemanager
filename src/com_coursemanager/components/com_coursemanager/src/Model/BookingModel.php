@@ -33,7 +33,7 @@ class BookingModel extends BaseDatabaseModel
      *
      * @throws BookingException
      */
-    public function book(int $dateId, string $name, string $email, string $phone): array
+    public function book(int $dateId, string $name, string $email, string $phone, bool $photoConsent = false): array
     {
         $db = $this->getDatabase();
         $db->transactionStart();
@@ -79,6 +79,7 @@ class BookingModel extends BaseDatabaseModel
                 'waitlist_position' => $waitlistOnly ? $this->maxWaitlistPosition($dateId) + 1 : null,
                 // Price at booking time (PRD §14 "Preis je Buchung").
                 'price'             => $date->price,
+                'photo_consent_at'  => $photoConsent ? $now->toSql() : null,
             ])) {
                 throw new BookingException('COM_COURSEMANAGER_BOOKING_ERROR_FAILED');
             }

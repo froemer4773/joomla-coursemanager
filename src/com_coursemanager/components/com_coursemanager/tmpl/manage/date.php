@@ -11,12 +11,15 @@
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
 use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
 /** @var \CourseManager\Component\CourseManager\Site\View\Manage\HtmlView $this */
+
+$showPhoto = (bool) ComponentHelper::getParams('com_coursemanager')->get('photo_consent', 0);
 $date   = $this->date;
 $max    = (int) $date->max_participants;
 $action = Route::_('index.php?option=com_coursemanager' . ($this->itemId ? '&Itemid=' . $this->itemId : ''));
@@ -128,7 +131,12 @@ $nr     = 0;
                     ?>
                     <tr id="cm-booking-<?php echo (int) $booking->id; ?>" class="cm-status-<?php echo $this->escape($status->value); ?>">
                         <td data-label="#"><?php echo $occupying ? ++$nr : ''; ?></td>
-                        <th scope="row"><?php echo $this->escape($booking->name); ?></th>
+                        <th scope="row">
+                            <?php echo $this->escape($booking->name); ?>
+                            <?php if ($showPhoto || $booking->photo_consent_at) : ?>
+                                <div class="small fw-normal"><?php echo Text::_($booking->photo_consent_at ? 'COM_COURSEMANAGER_MANAGE_PHOTO_YES' : 'COM_COURSEMANAGER_MANAGE_PHOTO_NO'); ?></div>
+                            <?php endif; ?>
+                        </th>
                         <td data-label="<?php echo Text::_('COM_COURSEMANAGER_MANAGE_COL_CONTACT'); ?>">
                             <?php if ($booking->email) : ?>
                                 <a href="mailto:<?php echo $this->escape(str_replace('%40', '@', rawurlencode($booking->email))); ?>"><?php echo $this->escape($booking->email); ?></a>

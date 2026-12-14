@@ -100,6 +100,7 @@ Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
      Unbedingt ausfüllen, wenn `live_site` in der Joomla-Konfiguration leer ist.
    - *Datenschutzseite*: Menüeintrag der Datenschutzerklärung, verlinkt im Buchungsformular.
    - *AGB-Seite* (optional): Menüeintrag der AGB. Ist er gewählt, müssen sie bei der Buchung akzeptiert werden.
+   - *Fotoeinwilligung* (optional): freiwillige Checkbox, eigener Text möglich (`{{privacy_link}}`). Widerruf: Feld an der Buchung leeren.
    - *Buchungen pro Stunde und IP*: Spamschutz (Vorgabe 10).
 3. **Inhalte anlegen:** Trainer, Kurse, dann Termine.
 4. **Mail-Vorlagen** (**Kursverwaltung → Mail-Vorlagen**): Texte anpassen. In die
@@ -212,6 +213,7 @@ Der CSV-Export nutzt Semikolon, Dezimalkomma und UTF-8 mit BOM.
   Buchung aber für die Buchhaltung. **Löschen** entfernt die Buchung samt ihrem Teilnehmer-Datensatz.
 - IP-Adressen für die Spam-Begrenzung werden nur als verschlüsselter Hash gespeichert und nach
   einem Tag gelöscht.
+- Eine Fotoeinwilligung wird mit dem Zeitpunkt gespeichert; bei Widerruf wird das Feld geleert.
 
 ## Import
 

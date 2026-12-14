@@ -184,6 +184,21 @@ $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUO
                         </label>
                     </div>
                 <?php endif; ?>
+                <?php if (!empty($displayData['photoConsent'])) : ?>
+                    <?php
+                    // Voluntary consent: never required, never pre-checked.
+                    $privacyLink = $displayData['privacyUrl']
+                        ? '<a href="' . $e($displayData['privacyUrl']) . '" target="_blank" rel="noopener">' . $e(Text::_('COM_COURSEMANAGER_FORM_PRIVACY_NAME')) . '</a>'
+                        : $e(Text::_('COM_COURSEMANAGER_FORM_PRIVACY_NAME'));
+                    $photoText = $displayData['photoText'] !== ''
+                        ? nl2br(str_replace('{{privacy_link}}', $privacyLink, $e($displayData['photoText'])))
+                        : Text::sprintf('COM_COURSEMANAGER_FORM_PHOTO_CONSENT', $privacyLink);
+                    ?>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="<?php echo $id; ?>-photo" name="photo_consent" value="1">
+                        <label class="form-check-label" for="<?php echo $id; ?>-photo"><?php echo $photoText; ?></label>
+                    </div>
+                <?php endif; ?>
                 <p class="small text-body-secondary"><?php echo Text::_('COM_COURSEMANAGER_FORM_REQUIRED_HINT'); ?></p>
 
                 <input type="hidden" name="date_id" value="" data-cm-date-id>
