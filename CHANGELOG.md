@@ -2,6 +2,15 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.11.0 – 2026-12
+
+- **More information per course:** select a Joomla article in the course. The date list shows
+  “Learn more” under the course name and the booking dialog links to it (new tab). The course edit view
+  shows the shortcode that lists the course dates inside the article. Adds a database column.
+- **New booking dialog:** two columns with the course summary beside the form (stacked on phones).
+  New option “Booking dialog colour”. Template overrides of `datelist.php` keep the old dialog.
+- Fixed: the close button of the dialogs could appear without a cross, depending on the template.
+
 ## 1.9.0 – 2026-12
 
 - **Photo consent per date:** the date list in the backend has a new column (only if the photo consent

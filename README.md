@@ -95,8 +95,10 @@ Updates are installed the same way; data and settings are kept.
    - *Privacy page*: menu item of your privacy policy, linked in the booking form.
    - *Terms and conditions page* (optional): menu item of your terms. If selected, they must be accepted when booking.
    - *Photo consent* (optional): voluntary checkbox, custom text possible (`{{privacy_link}}`). Withdrawal: clear the field on the booking. The date list shows per date whether everyone has consented.
+   - *Booking dialog colour*: colour of the course column, buttons and checkboxes (pick a dark one, it carries white text).
    - *Bookings per hour and IP*: spam protection (default 10).
 3. **Create content:** trainers, courses, then dates.
+   Optionally pick an article with more information per course; the date list links to it.
 4. **Email templates** (**Course Manager → Mail Templates**): adapt the texts. Put
    `{{cancel_link}}` into the participant template so visitors can cancel.
 5. **Public page:** create a menu item of type **Course Manager → Date list with booking**.

@@ -101,8 +101,10 @@ Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
    - *Datenschutzseite*: Menüeintrag der Datenschutzerklärung, verlinkt im Buchungsformular.
    - *AGB-Seite* (optional): Menüeintrag der AGB. Ist er gewählt, müssen sie bei der Buchung akzeptiert werden.
    - *Fotoeinwilligung* (optional): freiwillige Checkbox, eigener Text möglich (`{{privacy_link}}`). Widerruf: Feld an der Buchung leeren. Die Veranstaltungsliste zeigt je Termin, ob alle eingewilligt haben.
+   - *Farbe der Buchungsmaske*: Farbe der Kursspalte, Knöpfe und Häkchen (dunkel wählen, darauf steht weiße Schrift).
    - *Buchungen pro Stunde und IP*: Spamschutz (Vorgabe 10).
 3. **Inhalte anlegen:** Trainer, Kurse, dann Termine.
+   Optional je Kurs einen Beitrag mit weiteren Informationen wählen; die Terminliste verlinkt ihn.
 4. **Mail-Vorlagen** (**Kursverwaltung → Mail-Vorlagen**): Texte anpassen. In die
    Teilnehmer-Vorlage `{{cancel_link}}` einfügen, damit Besucher stornieren können.
 5. **Öffentliche Seite:** Menüeintrag vom Typ **Kursverwaltung → Terminliste mit Buchung**

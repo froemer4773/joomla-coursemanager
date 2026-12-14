@@ -14,6 +14,8 @@ use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
 use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Router\Route;
+use Joomla\Component\Content\Site\Helper\RouteHelper;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
@@ -50,7 +52,7 @@ class DatesModel extends BaseDatabaseModel
             $query->setLimit($limit);
         }
 
-        return $this->withSessions(array_map([$this, 'decorate'], $db->setQuery($query)->loadObjectList() ?: []));
+        return $this->withArticles($this->withSessions(array_map([$this, 'decorate'], $db->setQuery($query)->loadObjectList() ?: [])));
     }
 
     /**
@@ -65,7 +67,7 @@ class DatesModel extends BaseDatabaseModel
 
         $row = $db->setQuery($query)->loadObject();
 
-        return $row ? $this->withSessions([$this->decorate($row)])[0] : null;
+        return $row ? $this->withArticles($this->withSessions([$this->decorate($row)]))[0] : null;
     }
 
     /**
@@ -83,6 +85,53 @@ class DatesModel extends BaseDatabaseModel
         foreach ($rows as $row) {
             $row->sessions = $sessions[(int) $row->id] ?? [];
             $row->series   = Sessions::summary($row->sessions);
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Adds $row->article_url: link to the course's Joomla article, empty unless the current visitor
+     * may read it (published, within its publishing dates, article and category access).
+     *
+     * @param list<object> $rows
+     *
+     * @return list<object>
+     */
+    private function withArticles(array $rows): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map(static fn (object $row): int => (int) $row->article_id, $rows))));
+        $urls = [];
+
+        if ($ids) {
+            $db     = $this->getDatabase();
+            $levels = Factory::getApplication()->getIdentity()->getAuthorisedViewLevels();
+            $now    = Factory::getDate()->toSql();
+
+            $query = $db->createQuery()
+                ->select($db->quoteName(['a.id', 'a.alias', 'a.catid', 'a.language']))
+                ->from($db->quoteName('#__content', 'a'))
+                ->join('INNER', $db->quoteName('#__categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.catid'))
+                ->whereIn($db->quoteName('a.id'), $ids)
+                ->where($db->quoteName('a.state') . ' = 1')
+                ->where($db->quoteName('c.published') . ' = 1')
+                ->whereIn($db->quoteName('a.access'), $levels)
+                ->whereIn($db->quoteName('c.access'), $levels)
+                ->where('(' . $db->quoteName('a.publish_up') . ' IS NULL OR ' . $db->quoteName('a.publish_up') . ' <= :up)')
+                ->where('(' . $db->quoteName('a.publish_down') . ' IS NULL OR ' . $db->quoteName('a.publish_down') . ' >= :down)')
+                ->bind(':up', $now)
+                ->bind(':down', $now);
+
+            foreach ($db->setQuery($query)->loadObjectList() ?: [] as $article) {
+                $urls[(int) $article->id] = Route::_(
+                    RouteHelper::getArticleRoute($article->id . ':' . $article->alias, (int) $article->catid, $article->language),
+                    false
+                );
+            }
+        }
+
+        foreach ($rows as $row) {
+            $row->article_url = $urls[(int) $row->article_id] ?? '';
         }
 
         return $rows;
@@ -125,6 +174,7 @@ class DatesModel extends BaseDatabaseModel
                 $db->quoteName('d.notes'),
                 $db->quoteName('c.title', 'course_title'),
                 $db->quoteName('c.description', 'course_description'),
+                $db->quoteName('c.article_id'),
                 $db->quoteName('t.name', 'trainer_name'),
                 '(' . $booked . ') AS ' . $db->quoteName('booked_count'),
             ])

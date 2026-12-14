@@ -39,6 +39,17 @@ final class DateListRenderer
         $model = $app->bootComponent('com_coursemanager')->getMVCFactory()->createModel('Dates', 'Site', ['ignore_request' => true]);
         $items = $model->getDates($options['course_ids'] ?? [], (int) ($options['limit'] ?? 0));
 
+        // Shown inside the article itself (shortcode or module): no link to the page you are on.
+        $input = $app->getInput();
+
+        if ($input->getCmd('option') === 'com_content' && $input->getCmd('view') === 'article') {
+            foreach ($items as $item) {
+                if ((int) $item->article_id === $input->getInt('id')) {
+                    $item->article_url = '';
+                }
+            }
+        }
+
         $wa = $app->getDocument()->getWebAssetManager();
         $wa->getRegistry()->addExtensionRegistryFile('com_coursemanager');
         $wa->useStyle('com_coursemanager.datelist')->useScript('com_coursemanager.datelist');
@@ -46,6 +57,8 @@ final class DateListRenderer
         $params      = ComponentHelper::getParams('com_coursemanager');
         $privacyItem = (int) $params->get('privacy_menuitem', 0);
         $termsItem   = (int) $params->get('terms_menuitem', 0);
+
+        $dialogColor = (string) $params->get('dialog_color', '');
 
         $data = [
             'id'           => 'cm-datelist-' . ++self::$instance,
@@ -58,6 +71,8 @@ final class DateListRenderer
             'termsUrl'     => $termsItem > 0 ? Route::_('index.php?Itemid=' . $termsItem) : '',
             'photoConsent' => (bool) $params->get('photo_consent', 0),
             'photoText'    => trim((string) $params->get('photo_consent_text', '')),
+            // White text sits on this colour; anything but #rrggbb falls back to the default.
+            'dialogColor'  => preg_match('/^#[0-9a-f]{6}$/i', $dialogColor) ? $dialogColor : '#3c4b1e',
             'action'       => Route::_('index.php?option=com_coursemanager&task=booking.submit'),
             'return'       => base64_encode(Uri::getInstance()->toString()),
             'itemId'       => (int) $app->getInput()->getInt('Itemid', 0),

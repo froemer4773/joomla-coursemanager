@@ -64,13 +64,35 @@
         const waitlist = button.dataset.waitlist === '1';
 
         form.querySelector('[data-cm-date-id]').value = button.dataset.dateId;
-        bookDialog.querySelector('[data-cm-summary]').textContent = button.dataset.summary;
+        // Template overrides of the layout may still use the one-line summary.
+        const summary = bookDialog.querySelector('[data-cm-summary]');
+
+        if (summary) {
+          summary.textContent = button.dataset.summary;
+        }
+
+        bookDialog.querySelectorAll('[data-cm-fact]').forEach((fact) => {
+          const value = button.dataset[fact.dataset.cmFact] || '';
+          fact.textContent = value;
+          const row = fact.closest('[data-cm-fact-row]');
+
+          if (row && fact.tagName === 'DD') {
+            row.hidden = value === '';
+          }
+        });
         const seriesNote = bookDialog.querySelector('[data-cm-series-note]');
 
         if (seriesNote) {
           seriesNote.textContent = button.dataset.seriesNote || '';
           seriesNote.hidden = !button.dataset.seriesNote;
         }
+        const article = bookDialog.querySelector('[data-cm-article]');
+
+        if (article) {
+          article.href = button.dataset.article || '#';
+          article.closest('[data-cm-article-row]').hidden = !button.dataset.article;
+        }
+
         bookDialog.querySelector('[data-cm-book-title]').textContent = waitlist ? root.dataset.titleWaitlist : root.dataset.titleBook;
         submit.textContent = waitlist ? root.dataset.submitWaitlist : root.dataset.submitBook;
         error.hidden = true;

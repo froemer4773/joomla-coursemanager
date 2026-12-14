@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS `#__coursemanager_courses` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(200) NOT NULL,
   `description` mediumtext,
+  `article_id` int unsigned NULL DEFAULT NULL COMMENT 'Joomla-Beitrag mit weiteren Informationen',
   `state` tinyint NOT NULL DEFAULT 1,
   `created` datetime NOT NULL,
   `created_by` int unsigned NOT NULL DEFAULT 0,

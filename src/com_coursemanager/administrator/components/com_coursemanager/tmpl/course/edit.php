@@ -24,6 +24,12 @@ $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('f
                 <fieldset class="options-form">
                     <legend><?php echo Text::_('COM_COURSEMANAGER_FIELDSET_DETAILS'); ?></legend>
                     <?php echo $this->form->renderFieldset('details'); ?>
+                    <?php if (!empty($this->item->id)) : ?>
+                        <p class="text-body-secondary">
+                            <?php echo Text::_('COM_COURSEMANAGER_COURSE_SHORTCODE_HINT'); ?>
+                            <code class="user-select-all">{coursemanager courses="<?php echo (int) $this->item->id; ?>"}</code>
+                        </p>
+                    <?php endif; ?>
                 </fieldset>
             </div>
             <div class="col-lg-4">

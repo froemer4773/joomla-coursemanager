@@ -19,7 +19,7 @@ use Joomla\Event\DispatcherInterface;
  */
 class CourseTable extends AbstractTable
 {
-    protected array $nullableColumns = ['description', 'modified', 'modified_by', 'checked_out', 'checked_out_time'];
+    protected array $nullableColumns = ['description', 'article_id', 'modified', 'modified_by', 'checked_out', 'checked_out_time'];
 
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
@@ -37,6 +37,9 @@ class CourseTable extends AbstractTable
 
             return false;
         }
+
+        // The article picker sends an empty value or 0 for "none".
+        $this->article_id = (int) ($this->article_id ?? 0) ?: null;
 
         return parent::check();
     }

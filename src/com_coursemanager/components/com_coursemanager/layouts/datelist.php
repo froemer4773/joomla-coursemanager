@@ -21,6 +21,8 @@ use Joomla\CMS\Language\Text;
 $id    = $displayData['id'];
 $items = $displayData['items'];
 $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+// Own icon: templates restyle Bootstrap's .btn-close, which can leave it without a visible cross.
+$closeIcon = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 ?>
 <div id="<?php echo $id; ?>" class="cm-datelist<?php echo $displayData['embed'] ? ' cm-embed' : ''; ?>" data-cm-datelist
      data-error="<?php echo $e(Text::_('COM_COURSEMANAGER_BOOKING_ERROR_FAILED')); ?>"
@@ -61,12 +63,17 @@ $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUO
                     <tr data-cm-row data-id="<?php echo (int) $item->id; ?>" data-search="<?php echo $e(DateListRenderer::searchText($item)); ?>">
                         <th scope="row" data-label="<?php echo $e(Text::_('COM_COURSEMANAGER_COL_COURSE')); ?>">
                             <?php echo $e($item->course_title); ?>
-                            <?php if ($item->description_text !== '') : ?>
+                            <?php if ($item->description_text !== '' && $item->article_url === '') : ?>
                                 <button type="button" class="btn btn-link btn-sm cm-info" data-cm-info
                                         data-title="<?php echo $e($item->course_title); ?>" data-text="<?php echo $e($item->description_text); ?>">
                                     <span class="icon-info-circle" aria-hidden="true"></span>
                                     <span class="visually-hidden"><?php echo Text::sprintf('COM_COURSEMANAGER_INFO_ABOUT', $e($item->course_title)); ?></span>
                                 </button>
+                            <?php endif; ?>
+                            <?php if ($item->article_url !== '') : ?>
+                                <div class="cm-more">
+                                    <a href="<?php echo $e($item->article_url); ?>"><?php echo Text::_('COM_COURSEMANAGER_MORE_INFO'); ?><span class="visually-hidden"> <?php echo $e(Text::sprintf('COM_COURSEMANAGER_MORE_INFO_ABOUT', $item->course_title)); ?></span> <span aria-hidden="true">&rarr;</span></a>
+                                </div>
                             <?php endif; ?>
                             <?php if ($series) : ?>
                                 <div><span class="badge cm-series-badge"><?php echo Text::plural('COM_COURSEMANAGER_SERIES_N_SESSIONS', $series->count); ?></span></div>
@@ -120,6 +127,12 @@ $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUO
                                     data-date-id="<?php echo (int) $item->id; ?>"
                                     data-waitlist="<?php echo $item->waitlist_only ? '1' : '0'; ?>"
                                     data-series-note="<?php echo $series ? $e(Text::plural('COM_COURSEMANAGER_SERIES_BOOKING_NOTE', $series->count)) : ''; ?>"
+                                    data-course="<?php echo $e($item->course_title); ?>"
+                                    data-article="<?php echo $e($item->article_url); ?>"
+                                    data-when="<?php echo $e($when); ?>"
+                                    data-when-label="<?php echo $e(Text::_($series ? 'COM_COURSEMANAGER_FACT_PERIOD' : 'COM_COURSEMANAGER_FACT_DATE')); ?>"
+                                    data-location="<?php echo $e($item->location); ?>"
+                                    data-scope="<?php echo $series ? $e(Text::plural('COM_COURSEMANAGER_SERIES_N_SESSIONS', $series->count)) : ''; ?>"
                                     data-summary="<?php echo $e($item->course_title . ' – ' . $when . ($item->location ? ' – ' . $item->location : '')); ?>">
                                 <?php echo $e($item->waitlist_only ? $displayData['waitlistLabel'] : $displayData['bookLabel']); ?>
                             </button>
@@ -133,82 +146,109 @@ $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUO
         <dialog class="cm-dialog" data-cm-info-dialog aria-labelledby="<?php echo $id; ?>-info-title">
             <div class="cm-dialog-header">
                 <h2 class="h4" id="<?php echo $id; ?>-info-title" data-cm-info-title></h2>
-                <button type="button" class="btn-close" data-cm-close aria-label="<?php echo $e(Text::_('JCLOSE')); ?>"></button>
+                <button type="button" class="cm-close" data-cm-close aria-label="<?php echo $e(Text::_('JCLOSE')); ?>"><?php echo $closeIcon; ?></button>
             </div>
             <p class="cm-info-text" data-cm-info-text></p>
         </dialog>
 
-        <dialog class="cm-dialog" data-cm-book-dialog aria-labelledby="<?php echo $id; ?>-book-title">
-            <form method="post" action="<?php echo $displayData['action']; ?>" data-cm-form novalidate>
-                <div class="cm-dialog-header">
-                    <h2 class="h4" id="<?php echo $id; ?>-book-title" data-cm-book-title><?php echo Text::_('COM_COURSEMANAGER_DIALOG_BOOKING_TITLE'); ?></h2>
-                    <button type="button" class="btn-close" data-cm-close aria-label="<?php echo $e(Text::_('JCLOSE')); ?>"></button>
+        <dialog class="cm-dialog cm-book" data-cm-book-dialog aria-labelledby="<?php echo $id; ?>-book-title <?php echo $id; ?>-book-course"
+                style="--cm-accent: <?php echo $e($displayData['dialogColor']); ?>">
+            <form class="cm-book-grid" method="post" action="<?php echo $displayData['action']; ?>" data-cm-form novalidate>
+                <div class="cm-book-aside">
+                    <p class="cm-book-kicker" id="<?php echo $id; ?>-book-title" data-cm-book-title><?php echo Text::_('COM_COURSEMANAGER_DIALOG_BOOKING_TITLE'); ?></p>
+                    <h2 class="cm-book-course" id="<?php echo $id; ?>-book-course" data-cm-fact="course"></h2>
+                    <dl class="cm-facts-list">
+                        <div data-cm-fact-row>
+                            <dt data-cm-fact="whenLabel"></dt>
+                            <dd data-cm-fact="when"></dd>
+                        </div>
+                        <div data-cm-fact-row>
+                            <dt><?php echo Text::_('COM_COURSEMANAGER_COL_LOCATION'); ?></dt>
+                            <dd data-cm-fact="location"></dd>
+                        </div>
+                        <div data-cm-fact-row>
+                            <dt><?php echo Text::_('COM_COURSEMANAGER_FACT_SCOPE'); ?></dt>
+                            <dd data-cm-fact="scope"></dd>
+                        </div>
+                    </dl>
+                    <p class="cm-series-note" data-cm-series-note hidden></p>
+                    <p class="cm-book-more" data-cm-article-row hidden>
+                        <a href="#" target="_blank" rel="noopener" data-cm-article><?php echo Text::_('COM_COURSEMANAGER_MORE_ABOUT_COURSE'); ?><span class="visually-hidden"> <?php echo Text::_('COM_COURSEMANAGER_OPENS_NEW_TAB'); ?></span></a>
+                    </p>
                 </div>
-                <p class="cm-summary fw-bold" data-cm-summary></p>
-                <p class="cm-series-note alert alert-info" data-cm-series-note hidden></p>
-                <div class="alert alert-danger" role="alert" tabindex="-1" data-cm-error hidden></div>
 
-                <div class="mb-3">
-                    <label class="form-label" for="<?php echo $id; ?>-name"><?php echo Text::_('COM_COURSEMANAGER_FORM_NAME'); ?> <span aria-hidden="true">*</span></label>
-                    <input class="form-control" type="text" id="<?php echo $id; ?>-name" name="name" required maxlength="80" autocomplete="name">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="<?php echo $id; ?>-email"><?php echo Text::_('COM_COURSEMANAGER_FORM_EMAIL'); ?> <span aria-hidden="true">*</span></label>
-                    <input class="form-control" type="email" id="<?php echo $id; ?>-email" name="email" required maxlength="255" autocomplete="email">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="<?php echo $id; ?>-phone"><?php echo Text::_('COM_COURSEMANAGER_FORM_PHONE'); ?></label>
-                    <input class="form-control" type="tel" id="<?php echo $id; ?>-phone" name="phone" maxlength="50" autocomplete="tel">
-                </div>
-                <div class="cm-hp" aria-hidden="true">
-                    <label for="<?php echo $id; ?>-website">Website</label>
-                    <input type="text" id="<?php echo $id; ?>-website" name="cm_website" tabindex="-1" autocomplete="off">
-                </div>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="<?php echo $id; ?>-privacy" name="privacy" value="1" required>
-                    <label class="form-check-label" for="<?php echo $id; ?>-privacy">
-                        <?php if ($displayData['privacyUrl']) : ?>
-                            <?php echo Text::sprintf('COM_COURSEMANAGER_FORM_PRIVACY_LINK', $e($displayData['privacyUrl'])); ?>
-                        <?php else : ?>
-                            <?php echo Text::_('COM_COURSEMANAGER_FORM_PRIVACY'); ?>
-                        <?php endif; ?>
-                        <span aria-hidden="true">*</span>
-                    </label>
-                </div>
-                <?php if (!empty($displayData['termsUrl'])) : ?>
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="<?php echo $id; ?>-terms" name="terms" value="1" required>
-                        <label class="form-check-label" for="<?php echo $id; ?>-terms">
-                            <?php echo Text::sprintf('COM_COURSEMANAGER_FORM_TERMS_LINK', $e($displayData['termsUrl'])); ?>
+                <div class="cm-book-main">
+                    <div class="cm-dialog-header">
+                        <h3 class="cm-book-heading"><?php echo Text::_('COM_COURSEMANAGER_FORM_HEADING'); ?></h3>
+                        <button type="button" class="cm-close" data-cm-close aria-label="<?php echo $e(Text::_('JCLOSE')); ?>"><?php echo $closeIcon; ?></button>
+                    </div>
+                    <div class="alert alert-danger" role="alert" tabindex="-1" data-cm-error hidden></div>
+
+                    <div>
+                        <label class="form-label" for="<?php echo $id; ?>-name"><?php echo Text::_('COM_COURSEMANAGER_FORM_NAME'); ?> <span aria-hidden="true">*</span></label>
+                        <input class="form-control" type="text" id="<?php echo $id; ?>-name" name="name" required maxlength="80" autocomplete="name">
+                    </div>
+                    <div class="cm-book-row">
+                        <div>
+                            <label class="form-label" for="<?php echo $id; ?>-email"><?php echo Text::_('COM_COURSEMANAGER_FORM_EMAIL'); ?> <span aria-hidden="true">*</span></label>
+                            <input class="form-control" type="email" id="<?php echo $id; ?>-email" name="email" required maxlength="255" autocomplete="email">
+                        </div>
+                        <div>
+                            <label class="form-label" for="<?php echo $id; ?>-phone"><?php echo Text::_('COM_COURSEMANAGER_FORM_PHONE'); ?></label>
+                            <input class="form-control" type="tel" id="<?php echo $id; ?>-phone" name="phone" maxlength="50" autocomplete="tel">
+                        </div>
+                    </div>
+                    <div class="cm-hp" aria-hidden="true">
+                        <label for="<?php echo $id; ?>-website">Website</label>
+                        <input type="text" id="<?php echo $id; ?>-website" name="cm_website" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <div class="cm-check">
+                        <input type="checkbox" id="<?php echo $id; ?>-privacy" name="privacy" value="1" required>
+                        <label for="<?php echo $id; ?>-privacy">
+                            <?php if ($displayData['privacyUrl']) : ?>
+                                <?php echo Text::sprintf('COM_COURSEMANAGER_FORM_PRIVACY_LINK', $e($displayData['privacyUrl'])); ?>
+                            <?php else : ?>
+                                <?php echo Text::_('COM_COURSEMANAGER_FORM_PRIVACY'); ?>
+                            <?php endif; ?>
                             <span aria-hidden="true">*</span>
                         </label>
                     </div>
-                <?php endif; ?>
-                <?php if (!empty($displayData['photoConsent'])) : ?>
-                    <?php
-                    // Voluntary consent: never required, never pre-checked.
-                    $privacyLink = $displayData['privacyUrl']
-                        ? '<a href="' . $e($displayData['privacyUrl']) . '" target="_blank" rel="noopener">' . $e(Text::_('COM_COURSEMANAGER_FORM_PRIVACY_NAME')) . '</a>'
-                        : $e(Text::_('COM_COURSEMANAGER_FORM_PRIVACY_NAME'));
-                    $photoText = $displayData['photoText'] !== ''
-                        ? nl2br(str_replace('{{privacy_link}}', $privacyLink, $e($displayData['photoText'])))
-                        : Text::sprintf('COM_COURSEMANAGER_FORM_PHOTO_CONSENT', $privacyLink);
-                    ?>
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="<?php echo $id; ?>-photo" name="photo_consent" value="1">
-                        <label class="form-check-label" for="<?php echo $id; ?>-photo"><?php echo $photoText; ?></label>
+                    <?php if (!empty($displayData['termsUrl'])) : ?>
+                        <div class="cm-check">
+                            <input type="checkbox" id="<?php echo $id; ?>-terms" name="terms" value="1" required>
+                            <label for="<?php echo $id; ?>-terms">
+                                <?php echo Text::sprintf('COM_COURSEMANAGER_FORM_TERMS_LINK', $e($displayData['termsUrl'])); ?>
+                                <span aria-hidden="true">*</span>
+                            </label>
+                        </div>
+                    <?php endif; ?>
+                    <?php if (!empty($displayData['photoConsent'])) : ?>
+                        <?php
+                        // Voluntary consent: never required, never pre-checked.
+                        $privacyLink = $displayData['privacyUrl']
+                            ? '<a href="' . $e($displayData['privacyUrl']) . '" target="_blank" rel="noopener">' . $e(Text::_('COM_COURSEMANAGER_FORM_PRIVACY_NAME')) . '</a>'
+                            : $e(Text::_('COM_COURSEMANAGER_FORM_PRIVACY_NAME'));
+                        $photoText = $displayData['photoText'] !== ''
+                            ? nl2br(str_replace('{{privacy_link}}', $privacyLink, $e($displayData['photoText'])))
+                            : Text::sprintf('COM_COURSEMANAGER_FORM_PHOTO_CONSENT', $privacyLink);
+                        ?>
+                        <div class="cm-check cm-check-voluntary">
+                            <input type="checkbox" id="<?php echo $id; ?>-photo" name="photo_consent" value="1">
+                            <label for="<?php echo $id; ?>-photo"><?php echo $photoText; ?></label>
+                        </div>
+                    <?php endif; ?>
+
+                    <input type="hidden" name="date_id" value="" data-cm-date-id>
+                    <input type="hidden" name="return" value="<?php echo $e($displayData['return']); ?>">
+                    <input type="hidden" name="Itemid" value="<?php echo (int) $displayData['itemId']; ?>">
+                    <?php echo HTMLHelper::_('form.token'); ?>
+
+                    <div class="cm-dialog-footer">
+                        <p class="cm-required-hint"><?php echo Text::_('COM_COURSEMANAGER_FORM_REQUIRED_HINT'); ?></p>
+                        <button type="button" class="btn cm-btn cm-btn-secondary" data-cm-close><?php echo Text::_('JCANCEL'); ?></button>
+                        <button type="submit" class="btn cm-btn cm-btn-primary" data-cm-submit><?php echo Text::_('COM_COURSEMANAGER_SUBMIT_BOOKING'); ?></button>
                     </div>
-                <?php endif; ?>
-                <p class="small text-body-secondary"><?php echo Text::_('COM_COURSEMANAGER_FORM_REQUIRED_HINT'); ?></p>
-
-                <input type="hidden" name="date_id" value="" data-cm-date-id>
-                <input type="hidden" name="return" value="<?php echo $e($displayData['return']); ?>">
-                <input type="hidden" name="Itemid" value="<?php echo (int) $displayData['itemId']; ?>">
-                <?php echo HTMLHelper::_('form.token'); ?>
-
-                <div class="cm-dialog-footer">
-                    <button type="button" class="btn btn-secondary" data-cm-close><?php echo Text::_('JCANCEL'); ?></button>
-                    <button type="submit" class="btn btn-primary" data-cm-submit><?php echo Text::_('COM_COURSEMANAGER_SUBMIT_BOOKING'); ?></button>
                 </div>
             </form>
         </dialog>

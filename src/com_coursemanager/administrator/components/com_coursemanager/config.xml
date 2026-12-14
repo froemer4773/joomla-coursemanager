@@ -22,6 +22,7 @@
             <option value="1">JYES</option>
         </field>
         <field name="photo_consent_text" type="textarea" rows="4" label="COM_COURSEMANAGER_CONFIG_PHOTO_CONSENT_TEXT_LABEL" description="COM_COURSEMANAGER_CONFIG_PHOTO_CONSENT_TEXT_DESC" filter="string" showon="photo_consent:1" />
+        <field name="dialog_color" type="color" label="COM_COURSEMANAGER_CONFIG_DIALOG_COLOR_LABEL" description="COM_COURSEMANAGER_CONFIG_DIALOG_COLOR_DESC" default="#3c4b1e" filter="string" />
         <field name="rate_limit_per_hour" type="number" label="COM_COURSEMANAGER_CONFIG_RATE_LIMIT_LABEL" description="COM_COURSEMANAGER_CONFIG_RATE_LIMIT_DESC" default="10" min="1" max="1000" filter="integer" />
     </fieldset>
     <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">

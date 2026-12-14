@@ -4,6 +4,9 @@
         <field name="id" type="number" label="JGLOBAL_FIELD_ID_LABEL" default="0" readonly="true" class="readonly" />
         <field name="title" type="text" label="COM_COURSEMANAGER_FIELD_TITLE_LABEL" required="true" maxlength="200" filter="trim" />
         <field name="description" type="editor" label="COM_COURSEMANAGER_FIELD_DESCRIPTION_LABEL" filter="\Joomla\CMS\Component\ComponentHelper::filterText" buttons="false" />
+        <field name="article_id" type="modal_article" addfieldprefix="Joomla\Component\Content\Administrator\Field"
+               label="COM_COURSEMANAGER_FIELD_ARTICLE_LABEL" description="COM_COURSEMANAGER_FIELD_ARTICLE_DESC"
+               select="true" new="true" edit="true" clear="true" filter="integer" />
         <field name="state" type="list" label="COM_COURSEMANAGER_FIELD_ACTIVE_LABEL" default="1" filter="integer" validate="options" class="form-select-color-state">
             <option value="1">COM_COURSEMANAGER_ACTIVE</option>
             <option value="0">COM_COURSEMANAGER_INACTIVE</option>
