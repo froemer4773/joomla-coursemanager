@@ -2,6 +2,13 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.7.0 – 2026-12
+
+- **Terms and conditions:** new option “Terms and conditions page”. When a menu item is selected, the
+  booking form shows a second mandatory checkbox with a link to it. Select it under Options → Booking
+  after updating. If you override `datelist.php` in your template, add the checkbox there first,
+  otherwise bookings are rejected.
+
 ## 1.6.1 – 2026-12
 
 - **Cancelled dates:** setting a date to “Cancelled” asks for confirmation and then whether the

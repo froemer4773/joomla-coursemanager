@@ -175,6 +175,15 @@ $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUO
                         <span aria-hidden="true">*</span>
                     </label>
                 </div>
+                <?php if (!empty($displayData['termsUrl'])) : ?>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="<?php echo $id; ?>-terms" name="terms" value="1" required>
+                        <label class="form-check-label" for="<?php echo $id; ?>-terms">
+                            <?php echo Text::sprintf('COM_COURSEMANAGER_FORM_TERMS_LINK', $e($displayData['termsUrl'])); ?>
+                            <span aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                <?php endif; ?>
                 <p class="small text-body-secondary"><?php echo Text::_('COM_COURSEMANAGER_FORM_REQUIRED_HINT'); ?></p>
 
                 <input type="hidden" name="date_id" value="" data-cm-date-id>

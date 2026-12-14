@@ -45,6 +45,7 @@ final class DateListRenderer
 
         $params      = ComponentHelper::getParams('com_coursemanager');
         $privacyItem = (int) $params->get('privacy_menuitem', 0);
+        $termsItem   = (int) $params->get('terms_menuitem', 0);
 
         $data = [
             'id'           => 'cm-datelist-' . ++self::$instance,
@@ -54,6 +55,7 @@ final class DateListRenderer
             'bookLabel'    => trim((string) ($options['book_label'] ?? '')) ?: Text::_('COM_COURSEMANAGER_BOOK'),
             'waitlistLabel' => trim((string) ($options['waitlist_label'] ?? '')) ?: Text::_('COM_COURSEMANAGER_WAITLIST'),
             'privacyUrl'   => $privacyItem > 0 ? Route::_('index.php?Itemid=' . $privacyItem) : '',
+            'termsUrl'     => $termsItem > 0 ? Route::_('index.php?Itemid=' . $termsItem) : '',
             'action'       => Route::_('index.php?option=com_coursemanager&task=booking.submit'),
             'return'       => base64_encode(Uri::getInstance()->toString()),
             'itemId'       => (int) $app->getInput()->getInt('Itemid', 0),

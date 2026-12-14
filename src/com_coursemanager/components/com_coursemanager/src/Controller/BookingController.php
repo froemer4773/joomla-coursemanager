@@ -79,13 +79,21 @@ class BookingController extends BaseController
             return;
         }
 
+        $params = ComponentHelper::getParams('com_coursemanager');
+
         if (!$privacy) {
             $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_PRIVACY'));
 
             return;
         }
 
-        $params  = ComponentHelper::getParams('com_coursemanager');
+        // The checkbox is only shown, and therefore only required, when a terms page is configured.
+        if ((int) $params->get('terms_menuitem', 0) > 0 && !$this->input->post->getBool('terms', false)) {
+            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_TERMS'));
+
+            return;
+        }
+
         $limiter = new RateLimiter(Factory::getContainer()->get(DatabaseInterface::class));
 
         if (!$limiter->hit('booking', (string) $this->input->server->getString('REMOTE_ADDR', ''), (int) $params->get('rate_limit_per_hour', 10))) {

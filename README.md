@@ -19,7 +19,7 @@ page.
 
 **For visitors**
 - List of upcoming dates with live search, free places, price, location and course description.
-- Booking in a dialog: name, email, optional phone, privacy checkbox. No account needed.
+- Booking in a dialog: name, email, optional phone, privacy checkbox, optional terms checkbox. No account needed.
 - Free place → booking is confirmed immediately. Date full or registration deadline passed →
   registration on the waiting list.
 - Confirmation email with a personal cancellation link. Cancelling is possible until the
@@ -93,6 +93,7 @@ Updates are installed the same way; data and settings are kept.
    - *Website address*: e.g. `https://www.example.org`, used for the cancel link in the emails.
      Fill it in if `live_site` is empty in the Joomla configuration.
    - *Privacy page*: menu item of your privacy policy, linked in the booking form.
+   - *Terms and conditions page* (optional): menu item of your terms. If selected, they must be accepted when booking.
    - *Bookings per hour and IP*: spam protection (default 10).
 3. **Create content:** trainers, courses, then dates.
 4. **Email templates** (**Course Manager → Mail Templates**): adapt the texts. Put

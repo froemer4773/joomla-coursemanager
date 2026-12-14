@@ -14,6 +14,9 @@
         <field name="privacy_menuitem" type="menuitem" label="COM_COURSEMANAGER_CONFIG_PRIVACY_MENUITEM_LABEL" description="COM_COURSEMANAGER_CONFIG_PRIVACY_MENUITEM_DESC" required="true">
             <option value="">JSELECT</option>
         </field>
+        <field name="terms_menuitem" type="menuitem" label="COM_COURSEMANAGER_CONFIG_TERMS_MENUITEM_LABEL" description="COM_COURSEMANAGER_CONFIG_TERMS_MENUITEM_DESC">
+            <option value="">JSELECT</option>
+        </field>
         <field name="rate_limit_per_hour" type="number" label="COM_COURSEMANAGER_CONFIG_RATE_LIMIT_LABEL" description="COM_COURSEMANAGER_CONFIG_RATE_LIMIT_DESC" default="10" min="1" max="1000" filter="integer" />
     </fieldset>
     <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">

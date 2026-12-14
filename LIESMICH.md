@@ -19,7 +19,7 @@ stehen.
 
 **Für Besucher**
 - Liste der kommenden Termine mit Live-Suche, freien Plätzen, Preis, Ort und Kursbeschreibung.
-- Buchung in einem Dialog: Name, E-Mail, Telefon (optional), Datenschutz-Häkchen. Kein Konto
+- Buchung in einem Dialog: Name, E-Mail, Telefon (optional), Datenschutz-Häkchen, optional AGB-Häkchen. Kein Konto
   nötig.
 - Platz frei → Buchung sofort bestätigt. Termin voll oder Anmeldeschluss vorbei → Eintrag auf der
   Warteliste.
@@ -99,6 +99,7 @@ Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
    - *Adresse der Website*: z. B. `https://www.example.org`, für den Storno-Link in den Mails.
      Unbedingt ausfüllen, wenn `live_site` in der Joomla-Konfiguration leer ist.
    - *Datenschutzseite*: Menüeintrag der Datenschutzerklärung, verlinkt im Buchungsformular.
+   - *AGB-Seite* (optional): Menüeintrag der AGB. Ist er gewählt, müssen sie bei der Buchung akzeptiert werden.
    - *Buchungen pro Stunde und IP*: Spamschutz (Vorgabe 10).
 3. **Inhalte anlegen:** Trainer, Kurse, dann Termine.
 4. **Mail-Vorlagen** (**Kursverwaltung → Mail-Vorlagen**): Texte anpassen. In die
