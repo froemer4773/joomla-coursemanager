@@ -93,13 +93,14 @@ Languages: English (en-GB) and German (de-DE).
 
 ## Installation
 
-1. Download `pkg_coursemanager-<version>.zip`.
+1. Download `pkg_coursemanager-<version>.zip` from the [releases](../../releases).
 2. In the Joomla backend open **System → Install → Extensions** and upload the ZIP file.
 3. The package installs the component, the module and the content plugin. It also
-   - creates the Joomla mail templates for the four emails,
+   - creates the Joomla mail templates for the four emails (**System → Mail Templates**),
    - enables the content plugin.
 
-It does not create user groups or change global permissions.
+The installer does **not** create user groups, users or menu items and does not change any global
+permissions. You set those up in the next section.
 
 Updates are installed the same way; data and settings are kept.
 
@@ -108,22 +109,82 @@ Updates are installed the same way; data and settings are kept.
 
 ## Setup after installation
 
-1. **Permissions.** Give the group of your course managers the permissions of the component under **Components → Course Manager → Options → Permissions**: “Access Administration Interface” (backend and manager area), “Edit” (change status and payments) and the other actions they need. Managers who should receive the booking notifications need “Receive System Emails” enabled in their user account.
-2. **Options** (**Components → Course Manager → Options**, administrators only):
-   - *Website address*: e.g. `https://www.example.org`, used for the cancel link in the emails.
-     Fill it in if `live_site` is empty in the Joomla configuration.
-   - *Privacy page*: menu item of your privacy policy, linked in the booking form.
-   - *Terms and conditions page* (optional): menu item of your terms. If selected, they must be accepted when booking.
-   - *Photo consent* (optional): voluntary checkbox, custom text possible (`{{privacy_link}}`). Withdrawal: clear the field on the booking. The date list shows per date whether everyone has consented.
-   - *Booking dialog colour*: colour of the course column, buttons and checkboxes (pick a dark one, it carries white text).
-3. **Spam protection:** select a default captcha under **System → Global Configuration → Site** (Joomla 6.1 and newer include “CAPTCHA – Proof of Work”, which needs HTTPS). The dashboard warns while none is selected.
-4. **Create content:** trainers, courses, then dates.
-   Optionally pick an article with more information per course; the date list links to it.
-5. **Email templates** (**System → Mail Templates**, extension “Course Manager”; button on the dashboard): adapt the texts. Keep `{CANCEL_LINK}` in the participant template so visitors can cancel. Sender, reply-to and copies are set per template under “Settings” once “Individual Mail Settings” is enabled in the Mail Templates options.
-6. **Public page:** create a menu item of type **Course Manager → Date list with booking**.
-7. **Manager area (optional):** create a menu item of type
+Do the steps in this order. Steps 1 to 3 are needed once, before visitors can book.
+
+### 1. Spam protection (captcha)
+
+The booking form is protected by the Joomla captcha. Without one only the CSRF token protects it.
+
+1. **System → Plugins:** make sure a captcha plugin is enabled. Joomla 6.1 and newer include
+   “CAPTCHA – Proof of Work”; it needs no keys but requires HTTPS.
+2. **System → Global Configuration → Site → Default Captcha:** select it and save.
+
+The Course Manager dashboard shows a warning as long as no default captcha is selected.
+
+### 2. Options
+
+**Components → Course Manager → Options** (administrators only):
+
+- *Website address*: e.g. `https://www.example.org`, used for the cancel link in the emails.
+  Fill it in if `live_site` is empty in the Joomla configuration.
+- *Privacy page*: menu item of your privacy policy, linked in the booking form (required).
+- *Terms and conditions page* (optional): menu item of your terms. If selected, they must be accepted when booking.
+- *Photo consent* (optional): voluntary checkbox, custom text possible (`{{privacy_link}}`). Withdrawal: clear the field on the booking. The date list shows per date whether everyone has consented.
+- *Booking dialog colour*: colour of the course column, buttons and checkboxes (pick a dark one, it carries white text).
+
+### 3. Managers and permissions
+
+Super Users can do everything and need no setup. For other people who manage courses:
+
+1. **Users → Groups → New:** create a group, e.g. “Course Managers” (parent: *Registered*).
+2. **Users → Manage:** add the accounts to that group.
+3. **Components → Course Manager → Options → Permissions**, select the group and set
+   - *Access Administration Interface* = Allowed (backend and manager area in the frontend),
+   - *Edit* = Allowed (change status and payments); *Create* and *Delete* as needed.
+4. Only if the people should work in the **backend**: **System → Global Configuration → Permissions**,
+   select the group and set *Administrator Login* = Allowed. For the frontend manager area alone this is not needed.
+5. Managers who should **receive the booking emails** need *Receive System Emails* = Yes in their user
+   account (**Users → Manage → Edit**). The trainer of a date always gets the mail of his or her dates.
+
+Joomla's own groups *Manager* and *Administrator* already inherit these permissions; you can use them
+instead of an own group.
+
+### 4. Content and pages
+
+1. **Create content:** trainers, courses, then dates. Optionally pick an article with more information per
+   course; the date list links to it.
+2. **Public page:** create a menu item of type **Course Manager → Date list with booking**.
+3. **Manager area (optional):** create a menu item of type
    **Course Manager → Course management (manager area)**, ideally in a menu that is only visible
    to logged-in users.
+
+### 5. Emails
+
+The email texts are Joomla mail templates: **System → Mail Templates** (extension “Course Manager”;
+there is also a button on the Course Manager dashboard).
+
+- Adapt the texts. Keep `{CANCEL_LINK}` in the participant template so visitors can cancel.
+- Joomla sends plain text by default. To send the HTML text, open **Mail Templates → Options** and set
+  *Mail Format* to “Both” (or HTML).
+- Sender and reply-to are the global Joomla values (**Global Configuration → Server → Mail**). To use
+  other values for these emails, switch on *Per Template Mail Settings* in **Mail Templates → Options**,
+  then open the template and use its *Mail Settings* section.
+
+### 6. Check
+
+Make a test booking on the public page with your own email address. You should receive the confirmation,
+the cancel link in it should work, and the managers should receive the notification. If something is
+missing:
+
+| Symptom | Likely cause |
+|---|---|
+| Warning on the dashboard | No default captcha selected (step 1) |
+| Booking form shows no captcha | The selected captcha plugin is disabled |
+| No emails at all | Mail delivery not working in the Global Configuration; see `administrator/logs/com_coursemanager.php` |
+| Participant mail arrives, manager mail does not | Manager lacks *Access Administration Interface* for the component or *Receive System Emails* |
+| Cancel link points to the wrong address | *Website address* option (step 2) |
+| Emails show as plain text only | *Mail Format* (step 5) |
+| Manager cannot open the manager area | Group lacks *Access Administration Interface* (step 3), or the menu item is not visible to the user |
 
 ## Showing the date list
 

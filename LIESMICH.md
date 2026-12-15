@@ -96,13 +96,14 @@ Sprachen: Deutsch (de-DE) und Englisch (en-GB).
 
 ## Installation
 
-1. `pkg_coursemanager-<version>.zip` herunterladen.
+1. `pkg_coursemanager-<version>.zip` von den [Releases](../../releases) herunterladen.
 2. Im Joomla-Backend **System → Installieren → Erweiterungen** öffnen und die ZIP-Datei hochladen.
 3. Das Paket installiert Komponente, Modul und Inhalts-Plugin. Außerdem
-   - legt es die Joomla-Mail-Templates für die vier Mails an,
+   - legt es die Joomla-Mail-Templates für die vier Mails an (**System → Mail-Templates**),
    - aktiviert es das Inhalts-Plugin.
 
-Benutzergruppen und globale Rechte legt oder ändert es nicht.
+Das Paket legt **keine** Benutzergruppen, Benutzer oder Menüeinträge an und ändert keine globalen
+Rechte. Das richten Sie im nächsten Abschnitt ein.
 
 Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
 
@@ -111,23 +112,83 @@ Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
 
 ## Einrichtung nach der Installation
 
-1. **Rechte.** Der Gruppe Ihrer Kursverwalter die Rechte der Komponente geben unter **Komponenten → Kursverwaltung → Optionen → Berechtigungen**: „Administrationszugriff“ (Backend und Verwalter-Bereich), „Bearbeiten“ (Status und Zahlungen ändern) und weitere benötigte Aktionen. Verwalter, die die Buchungsmails bekommen sollen, brauchen in ihrem Benutzerkonto „System-E-Mails empfangen“.
-2. **Optionen** (**Komponenten → Kursverwaltung → Optionen**, nur für Administratoren):
-   - *Adresse der Website*: z. B. `https://www.example.org`, für den Storno-Link in den Mails.
-     Unbedingt ausfüllen, wenn `live_site` in der Joomla-Konfiguration leer ist.
-   - *Datenschutzseite*: Menüeintrag der Datenschutzerklärung, verlinkt im Buchungsformular.
-   - *AGB-Seite* (optional): Menüeintrag der AGB. Ist er gewählt, müssen sie bei der Buchung akzeptiert werden.
-   - *Fotoeinwilligung* (optional): freiwillige Checkbox, eigener Text möglich (`{{privacy_link}}`). Widerruf: Feld an der Buchung leeren. Die Veranstaltungsliste zeigt je Termin, ob alle eingewilligt haben.
-   - *Farbe der Buchungsmaske*: Farbe der Kursspalte, Knöpfe und Häkchen (dunkel wählen, darauf steht weiße Schrift).
-3. **Spamschutz:** unter **System → Globale Konfiguration → Website** ein Standard-Captcha wählen (ab Joomla 6.1 ist „CAPTCHA – Proof of Work“ enthalten, braucht HTTPS). Das Dashboard warnt, solange keines gewählt ist.
-4. **Inhalte anlegen:** Trainer, Kurse, dann Termine.
-   Optional je Kurs einen Beitrag mit weiteren Informationen wählen; die Terminliste verlinkt ihn.
-5. **Mail-Vorlagen** (**System → Mail-Templates**, Erweiterung „Kursverwaltung“; Knopf im Dashboard): Texte anpassen. In der Teilnehmer-Vorlage `{CANCEL_LINK}` behalten, damit Besucher stornieren können. Absender, Antwort-Adresse und Kopien stellen Sie je Vorlage unter „Einstellungen“ ein, sobald in den Optionen der Mail-Templates „Individuelle Mail-Einstellungen“ aktiv ist.
-6. **Öffentliche Seite:** Menüeintrag vom Typ **Kursverwaltung → Terminliste mit Buchung**
-   anlegen.
-7. **Verwalter-Bereich (optional):** Menüeintrag vom Typ
-   **Kursverwaltung → Kursverwaltung (Verwalter-Bereich)** anlegen, am besten in einem Menü, das
-   nur angemeldete Benutzer sehen.
+Die Schritte in dieser Reihenfolge ausführen. Die Schritte 1 bis 3 sind einmalig nötig, bevor Besucher buchen können.
+
+### 1. Spamschutz (Captcha)
+
+Das Buchungsformular wird durch das Joomla-Captcha geschützt. Ohne Captcha schützt nur das CSRF-Token.
+
+1. **System → Plugins:** prüfen, dass ein Captcha-Plugin aktiv ist. Ab Joomla 6.1 ist
+   „CAPTCHA – Proof of Work“ enthalten; es braucht keine Schlüssel, aber HTTPS.
+2. **System → Globale Konfiguration → Website → Standard-Captcha:** auswählen und speichern.
+
+Das Dashboard der Kursverwaltung zeigt eine Warnung, solange kein Standard-Captcha gewählt ist.
+
+### 2. Optionen
+
+**Komponenten → Kursverwaltung → Optionen** (nur für Administratoren):
+
+- *Adresse der Website*: z. B. `https://www.example.org`, für den Storno-Link in den Mails.
+  Unbedingt ausfüllen, wenn `live_site` in der Joomla-Konfiguration leer ist.
+- *Datenschutzseite*: Menüeintrag der Datenschutzerklärung, verlinkt im Buchungsformular (Pflicht).
+- *AGB-Seite* (optional): Menüeintrag der AGB. Ist er gewählt, müssen sie bei der Buchung akzeptiert werden.
+- *Fotoeinwilligung* (optional): freiwillige Checkbox, eigener Text möglich (`{{privacy_link}}`). Widerruf: Feld an der Buchung leeren. Die Veranstaltungsliste zeigt je Termin, ob alle eingewilligt haben.
+- *Farbe der Buchungsmaske*: Farbe der Kursspalte, Knöpfe und Häkchen (dunkel wählen, darauf steht weiße Schrift).
+
+### 3. Verwalter und Rechte
+
+Super-Benutzer dürfen alles und brauchen keine Einrichtung. Für weitere Personen, die Kurse betreuen:
+
+1. **Benutzer → Gruppen → Neu:** eine Gruppe anlegen, z. B. „Kursverwalter“ (übergeordnet: *Registered*).
+2. **Benutzer → Verwalten:** die Konten dieser Gruppe zuordnen.
+3. **Komponenten → Kursverwaltung → Optionen → Berechtigungen**, die Gruppe wählen und setzen
+   - *Administrationszugriff* = Erlaubt (Backend und Verwalter-Bereich im Frontend),
+   - *Bearbeiten* = Erlaubt (Status und Zahlungen ändern); *Erstellen* und *Löschen* nach Bedarf.
+4. Nur wenn die Personen im **Backend** arbeiten sollen: **System → Globale Konfiguration → Berechtigungen**,
+   die Gruppe wählen und *Administrator-Login* = Erlaubt setzen. Für den Verwalter-Bereich im Frontend allein ist das nicht nötig.
+5. Verwalter, die die **Buchungsmails bekommen** sollen, brauchen in ihrem Benutzerkonto
+   *System-E-Mails empfangen* = Ja (**Benutzer → Verwalten → Bearbeiten**). Der Trainer eines Termins
+   bekommt die Mails zu seinen Terminen immer.
+
+Die Joomla-Gruppen *Manager* und *Administrator* erben diese Rechte bereits; Sie können sie statt einer
+eigenen Gruppe verwenden.
+
+### 4. Inhalte und Seiten
+
+1. **Inhalte anlegen:** Trainer, Kurse, dann Termine. Optional je Kurs einen Beitrag mit weiteren
+   Informationen wählen; die Terminliste verlinkt ihn.
+2. **Öffentliche Seite:** Menüeintrag vom Typ **Kursverwaltung → Terminliste mit Buchung** anlegen.
+3. **Verwalter-Bereich (optional):** Menüeintrag vom Typ
+   **Kursverwaltung → Kursverwaltung (Verwalter-Bereich)** anlegen, am besten in einem Menü, das nur
+   angemeldeten Benutzern angezeigt wird.
+
+### 5. Mails
+
+Die Mail-Texte sind Joomla-Mail-Templates: **System → Mail-Templates** (Erweiterung „Kursverwaltung“;
+auch als Knopf im Dashboard der Kursverwaltung).
+
+- Texte anpassen. In der Teilnehmer-Vorlage `{CANCEL_LINK}` behalten, damit Besucher stornieren können.
+- Joomla sendet standardmäßig Nur-Text. Für den HTML-Text **Mail-Templates → Optionen** öffnen und
+  *Mail-Format* auf „Beide“ (oder HTML) stellen.
+- Absender und Antwort-Adresse sind die globalen Joomla-Werte (**Globale Konfiguration → Server → Mail**). Für andere
+  Werte bei diesen Mails in **Mail-Templates → Optionen** *Per Template Mail Settings* einschalten,
+  dann die Vorlage öffnen und den Bereich *Mail Settings* nutzen. (Die Bezeichnungen können in der deutschen Joomla-Oberfläche abweichen.)
+
+### 6. Prüfen
+
+Eine Testbuchung auf der öffentlichen Seite mit der eigenen Mailadresse machen. Sie sollten die
+Bestätigung bekommen, der Storno-Link darin sollte funktionieren und die Verwalter die Benachrichtigung
+erhalten. Wenn etwas fehlt:
+
+| Beobachtung | Wahrscheinliche Ursache |
+|---|---|
+| Warnung im Dashboard | Kein Standard-Captcha gewählt (Schritt 1) |
+| Buchungsformular zeigt kein Captcha | Das gewählte Captcha-Plugin ist deaktiviert |
+| Gar keine Mails | Mailversand in der Globalen Konfiguration funktioniert nicht; siehe `administrator/logs/com_coursemanager.php` |
+| Teilnehmer-Mail kommt, Verwalter-Mail nicht | Dem Verwalter fehlt *Administrationszugriff* für die Komponente oder *System-E-Mails empfangen* |
+| Storno-Link führt auf die falsche Adresse | Option *Adresse der Website* (Schritt 2) |
+| Mails nur als Nur-Text | *Mail-Format* (Schritt 5) |
+| Verwalter kommt nicht in den Verwalter-Bereich | Gruppe hat kein *Administrationszugriff* (Schritt 3) oder der Menüeintrag ist für den Benutzer nicht sichtbar |
 
 ## Terminliste einbinden
 

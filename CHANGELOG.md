@@ -6,7 +6,7 @@ All notable changes to Course Manager for Joomla.
 
 - **Joomla standard for mail settings:** the options for sender address, sender name, reply-to and the
   default closing text are gone. Sender and reply-to are set per mail template (System → Mail Templates →
-  Options → “Individual Mail Settings”, then Settings on the template); the closing text is part of the
+  Options → “Per Template Mail Settings”, then Settings on the template); the closing text is part of the
   template text. The `{FOOTER}` tag no longer exists.
 - **Permissions are Joomla permissions only:** the “manager group” option is gone. The manager area and
   its edit rights follow the component permissions (Options → Permissions: “Access Administration Interface”,
