@@ -8,7 +8,9 @@
 
 namespace CourseManager\Component\CourseManager\Administrator\Model;
 
+// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
 
 use CourseManager\Component\CourseManager\Administrator\Table\ParticipantTable;
 use Joomla\CMS\Factory;
@@ -141,11 +143,13 @@ class BookingModel extends AdminModel
         try {
             $participant = new ParticipantTable($db);
 
-            if (!$participant->save([
+            if (
+                !$participant->save([
                 'name'  => (string) ($data['participant_name'] ?? ''),
                 'email' => (string) ($data['participant_email'] ?? ''),
                 'phone' => $this->phone($data),
-            ])) {
+                ])
+            ) {
                 $db->transactionRollback();
                 $this->setError($participant->getError());
 

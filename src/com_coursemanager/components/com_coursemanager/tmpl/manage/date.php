@@ -60,7 +60,9 @@ $nr     = 0;
                         <?php else : ?>
                             <?php echo $this->escape(Sessions::label($session)); ?>
                         <?php endif; ?>
-                        <?php if (!empty($session->note)) : ?>(<?php echo $this->escape($session->note); ?>)<?php endif; ?>
+                        <?php if (!empty($session->note)) :
+                            ?>(<?php echo $this->escape($session->note); ?>)<?php
+                        endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ol>

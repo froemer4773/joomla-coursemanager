@@ -60,7 +60,9 @@ $tiles = [
                                 <span class="text-body-secondary">
                                     – <?php echo $this->escape($booking->course_title); ?>,
                                     <?php echo HTMLHelper::_('date', $booking->start_at, Text::_('COM_COURSEMANAGER_DATETIME_FORMAT')); ?>
-                                    <?php if ($status) : ?>(<?php echo Text::_($status->languageKey()); ?>)<?php endif; ?>
+                                    <?php if ($status) :
+                                        ?>(<?php echo Text::_($status->languageKey()); ?>)<?php
+                                    endif; ?>
                                     · <?php echo HTMLHelper::_('date', $booking->created, Text::_('COM_COURSEMANAGER_DATETIME_FORMAT')); ?>
                                 </span>
                             </li>

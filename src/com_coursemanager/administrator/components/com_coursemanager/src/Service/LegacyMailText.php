@@ -8,7 +8,9 @@
 
 namespace CourseManager\Component\CourseManager\Administrator\Service;
 
+// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Mail texts of versions before 1.14.0 and of the old system used {{placeholder}}; Joomla mail templates use

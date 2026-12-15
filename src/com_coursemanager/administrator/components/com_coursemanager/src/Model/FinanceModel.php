@@ -8,7 +8,9 @@
 
 namespace CourseManager\Component\CourseManager\Administrator\Model;
 
+// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use Joomla\CMS\Factory;

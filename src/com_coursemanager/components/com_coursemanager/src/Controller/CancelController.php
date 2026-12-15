@@ -8,7 +8,9 @@
 
 namespace CourseManager\Component\CourseManager\Site\Controller;
 
+// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
 
 use CourseManager\Component\CourseManager\Administrator\Service\BookingMailer;
 use CourseManager\Component\CourseManager\Site\Exception\BookingException;

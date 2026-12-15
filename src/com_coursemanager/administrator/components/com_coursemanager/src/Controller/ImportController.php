@@ -8,10 +8,14 @@
 
 namespace CourseManager\Component\CourseManager\Administrator\Controller;
 
+// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
 
 use CourseManager\Component\CourseManager\Administrator\Service\Importer;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\MediaHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Session\Session;
@@ -48,8 +52,17 @@ class ImportController extends BaseController
             return;
         }
 
-        if ((int) $file['size'] > self::MAX_BYTES) {
-            $this->setRedirect($back, Text::_('COM_COURSEMANAGER_IMPORT_ERROR_SIZE'), 'error');
+        // Joomla's upload check (file name, extension, size, MIME type). The accepted type is set for this
+        // component only, in memory; nothing is stored in the configuration.
+        $params = ComponentHelper::getParams('com_coursemanager');
+        $params->set('restrict_uploads', 1);
+        $params->set('restrict_uploads_extensions', 'json');
+        $params->set('check_mime', 1);
+        $params->set('upload_mime', 'application/json,text/plain');
+        $params->set('upload_maxsize', self::MAX_BYTES / 1048576);
+
+        if (!(new MediaHelper())->canUpload($file, 'com_coursemanager')) {
+            $this->setRedirect($back, Text::_('COM_COURSEMANAGER_IMPORT_ERROR_UPLOAD'), 'error');
 
             return;
         }

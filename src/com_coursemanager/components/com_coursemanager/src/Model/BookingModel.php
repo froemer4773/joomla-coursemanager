@@ -8,7 +8,9 @@
 
 namespace CourseManager\Component\CourseManager\Site\Model;
 
+// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Table\BookingTable;
@@ -108,7 +110,8 @@ class BookingModel extends FormModel
             // PRD §14 (after first test): free place → confirmed, otherwise waiting list.
             $status  = $waitlistOnly ? BookingStatus::Waitlist->value : BookingStatus::Confirmed->value;
 
-            if (!$booking->save([
+            if (
+                !$booking->save([
                 'date_id'           => $dateId,
                 'participant_id'    => (int) $participant->id,
                 'status'            => $status,
@@ -116,7 +119,8 @@ class BookingModel extends FormModel
                 // Price at booking time (PRD §14 "Preis je Buchung").
                 'price'             => $date->price,
                 'photo_consent_at'  => $photoConsent ? $now->toSql() : null,
-            ])) {
+                ])
+            ) {
                 throw new BookingException('COM_COURSEMANAGER_BOOKING_ERROR_FAILED');
             }
 

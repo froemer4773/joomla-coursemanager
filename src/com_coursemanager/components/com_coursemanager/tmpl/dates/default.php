@@ -6,7 +6,6 @@
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 
-
 \defined('_JEXEC') or die;
 
 /** @var \CourseManager\Component\CourseManager\Site\View\Dates\HtmlView $this */

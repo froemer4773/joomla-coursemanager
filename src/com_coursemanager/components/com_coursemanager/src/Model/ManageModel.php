@@ -8,7 +8,9 @@
 
 namespace CourseManager\Component\CourseManager\Site\Model;
 
+// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
@@ -324,13 +326,15 @@ class ManageModel extends BaseDatabaseModel
 
             $booking = new BookingTable($db);
 
-            if (!$booking->save([
+            if (
+                !$booking->save([
                 'date_id'           => $dateId,
                 'participant_id'    => (int) $participant->id,
                 'status'            => $status->value,
                 'waitlist_position' => $position,
                 'price'             => $date->price,
-            ])) {
+                ])
+            ) {
                 throw new BookingException('COM_COURSEMANAGER_BOOKING_ERROR_FAILED');
             }
 

@@ -2,6 +2,14 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.15.2 – 2026-12
+
+- **Import upload:** the file is now checked with Joomla's upload check (`MediaHelper::canUpload`: file name,
+  extension, size, MIME type). Only `.json` files up to 20 MB are accepted; nothing is stored in the options.
+- **Edit forms:** the administrator edit views (booking, course, date, trainer) can only be opened through the
+  edit task, as in Joomla's own components. Opening an edit URL directly redirects to the list.
+- Code style: line endings (LF) and PSR-12 corrections according to the Joomla coding standard; no functional change.
+
 ## 1.15.1 – 2026-12
 
 - **Update from 1.11 and earlier:** the former options for sender, reply-to and closing text are now also

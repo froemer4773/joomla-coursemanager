@@ -8,7 +8,9 @@
 
 namespace CourseManager\Component\CourseManager\Administrator\Table;
 
+// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;

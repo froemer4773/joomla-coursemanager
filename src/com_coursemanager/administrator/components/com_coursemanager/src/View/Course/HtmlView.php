@@ -8,7 +8,9 @@
 
 namespace CourseManager\Component\CourseManager\Administrator\View\Course;
 
+// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;

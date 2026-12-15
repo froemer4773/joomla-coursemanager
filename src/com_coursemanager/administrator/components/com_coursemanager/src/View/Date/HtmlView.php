@@ -8,7 +8,9 @@
 
 namespace CourseManager\Component\CourseManager\Administrator\View\Date;
 
+// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
@@ -37,7 +39,8 @@ class HtmlView extends BaseHtmlView
         $this->form = $model->getForm() ?: null;
         $this->item = $model->getItem() ?: null;
 
-        if (!empty($this->item->id) && $this->item->status !== 'cancelled'
+        if (
+            !empty($this->item->id) && $this->item->status !== 'cancelled'
             && Factory::getDate((string) $this->item->start_at)->toUnix() > Factory::getDate()->toUnix()
         ) {
             $this->recipients = $model->countNotifiableBookings((int) $this->item->id);
