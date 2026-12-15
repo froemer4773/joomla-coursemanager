@@ -60,8 +60,23 @@ final class DateListRenderer
 
         $dialogColor = (string) $params->get('dialog_color', '');
 
+        $instanceId = 'cm-datelist-' . ++self::$instance;
+
+        // Booking form per instance (forms/public_booking.xml); field ids carry the instance id, so several lists
+        // on one page do not produce duplicate ids.
+        /** @var \CourseManager\Component\CourseManager\Site\Model\BookingModel $bookingModel */
+        $bookingModel = $app->bootComponent('com_coursemanager')->getMVCFactory()->createModel('Booking', 'Site', ['ignore_request' => true]);
+        $form         = $bookingModel->getForm();
+
+        if ($form) {
+            foreach (['date_id', 'name', 'email', 'phone', 'privacy', 'terms', 'photo_consent', 'captcha'] as $field) {
+                $form->setFieldAttribute($field, 'id', $instanceId . '-' . $field);
+            }
+        }
+
         $data = [
-            'id'           => 'cm-datelist-' . ++self::$instance,
+            'id'           => $instanceId,
+            'form'         => $form,
             'items'        => $items,
             'search'       => trim((string) ($options['search'] ?? '')),
             'embed'        => !empty($options['embed']),

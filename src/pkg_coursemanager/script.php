@@ -8,13 +8,12 @@
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Application\AdministratorApplication;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Table\Asset;
-use Joomla\CMS\Table\Usergroup;
+use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\Version;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -31,14 +30,17 @@ return new class () implements ServiceProviderInterface {
             new class ($container->get(AdministratorApplication::class), $container->get(DatabaseInterface::class)) implements InstallerScriptInterface {
                 private const MIN_PHP     = '8.3.0';
                 private const MIN_JOOMLA  = '6.2.0';
-                private const GROUP_TITLE = 'Course Managers';
 
                 /**
-                 * Actions granted to the group on com_coursemanager (PRD §14.7). Without core.options:
-                 * options, permissions and import stay with the administrator.
+                 * Joomla mail templates of the component: id "com_coursemanager.<type>" (System → Mail Templates).
+                 * The texts are language constants (COM_COURSEMANAGER_MAIL_TPL_<TYPE>_SUBJECT / _BODY / _HTMLBODY).
                  */
-                private const COMPONENT_ACTIONS = [
-                    'core.manage', 'core.create', 'core.edit', 'core.edit.state', 'core.delete',
+                private const MAIL_TEMPLATES = ['participant', 'admin', 'slot_freed', 'date_cancelled'];
+
+                private const MAIL_TAGS = [
+                    'participant_name', 'participant_email', 'participant_phone', 'course_title', 'course_location',
+                    'trainer_name', 'start_at', 'end_at', 'price', 'status_label', 'sessions', 'sessions_row',
+                    'cancel_link', 'open_requests',
                 ];
 
                 /**
@@ -53,6 +55,13 @@ return new class () implements ServiceProviderInterface {
                     'src/Controller/ParticipantsController.php',
                     'src/Model/ParticipantModel.php',
                     'src/Model/ParticipantsModel.php',
+                    // 1.14.0: own mail template editor replaced by Joomla mail templates.
+                    'forms/mailtemplate.xml',
+                    'src/Controller/MailtemplateController.php',
+                    'src/Controller/MailtemplatesController.php',
+                    'src/Model/MailtemplateModel.php',
+                    'src/Model/MailtemplatesModel.php',
+                    'src/Table/MailtemplateTable.php',
                 ];
 
                 private const OBSOLETE_FOLDERS = [
@@ -60,6 +69,10 @@ return new class () implements ServiceProviderInterface {
                     'src/View/Participants',
                     'tmpl/participant',
                     'tmpl/participants',
+                    'src/View/Mailtemplate',
+                    'src/View/Mailtemplates',
+                    'tmpl/mailtemplate',
+                    'tmpl/mailtemplates',
                 ];
 
                 /**
@@ -85,6 +98,10 @@ return new class () implements ServiceProviderInterface {
 
                 public function uninstall(InstallerAdapter $adapter): bool
                 {
+                    foreach (self::MAIL_TEMPLATES as $type) {
+                        MailTemplate::deleteTemplate('com_coursemanager.' . $type);
+                    }
+
                     return true;
                 }
 
@@ -113,93 +130,143 @@ return new class () implements ServiceProviderInterface {
 
                 public function postflight(string $type, InstallerAdapter $adapter): bool
                 {
+                    if ($type === 'uninstall') {
+                        return true;
+                    }
+
+                    try {
+                        $this->installMailTemplates();
+                        $this->migrateLegacyMailTemplates();
+                    } catch (\Throwable $e) {
+                        $this->app->enqueueMessage(Text::sprintf('PKG_COURSEMANAGER_MAIL_TEMPLATES_FAILED', $e->getMessage()), 'warning');
+                    }
+
                     // The content plugin is enabled when it is installed for the first time (also on an update
                     // that adds it); an admin who disabled it later keeps it disabled.
                     if (!$this->pluginExisted) {
                         $this->enablePlugin('content', 'coursemanager');
                     }
 
-                    // Only on first installation: later changes by the site admin (rights) are kept.
-                    if ($type !== 'install' && $type !== 'discover_install') {
-                        if ($type === 'update') {
-                            $this->removeObsoleteFiles();
-                        }
-
-                        return true;
+                    if ($type === 'update') {
+                        $this->removeObsoleteFiles();
                     }
-
-                    $groupId = $this->ensureGroup();
-                    $this->grantPermissions($groupId);
-                    $this->rememberGroup($groupId);
 
                     return true;
                 }
 
                 /**
-                 * Creates the user group "Course Managers" below "Registered" if it does not exist yet.
+                 * Creates or refreshes the default rows (language "") of the Joomla mail templates. Texts that an
+                 * administrator saved for a language are separate rows and stay untouched.
                  */
-                private function ensureGroup(): int
+                private function installMailTemplates(): void
                 {
-                    $title = self::GROUP_TITLE;
+                    foreach (self::MAIL_TEMPLATES as $type) {
+                        $key  = 'com_coursemanager.' . $type;
+                        $name = 'COM_COURSEMANAGER_MAIL_TPL_' . strtoupper($type);
+                        $args = [$key, $name . '_SUBJECT', $name . '_BODY', self::MAIL_TAGS, $name . '_HTMLBODY'];
+
+                        if ($this->mailTemplateExists($key, '')) {
+                            MailTemplate::updateTemplate(...$args);
+                        } else {
+                            MailTemplate::createTemplate(...$args);
+                        }
+                    }
+                }
+
+                private function mailTemplateExists(string $key, string $language): bool
+                {
                     $query = $this->db->createQuery()
-                        ->select($this->db->quoteName('id'))
-                        ->from($this->db->quoteName('#__usergroups'))
-                        ->where($this->db->quoteName('title') . ' = :title')
-                        ->bind(':title', $title);
+                        ->select('COUNT(*)')
+                        ->from($this->db->quoteName('#__mail_templates'))
+                        ->where($this->db->quoteName('template_id') . ' = :key')
+                        ->where($this->db->quoteName('language') . ' = :language')
+                        ->bind(':key', $key)
+                        ->bind(':language', $language);
 
-                    $id = (int) $this->db->setQuery($query)->loadResult();
-
-                    if ($id > 0) {
-                        return $id;
-                    }
-
-                    $table = new Usergroup($this->db);
-                    $table->bind(['parent_id' => 2, 'title' => self::GROUP_TITLE]);
-
-                    if (!$table->check() || !$table->store()) {
-                        throw new \RuntimeException(Text::sprintf('PKG_COURSEMANAGER_GROUP_CREATE_FAILED', self::GROUP_TITLE));
-                    }
-
-                    $table->rebuild();
-                    $this->app->enqueueMessage(Text::sprintf('PKG_COURSEMANAGER_GROUP_CREATED', self::GROUP_TITLE));
-
-                    return (int) $table->id;
+                    return (int) $this->db->setQuery($query)->loadResult() > 0;
                 }
 
                 /**
-                 * Backend login (global) plus all component actions for the group. Existing rules are kept.
+                 * Until 1.13 the component kept its own mail texts (#__coursemanager_mail_templates, placeholders
+                 * {{name}}). Texts that were edited are copied once into the Joomla mail templates for the site
+                 * language ({NAME}). The old table stays untouched.
                  */
-                private function grantPermissions(int $groupId): void
+                private function migrateLegacyMailTemplates(): void
                 {
-                    $this->mergeAssetRules('root.1', ['core.login.admin'], $groupId);
-                    $this->mergeAssetRules('com_coursemanager', self::COMPONENT_ACTIONS, $groupId);
-                }
+                    $params = $this->componentParams();
 
-                /**
-                 * @param list<string> $actions
-                 */
-                private function mergeAssetRules(string $assetName, array $actions, int $groupId): void
-                {
-                    $asset = new Asset($this->db);
-
-                    if (!$asset->loadByName($assetName)) {
+                    if (!empty($params['mail_templates_migrated'])) {
                         return;
                     }
 
-                    $rules = new Rules($asset->rules);
-
-                    foreach ($actions as $action) {
-                        $rules->mergeAction($action, [$groupId => 1]);
+                    if (!\in_array($this->db->getPrefix() . 'coursemanager_mail_templates', $this->db->getTableList(), true)) {
+                        return;
                     }
 
-                    $asset->rules = (string) $rules;
-                    $asset->store();
+                    $language = (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+                    $rows     = $this->db->setQuery(
+                        $this->db->createQuery()
+                            ->select($this->db->quoteName(['template_type', 'subject', 'body_html']))
+                            ->from($this->db->quoteName('#__coursemanager_mail_templates'))
+                    )->loadObjectList() ?: [];
+
+                    // Options of earlier versions (removed): moved to Joomla's own mechanisms.
+                    $footer     = trim((string) ($params['mail_default_footer'] ?? ''));
+                    $mailParams = ['tags' => self::MAIL_TAGS];
+
+                    if (trim((string) ($params['mail_from_email'] ?? '')) !== '' || trim((string) ($params['mail_reply_to'] ?? '')) !== '') {
+                        // Per-template mail settings; Joomla applies them only while "Individual Mail Settings"
+                        // is enabled in the Mail Templates options.
+                        $mailParams += [
+                            'alternative_mailconfig' => '1',
+                            'mailfrom'               => trim((string) ($params['mail_from_email'] ?? '')),
+                            'fromname'               => trim((string) ($params['mail_from_name'] ?? '')),
+                            'replyto'                => trim((string) ($params['mail_reply_to'] ?? '')),
+                            'replytoname'            => '',
+                        ];
+                    }
+
+                    foreach ($rows as $row) {
+                        $key = 'com_coursemanager.' . $row->template_type;
+
+                        if (!\in_array($row->template_type, self::MAIL_TEMPLATES, true) || $this->mailTemplateExists($key, $language)) {
+                            continue;
+                        }
+
+                        $record = (object) [
+                            'template_id' => $key,
+                            'extension'   => 'com_coursemanager',
+                            'language'    => $language,
+                            'subject'     => $this->toJoomlaTags((string) $row->subject),
+                            // Empty plain text body: Joomla derives it from the HTML body.
+                            'body'        => '',
+                            'htmlbody'    => $this->toJoomlaTags(str_ireplace('{{footer}}', $footer, (string) $row->body_html)),
+                            'attachments' => '',
+                            'params'      => json_encode($mailParams),
+                        ];
+
+                        $this->db->insertObject('#__mail_templates', $record);
+                    }
+
+                    $params['mail_templates_migrated'] = 1;
+                    $this->saveComponentParams($params);
                 }
 
                 /**
-                 * Stores the group in the component options: its active members receive the manager mails.
+                 * {{placeholder}} → {PLACEHOLDER} (same conversion as Service\LegacyMailText of the component).
                  */
-                private function rememberGroup(int $groupId): void
+                private function toJoomlaTags(string $text): string
+                {
+                    $text = str_ireplace(['%7B%7B', '%7D%7D'], ['{{', '}}'], $text);
+                    $text = (string) preg_replace('~(href=")[^"]*?(\{\{\w+\}\})"~i', '$1$2"', $text);
+
+                    return (string) preg_replace_callback('~\{\{(\w+)\}\}~', static fn (array $m): string => '{' . strtoupper($m[1]) . '}', $text);
+                }
+
+                /**
+                 * @return array<string, mixed>
+                 */
+                private function componentParams(): array
                 {
                     $type    = 'component';
                     $element = 'com_coursemanager';
@@ -211,17 +278,18 @@ return new class () implements ServiceProviderInterface {
                         ->bind(':type', $type)
                         ->bind(':element', $element);
 
-                    $params = json_decode((string) $this->db->setQuery($query)->loadResult(), true) ?: [];
+                    return json_decode((string) $this->db->setQuery($query)->loadResult(), true) ?: [];
+                }
 
-                    if (!empty($params['manager_group'])) {
-                        return;
-                    }
-
-                    $params['manager_group']        = $groupId;
-                    $params['rate_limit_per_hour'] ??= 10;
-                    $json                           = json_encode($params);
-
-                    $query = $this->db->createQuery()
+                /**
+                 * @param array<string, mixed> $params
+                 */
+                private function saveComponentParams(array $params): void
+                {
+                    $type    = 'component';
+                    $element = 'com_coursemanager';
+                    $json    = json_encode($params);
+                    $query   = $this->db->createQuery()
                         ->update($this->db->quoteName('#__extensions'))
                         ->set($this->db->quoteName('params') . ' = :params')
                         ->where($this->db->quoteName('type') . ' = :type')

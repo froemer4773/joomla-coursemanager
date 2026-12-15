@@ -1,4 +1,3 @@
-DROP TABLE IF EXISTS `#__coursemanager_rate_limits`;
 DROP TABLE IF EXISTS `#__coursemanager_booking_tokens`;
 DROP TABLE IF EXISTS `#__coursemanager_bookings`;
 DROP TABLE IF EXISTS `#__coursemanager_participants`;

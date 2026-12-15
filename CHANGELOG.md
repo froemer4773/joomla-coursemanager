@@ -2,6 +2,60 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.15.0 – 2026-12
+
+- **Joomla standard for mail settings:** the options for sender address, sender name, reply-to and the
+  default closing text are gone. Sender and reply-to are set per mail template (System → Mail Templates →
+  Options → “Individual Mail Settings”, then Settings on the template); the closing text is part of the
+  template text. The `{FOOTER}` tag no longer exists.
+- **Permissions are Joomla permissions only:** the “manager group” option is gone. The manager area and
+  its edit rights follow the component permissions (Options → Permissions: “Access Administration Interface”,
+  “Edit”). Manager notification mails go to users with the Manage permission who have “Receive System
+  Emails” enabled (plus the trainer).
+- **Spam protection is Joomla's captcha:** the own honeypot field, the per-IP rate limit (option and table)
+  are removed. Select a default captcha in the Global Configuration (Joomla 6.1+ ships “CAPTCHA – Proof of
+  Work”); the dashboard warns while none is selected.
+- **Update:** values of the removed options are copied once into the migrated templates (sender, reply-to
+  as per-template settings; the closing text is inserted into the text).
+
+## 1.14.1 – 2026-12
+
+- **Cleanup (no functional change):** database access moved out of views and helpers into models
+  (cancel handling in its own `CancelModel`, rate limit in the booking model, recipient count in the date
+  model). The mailer is registered as a service in the component container instead of a static factory.
+
+## 1.14.0 – 2026-12
+
+- **Mails use Joomla's mail templates:** the four mails (booking confirmation, manager notification,
+  place available, date cancelled) are now edited under System → Mail Templates (extension
+  “Course Manager”; there is a button on the dashboard). The own template editor is gone. Placeholders
+  are written `{PARTICIPANT_NAME}`, `{COURSE_TITLE}` and so on. The default texts are language constants.
+- **Update:** templates you edited are copied once for the site language (placeholders converted, saved as
+  HTML text). The old table is kept for now.
+- **Mail format:** the format (plain text, HTML or both) and the HTML layout are set in the options of the
+  Mail Templates (Joomla default: plain text). Set “Both” or “HTML” to send the formatted mail as before.
+- The legacy import writes its mail texts into the Joomla mail templates, too.
+
+## 1.13.0 – 2026-12
+
+- **Booking form on Joomla's form framework:** the public booking form is now defined in
+  `forms/public_booking.xml` and validated with form rules (`BookingName`, `BookingPhone`) through the booking
+  model, like core components do. Field ids are unique per list on the page.
+- **Captcha:** the form uses the captcha plugin selected under System → Global Configuration → Default
+  Captcha (nothing is shown if none is selected). With a captcha the form is sent as a normal page
+  request instead of in the background.
+- **Template overrides:** if you override `layouts/datelist.php`, update the field names
+  (`jform[name]`, `jform[email]`, … instead of `name`, `email`, …) and use the new `$form` variable.
+
+## 1.12.0 – 2026-12
+
+- **SEF URLs:** the component now has a site router (Joomla `RouterView`). The cancel link in the
+  participant mail reads `/<date-list-menu-alias>/<token>` (or `/component/coursemanager/cancel/<token>`
+  without a date list menu item) instead of `?view=cancel&token=…`. Old cancel links keep working.
+- **No user group is created on installation any more** and the installer no longer changes global
+  permissions. Create your own group (Users → Groups), grant it the component rights under
+  Options → Permissions and select it as *Manager group*. Existing sites keep their group.
+
 ## 1.11.1 – 2026-12
 
 - Fixed: the photo consent checkbox in the booking dialog was not aligned with the other checkboxes.

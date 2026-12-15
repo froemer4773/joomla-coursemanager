@@ -13,7 +13,6 @@ namespace CourseManager\Component\CourseManager\Administrator\Service;
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
 use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
-use Joomla\CMS\Access\Access;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -21,6 +20,8 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Mail\Mail;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Mail\MailHelper;
+use Joomla\CMS\Mail\MailTemplate;
+use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
@@ -41,19 +42,26 @@ final class BookingMailer
     public const TYPES = [self::TYPE_PARTICIPANT, self::TYPE_ADMIN, self::TYPE_SLOT_FREED, self::TYPE_DATE_CANCELLED];
 
     /**
-     * Placeholders whose value is inserted as HTML (all others are escaped).
+     * Mail template ids in Joomla's mail templates (System → Mail Templates): "com_coursemanager.<type>".
      */
-    private const RAW_PLACEHOLDERS = ['footer', 'sessions', 'sessions_row'];
+    public const TEMPLATE_PREFIX = 'com_coursemanager.';
+
+    /**
+     * Tags every template offers (replaced as {TAG}, case-insensitive). Shown in the template editor.
+     */
+    public const TAGS = [
+        'participant_name', 'participant_email', 'participant_phone', 'course_title', 'course_location',
+        'trainer_name', 'start_at', 'end_at', 'price', 'status_label', 'sessions', 'sessions_row',
+        'cancel_link', 'open_requests',
+    ];
+
+    /**
+     * Tags whose value is already HTML (all others are escaped by MailTemplate in the HTML body).
+     */
+    private const RAW_TAGS = ['sessions', 'sessions_row'];
 
     public function __construct(private DatabaseInterface $db, private Registry $params)
     {
-    }
-
-    public static function create(): self
-    {
-        self::loadLanguage();
-
-        return new self(Factory::getContainer()->get(DatabaseInterface::class), ComponentHelper::getParams('com_coursemanager'));
     }
 
     /**
@@ -71,6 +79,8 @@ final class BookingMailer
      */
     public function sendBookingMails(int $bookingId, string $cancelUrl): void
     {
+        self::loadLanguage();
+
         $context = $this->loadContext($bookingId);
 
         if ($context === null) {
@@ -79,13 +89,10 @@ final class BookingMailer
 
         $values = $this->placeholders($context, ['cancel_link' => $cancelUrl]);
 
-        [$subject, $body] = $this->render(self::TYPE_PARTICIPANT, $values);
-        $this->send($context->participant_email, $subject, $body);
-
-        [$subject, $body] = $this->render(self::TYPE_ADMIN, $values);
+        $this->send(self::TYPE_PARTICIPANT, $context->participant_email, $values);
 
         foreach ($this->managerRecipients($context->trainer_email, $context->participant_email) as $recipient) {
-            $this->send($recipient, $subject, $body);
+            $this->send(self::TYPE_ADMIN, $recipient, $values);
         }
     }
 
@@ -94,6 +101,8 @@ final class BookingMailer
      */
     public function sendSlotFreed(int $bookingId): void
     {
+        self::loadLanguage();
+
         $context = $this->loadContext($bookingId);
 
         if ($context === null) {
@@ -102,10 +111,8 @@ final class BookingMailer
 
         $values = $this->placeholders($context, ['open_requests' => (string) $this->countQueued((int) $context->date_id)]);
 
-        [$subject, $body] = $this->render(self::TYPE_SLOT_FREED, $values);
-
         foreach ($this->managerRecipients($context->trainer_email, null) as $recipient) {
-            $this->send($recipient, $subject, $body);
+            $this->send(self::TYPE_SLOT_FREED, $recipient, $values);
         }
     }
 
@@ -113,16 +120,15 @@ final class BookingMailer
      * Tells everybody who holds or waits for a place that the date is cancelled (FR-001).
      * One mail per booking.
      *
-     * @param  list<int>  $bookingIds  from dateRecipientIds(), read before the bookings were cancelled
+     * @param  list<int>  $bookingIds  from DateModel::getNotifiableBookingIds(), read before the bookings were cancelled
      *
      * @return array{sent: int, failed: int}
      */
     public function sendDateCancelled(array $bookingIds): array
     {
-        $result = ['sent' => 0, 'failed' => 0];
-        // Without a configured footer none is added: the neutral default talks about attending.
-        $footer = trim((string) $this->params->get('mail_default_footer', ''));
+        self::loadLanguage();
 
+        $result = ['sent' => 0, 'failed' => 0];
         foreach ($bookingIds as $bookingId) {
             $context = $this->loadContext($bookingId);
 
@@ -130,158 +136,42 @@ final class BookingMailer
                 continue;
             }
 
-            [$subject, $body] = $this->render(self::TYPE_DATE_CANCELLED, $this->placeholders($context, ['footer' => $footer]));
+            $values = $this->placeholders($context);
 
-            $result[$this->send($context->participant_email, $subject, $body) ? 'sent' : 'failed']++;
+            $result[$this->send(self::TYPE_DATE_CANCELLED, $context->participant_email, $values) ? 'sent' : 'failed']++;
         }
 
         return $result;
     }
 
     /**
-     * Bookings of a date that are informed about its cancellation. Anonymised bookings have no
-     * address and are left out.
+     * Values for the mail template tags, once as plain text and once for the HTML body. The values are raw
+     * (MailTemplate escapes them in the HTML body); only `sessions`, and `sessions_row` carry markup there.
      *
-     * @return list<int>
-     */
-    public function dateRecipientIds(int $dateId): array
-    {
-        $db    = $this->db;
-        $query = $db->createQuery()
-            ->select($db->quoteName('b.id'))
-            ->from($db->quoteName('#__coursemanager_bookings', 'b'))
-            ->join('INNER', $db->quoteName('#__coursemanager_participants', 'p'), $db->quoteName('p.id') . ' = ' . $db->quoteName('b.participant_id'))
-            ->where($db->quoteName('b.date_id') . ' = :date')
-            ->where($db->quoteName('p.email') . ' <> ' . $db->quote(''))
-            ->whereIn($db->quoteName('b.status'), array_merge(BookingStatus::occupying(), BookingStatus::queued()), ParameterType::STRING)
-            ->order($db->quoteName('b.id'))
-            ->bind(':date', $dateId, ParameterType::INTEGER);
-
-        return array_map('intval', $this->db->setQuery($query)->loadColumn());
-    }
-
-    /**
-     * Subject and HTML body of a template type with replaced placeholders.
+     * @param  array<string, string>  $extra  cancel_link, open_requests
      *
-     * @param  array<string, string>  $values
-     *
-     * @return array{0: string, 1: string}
-     */
-    public function render(string $type, array $values): array
-    {
-        [$subject, $body] = $this->loadTemplate($type) ?? self::defaultTemplate($type);
-
-        // WYSIWYG editors may store href="{{cancel_link}}" URL-encoded or with a path in front.
-        $body = str_ireplace(['%7B%7B', '%7D%7D'], ['{{', '}}'], $body);
-        $body = preg_replace('~(href=")[^"]*?(\{\{\w+\}\})"~i', '$1$2"', $body);
-
-        $plain = [];
-        $html  = [];
-
-        foreach ($values as $key => $value) {
-            $plain['{{' . $key . '}}'] = $value;
-            $html['{{' . $key . '}}']  = \in_array($key, self::RAW_PLACEHOLDERS, true) ? $value : htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-        }
-
-        // Header lines must not contain markup or line breaks.
-        $subject = MailHelper::cleanSubject(strtr($subject, $plain));
-        $subject = trim(preg_replace('/\s+/u', ' ', strip_tags($subject)));
-
-        return [$subject, strtr($body, $html)];
-    }
-
-    /**
-     * Neutral default template (PRD §6.3; the operator text belongs into the options or the stored template).
-     *
-     * @return array{0: string, 1: string}
-     */
-    public static function defaultTemplate(string $type): array
-    {
-        self::loadLanguage();
-
-        $rows = [
-            'COM_COURSEMANAGER_MAIL_PARTICIPANT' => '{{participant_name}}',
-            'COM_COURSEMANAGER_MAIL_EMAIL'       => '{{participant_email}}',
-            'COM_COURSEMANAGER_MAIL_PHONE'       => '{{participant_phone}}',
-            'COM_COURSEMANAGER_MAIL_COURSE'      => '{{course_title}}',
-            'COM_COURSEMANAGER_MAIL_START'       => '{{start_at}}',
-            'COM_COURSEMANAGER_MAIL_END'         => '{{end_at}}',
-            'COM_COURSEMANAGER_MAIL_LOCATION'    => '{{course_location}}',
-            'COM_COURSEMANAGER_MAIL_TRAINER'     => '{{trainer_name}}',
-            'COM_COURSEMANAGER_MAIL_PRICE'       => '{{price}}',
-        ];
-
-        $cancelled = $type === self::TYPE_DATE_CANCELLED;
-
-        if ($cancelled) {
-            $rows = array_intersect_key($rows, array_flip(['COM_COURSEMANAGER_MAIL_COURSE', 'COM_COURSEMANAGER_MAIL_START', 'COM_COURSEMANAGER_MAIL_LOCATION']));
-        }
-
-        $table = '';
-
-        foreach ($rows as $label => $placeholder) {
-            $table .= '<tr><th style="text-align:left;padding:4px 12px 4px 0;vertical-align:top">'
-                . htmlspecialchars(Text::_($label), ENT_QUOTES, 'UTF-8') . '</th><td style="padding:4px 0">' . $placeholder . '</td></tr>';
-        }
-
-        // Course series only: list of all sessions (empty for single dates).
-        $table .= '{{sessions_row}}';
-
-        $intro = match ($type) {
-            self::TYPE_PARTICIPANT => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_PARTICIPANT_INTRO') . '</p>',
-            self::TYPE_SLOT_FREED  => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_SLOT_FREED_INTRO') . '</p>',
-            self::TYPE_DATE_CANCELLED => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_DATE_CANCELLED_INTRO') . '</p>',
-            default                => '',
-        };
-
-        $outro = match ($type) {
-            self::TYPE_PARTICIPANT => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_CANCEL_TEXT')
-                . ' <a href="{{cancel_link}}">' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_CANCEL_LINK') . '</a></p><p>{{footer}}</p>',
-            self::TYPE_DATE_CANCELLED => '<p>' . Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_DATE_CANCELLED_OUTRO') . '</p><p>{{footer}}</p>',
-            default => '',
-        };
-
-        $header = Text::_(match ($type) {
-            self::TYPE_SLOT_FREED     => 'COM_COURSEMANAGER_MAIL_DEFAULT_SLOT_FREED_HEADER',
-            self::TYPE_DATE_CANCELLED => 'COM_COURSEMANAGER_MAIL_DEFAULT_DATE_CANCELLED_HEADER',
-            default                   => 'COM_COURSEMANAGER_MAIL_DEFAULT_HEADER',
-        });
-
-        $body = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222">'
-            . '<div style="background:#2f5d8a;color:#fff;padding:10px 14px;font-weight:bold">' . $header . '</div>'
-            . '<div style="padding:14px">' . $intro
-            . '<table style="border-collapse:collapse">' . $table . '</table>'
-            . $outro . '</div></div>';
-
-        $subject = Text::_(match ($type) {
-            self::TYPE_SLOT_FREED     => 'COM_COURSEMANAGER_MAIL_DEFAULT_SLOT_FREED_SUBJECT',
-            self::TYPE_DATE_CANCELLED => 'COM_COURSEMANAGER_MAIL_DEFAULT_DATE_CANCELLED_SUBJECT',
-            default                   => 'COM_COURSEMANAGER_MAIL_DEFAULT_SUBJECT',
-        });
-
-        return [$subject, $body];
-    }
-
-    /**
-     * @param  array<string, string>  $extra
-     *
-     * @return array<string, string>
+     * @return array{html: array<string, string>, plain: array<string, string>}
      */
     public function placeholders(object $context, array $extra = []): array
     {
         $isWaitlist = \in_array($context->status, BookingStatus::queued(), true);
-        $footer    = trim((string) $this->params->get('mail_default_footer', ''));
-        $sessions  = Sessions::forDates($this->db, [(int) $context->date_id])[(int) $context->date_id] ?? [];
-        $series    = Sessions::summary($sessions);
-        $price     = $context->booking_price ?? $context->date_price;
-        $list      = '';
+        $sessions   = Sessions::forDates($this->db, [(int) $context->date_id])[(int) $context->date_id] ?? [];
+        $series     = Sessions::summary($sessions);
+        $price      = $context->booking_price ?? $context->date_price;
+        $listHtml   = '';
+        $listPlain  = [];
 
         foreach ($sessions as $session) {
-            $label = htmlspecialchars(Sessions::label($session) . ($session->note ? ' (' . $session->note . ')' : ''), ENT_QUOTES, 'UTF-8');
-            $list .= ($list === '' ? '' : '<br>') . ($session->status === Sessions::STATUS_CANCELLED ? '<s>' . $label . '</s>' : $label);
+            $cancelled = $session->status === Sessions::STATUS_CANCELLED;
+            $text      = Sessions::label($session) . ($session->note ? ' (' . $session->note . ')' : '');
+            $label     = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+            $listHtml .= ($listHtml === '' ? '' : '<br>') . ($cancelled ? '<s>' . $label . '</s>' : $label);
+            $listPlain[] = ($cancelled ? '(' . Text::_('COM_COURSEMANAGER_SESSION_STATUS_CANCELLED') . ') ' : '') . $text;
         }
 
-        return array_merge([
+        $heading = $series === null ? '' : Text::plural('COM_COURSEMANAGER_MAIL_SESSIONS', $series->count);
+
+        $text = [
             'participant_name'  => (string) $context->participant_name,
             'participant_email' => (string) $context->participant_email,
             'participant_phone' => (string) ($context->participant_phone ?: '-'),
@@ -290,40 +180,46 @@ final class BookingMailer
             'trainer_name'      => (string) ($context->trainer_name ?: '-'),
             'start_at'          => Format::dateTime($context->start_at),
             'end_at'            => Format::dateTime($context->end_at),
-            'sessions'          => $list,
-            'sessions_row'      => $series === null ? '' : '<tr><th style="text-align:left;padding:4px 12px 4px 0;vertical-align:top">'
-                . htmlspecialchars(Text::plural('COM_COURSEMANAGER_MAIL_SESSIONS', $series->count), ENT_QUOTES, 'UTF-8')
-                . '</th><td style="padding:4px 0">' . $list . '</td></tr>',
             'price'             => $price === null ? '-' : Format::price($price)
                 . ($series !== null && $series->count > 1 ? ' ' . Text::plural('COM_COURSEMANAGER_SERIES_PRICE_FOR_ALL', $series->count) : ''),
             'status_label'      => Text::_($isWaitlist ? 'COM_COURSEMANAGER_MAIL_LABEL_WAITLIST' : 'COM_COURSEMANAGER_MAIL_LABEL_BOOKING'),
-            'cancel_link'       => '',
-            'open_requests'     => '0',
-            'footer'            => $footer !== '' ? $footer : htmlspecialchars(Text::_('COM_COURSEMANAGER_MAIL_DEFAULT_FOOTER'), ENT_QUOTES, 'UTF-8'),
-        ], $extra);
+            'cancel_link'       => (string) ($extra['cancel_link'] ?? ''),
+            'open_requests'     => (string) ($extra['open_requests'] ?? '0'),
+        ];
+
+        return [
+            'html'  => $text + [
+                'sessions'     => $listHtml,
+                'sessions_row' => $series === null ? '' : '<tr><th style=\'text-align:left;padding:4px 12px 4px 0;vertical-align:top\'>'
+                    . htmlspecialchars($heading, ENT_QUOTES, 'UTF-8') . '</th><td style=\'padding:4px 0\'>' . $listHtml . '</td></tr>',
+            ],
+            'plain' => $text + [
+                'sessions'     => implode("\n", $listPlain),
+                'sessions_row' => $series === null ? '' : $heading . ":\n" . implode("\n", $listPlain),
+            ],
+        ];
     }
 
     /**
-     * Active members of the manager group plus the trainer, case-insensitively unique, without the participant.
+     * Users who may manage the component (permission core.manage) and have "Receive System Emails" enabled,
+     * plus the trainer; case-insensitively unique, without the participant.
      *
      * @return list<string>
      */
     public function managerRecipients(?string $trainerEmail, ?string $participantEmail): array
     {
-        $emails  = [];
-        $groupId = (int) $this->params->get('manager_group', 0);
+        $query = $this->db->createQuery()
+            ->select($this->db->quoteName(['id', 'email']))
+            ->from($this->db->quoteName('#__users'))
+            ->where($this->db->quoteName('block') . ' = 0')
+            ->where($this->db->quoteName('sendEmail') . ' = 1');
 
-        if ($groupId > 0) {
-            $userIds = array_map('intval', Access::getUsersByGroup($groupId, true));
+        $userFactory = Factory::getContainer()->get(UserFactoryInterface::class);
+        $emails      = [];
 
-            if ($userIds) {
-                $query = $this->db->createQuery()
-                    ->select($this->db->quoteName('email'))
-                    ->from($this->db->quoteName('#__users'))
-                    ->whereIn($this->db->quoteName('id'), $userIds)
-                    ->where($this->db->quoteName('block') . ' = 0');
-
-                $emails = $this->db->setQuery($query)->loadColumn();
+        foreach ($this->db->setQuery($query)->loadObjectList() ?: [] as $row) {
+            if ($userFactory->loadUserById((int) $row->id)->authorise('core.manage', 'com_coursemanager')) {
+                $emails[] = $row->email;
             }
         }
 
@@ -394,26 +290,12 @@ final class BookingMailer
     }
 
     /**
-     * @return array{0: string, 1: string}|null
+     * Sends one mail with the Joomla mail template "com_coursemanager.<type>" (subject, plain and HTML body
+     * and the mail format come from System → Mail Templates). Never throws: failures are logged.
+     *
+     * @param  array{html: array<string, string>, plain: array<string, string>}  $values
      */
-    private function loadTemplate(string $type): ?array
-    {
-        $query = $this->db->createQuery()
-            ->select($this->db->quoteName(['subject', 'body_html']))
-            ->from($this->db->quoteName('#__coursemanager_mail_templates'))
-            ->where($this->db->quoteName('template_type') . ' = :type')
-            ->bind(':type', $type);
-
-        $row = $this->db->setQuery($query)->loadObject();
-
-        if (!$row || trim((string) $row->subject) === '' || trim((string) $row->body_html) === '') {
-            return null;
-        }
-
-        return [(string) $row->subject, (string) $row->body_html];
-    }
-
-    private function send(string $recipient, string $subject, string $html): bool
+    private function send(string $type, string $recipient, array $values): bool
     {
         try {
             $mail = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
@@ -422,28 +304,16 @@ final class BookingMailer
                 return false;
             }
 
-            $fromEmail = trim((string) $this->params->get('mail_from_email', ''));
-            $fromName  = trim((string) $this->params->get('mail_from_name', ''));
-            $replyTo   = trim((string) $this->params->get('mail_reply_to', ''));
+            $template = new MailTemplate(self::TEMPLATE_PREFIX . $type, $this->languageTag(), $mail);
+            $template->addRecipient($recipient);
 
-            if ($fromEmail !== '') {
-                $mail->setFrom($fromEmail, $fromName !== '' ? $fromName : Factory::getApplication()->get('fromname'));
-            }
+            $template->addTemplateData($values['html']);
+            $template->addTemplateData($values['plain'], true);
+            // Visitor input ends up in the HTML body: escape everything except the tags that carry markup.
+            $template->addUnsafeTags(array_diff(array_keys($values['html']), self::RAW_TAGS));
 
-            if ($replyTo !== '') {
-                $mail->clearReplyTos();
-                $mail->addReplyTo($replyTo);
-            }
-
-            $mail->CharSet = 'UTF-8';
-            $mail->addAddress($recipient);
-            $mail->Subject = $subject;
-            $mail->isHTML(true);
-            $mail->Body    = $html;
-            $mail->AltBody = self::toText($html);
-
-            if (!$mail->send()) {
-                self::log('Mail could not be sent: ' . $mail->ErrorInfo);
+            if (!$template->send()) {
+                self::log('Mail could not be sent: template "' . self::TEMPLATE_PREFIX . $type . '" missing or sending failed');
 
                 return false;
             }
@@ -454,6 +324,18 @@ final class BookingMailer
 
             return false;
         }
+    }
+
+    /**
+     * Language of the mail: the language of the visitor on the site, the site default language in the backend.
+     */
+    private function languageTag(): string
+    {
+        $app = Factory::getApplication();
+
+        return $app->isClient('site')
+            ? $app->getLanguage()->getTag()
+            : (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
     }
 
     /**
@@ -469,14 +351,5 @@ final class BookingMailer
         }
 
         Log::add($message, Log::WARNING, 'com_coursemanager');
-    }
-
-    private static function toText(string $html): string
-    {
-        $html = preg_replace(['~<br\s*/?>~i', '~</(p|div|tr|h[1-6])>~i', '~</t[hd]>~i'], ["\n", "\n", ' '], $html);
-        $html = preg_replace('~<a\s[^>]*href="([^"]*)"[^>]*>(.*?)</a>~is', '$2 ($1)', $html);
-        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-
-        return trim(preg_replace("/[ \t]+/", ' ', preg_replace("/\n\s*\n+/", "\n\n", $text)));
     }
 }

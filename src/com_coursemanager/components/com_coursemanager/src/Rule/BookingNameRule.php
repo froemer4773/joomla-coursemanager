@@ -6,21 +6,25 @@
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 
-namespace CourseManager\Component\CourseManager\Site\Helper;
+namespace CourseManager\Component\CourseManager\Site\Rule;
 
 \defined('_JEXEC') or die;
 
-/**
- * Rules for the public booking form. Name and phone are repeated in mails that the site sends to the
- * address given by the visitor, so they must not carry links (no spam or phishing relay).
- */
-final class InputRules
-{
-    public const NAME_MAX_LENGTH = 80;
+use Joomla\CMS\Form\Form;
+use Joomla\CMS\Form\FormRule;
+use Joomla\Registry\Registry;
 
-    public static function isValidName(string $name): bool
+/**
+ * Name field of the public booking form. The name is repeated in mails that the site sends to the address
+ * given by the visitor, so it must not carry links (no spam or phishing relay).
+ */
+final class BookingNameRule extends FormRule
+{
+    public function test(\SimpleXMLElement $element, $value, $group = null, ?Registry $input = null, ?Form $form = null)
     {
-        if (mb_strlen($name) > self::NAME_MAX_LENGTH || preg_match('~\p{Cc}|://|www[.。．｡]~iu', $name) !== 0) {
+        $name = (string) $value;
+
+        if (mb_strlen($name) > 80 || preg_match('~\p{Cc}|://|www[.。．｡]~iu', $name) !== 0) {
             return false;
         }
 
@@ -29,10 +33,5 @@ final class InputRules
 
         // "example.com" or "192.168.0.1": mail programs turn these into links.
         return preg_match('~[\p{L}\p{N}-]{2,}[.。．｡]\p{L}{2,}|\d{1,3}(?:\.\d{1,3}){3}~u', (string) $rest) === 0;
-    }
-
-    public static function isValidPhone(string $phone): bool
-    {
-        return preg_match('~^[0-9 +/()\-]*$~D', $phone) === 1;
     }
 }

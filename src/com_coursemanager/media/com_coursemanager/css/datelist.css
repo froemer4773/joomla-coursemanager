@@ -6,7 +6,6 @@
 .cm-datelist .cm-status:empty { display: none; }
 .cm-datelist .cm-more { font-size: .875em; font-weight: 400; }
 .cm-datelist .cm-status { margin-bottom: 1rem; }
-.cm-datelist .cm-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .cm-datelist.cm-embed,
 .cm-datelist.cm-embed .cm-table { background: transparent; --bs-table-bg: transparent; }
 

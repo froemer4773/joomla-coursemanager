@@ -61,8 +61,8 @@ Details in the [changelog](CHANGELOG.md).
 - Dashboard with key figures and the newest bookings.
 - Financial overview per year, by course start or by payment date (cash basis): dates held,
   confirmed bookings, expected and paid income, open amounts, refunds, costs, result. CSV export for the bookkeeping (opens directly in Excel).
-- Email templates for participant mail, manager mail, “place available” and cancellation mail, with
-  placeholders.
+- Email texts for participant mail, manager mail, “place available” and cancellation mail are Joomla mail
+  templates (**System → Mail Templates**), with placeholders.
 - Cancelling a date: after a question, everybody booked or waiting can be informed by email.
 - Bookings can be anonymised: name, email and phone are removed, bookings and payments stay.
 - Import of existing data (see below).
@@ -76,7 +76,7 @@ Details in the [changelog](CHANGELOG.md).
 
 **Security**
 - Overbooking is prevented by a database lock, even with simultaneous bookings.
-- CSRF tokens on all write actions, honeypot field and rate limit per IP against spam.
+- CSRF tokens on all write actions; spam protection with the Joomla captcha (select a default captcha in the Global Configuration).
 - Names may not contain web addresses and phone numbers only digits and `+ - / ( )`.
 - Email addresses of managers are never shown in public responses.
 - Deleting courses with dates or dates with bookings is refused; deleting bookings asks for
@@ -96,9 +96,10 @@ Languages: English (en-GB) and German (de-DE).
 1. Download `pkg_coursemanager-<version>.zip`.
 2. In the Joomla backend open **System → Install → Extensions** and upload the ZIP file.
 3. The package installs the component, the module and the content plugin. It also
-   - creates the user group **Course Managers** (below “Registered”) with backend login and the
-     permissions of the component (without “Configure Options”),
+   - creates the Joomla mail templates for the four emails,
    - enables the content plugin.
+
+It does not create user groups or change global permissions.
 
 Updates are installed the same way; data and settings are kept.
 
@@ -107,27 +108,20 @@ Updates are installed the same way; data and settings are kept.
 
 ## Setup after installation
 
-1. **Assign managers.** Add the accounts of the people who manage courses to the group
-   *Course Managers* (**Users → Manage**). They receive the booking notifications and may use
-   the manager area.
+1. **Permissions.** Give the group of your course managers the permissions of the component under **Components → Course Manager → Options → Permissions**: “Access Administration Interface” (backend and manager area), “Edit” (change status and payments) and the other actions they need. Managers who should receive the booking notifications need “Receive System Emails” enabled in their user account.
 2. **Options** (**Components → Course Manager → Options**, administrators only):
-   - *Manager group*: the group whose members receive notifications (preset to Course Managers).
-   - *From address / From name / Reply-To*: sender of the booking emails (empty = Joomla
-     defaults).
-   - *Default closing text*: closing line of the emails.
    - *Website address*: e.g. `https://www.example.org`, used for the cancel link in the emails.
      Fill it in if `live_site` is empty in the Joomla configuration.
    - *Privacy page*: menu item of your privacy policy, linked in the booking form.
    - *Terms and conditions page* (optional): menu item of your terms. If selected, they must be accepted when booking.
    - *Photo consent* (optional): voluntary checkbox, custom text possible (`{{privacy_link}}`). Withdrawal: clear the field on the booking. The date list shows per date whether everyone has consented.
    - *Booking dialog colour*: colour of the course column, buttons and checkboxes (pick a dark one, it carries white text).
-   - *Bookings per hour and IP*: spam protection (default 10).
-3. **Create content:** trainers, courses, then dates.
+3. **Spam protection:** select a default captcha under **System → Global Configuration → Site** (Joomla 6.1 and newer include “CAPTCHA – Proof of Work”, which needs HTTPS). The dashboard warns while none is selected.
+4. **Create content:** trainers, courses, then dates.
    Optionally pick an article with more information per course; the date list links to it.
-4. **Email templates** (**Course Manager → Mail Templates**): adapt the texts. Put
-   `{{cancel_link}}` into the participant template so visitors can cancel.
-5. **Public page:** create a menu item of type **Course Manager → Date list with booking**.
-6. **Manager area (optional):** create a menu item of type
+5. **Email templates** (**System → Mail Templates**, extension “Course Manager”; button on the dashboard): adapt the texts. Keep `{CANCEL_LINK}` in the participant template so visitors can cancel. Sender, reply-to and copies are set per template under “Settings” once “Individual Mail Settings” is enabled in the Mail Templates options.
+6. **Public page:** create a menu item of type **Course Manager → Date list with booking**.
+7. **Manager area (optional):** create a menu item of type
    **Course Manager → Course management (manager area)**, ideally in a menu that is only visible
    to logged-in users.
 
@@ -196,12 +190,14 @@ In the plugin options you can define a second placeholder name, e.g. `courses` f
 
 ## Email placeholders
 
-`{{participant_name}}`, `{{participant_email}}`, `{{participant_phone}}`, `{{course_title}}`,
-`{{course_location}}`, `{{trainer_name}}`, `{{start_at}}`, `{{end_at}}`, `{{sessions}}` (course series),
-`{{price}}`, `{{status_label}}`,
-`{{cancel_link}}` (participant mail), `{{open_requests}}` (“place available” mail), `{{footer}}`.
+In the mail templates the tags are written in curly braces, e.g. `{PARTICIPANT_NAME}`:
 
-Values are HTML-escaped. If no template is saved, a neutral default text is used.
+`{PARTICIPANT_NAME}`, `{PARTICIPANT_EMAIL}`, `{PARTICIPANT_PHONE}`, `{COURSE_TITLE}`,
+`{COURSE_LOCATION}`, `{TRAINER_NAME}`, `{START_AT}`, `{END_AT}`, `{SESSIONS}` (course series), `{SESSIONS_ROW}`,
+`{PRICE}`, `{STATUS_LABEL}`,
+`{CANCEL_LINK}` (participant mail), `{OPEN_REQUESTS}` (“place available” mail).
+
+Values are HTML-escaped in the HTML text. Joomla's default mail format is plain text; choose “Both” or HTML under Mail Templates → Options to send the HTML text.
 
 ## Finance
 
@@ -228,7 +224,6 @@ The CSV export uses semicolons, decimal commas and UTF-8 with BOM.
   participant administration: contact data is maintained in the booking.
 - **Anonymise** removes name, email and phone and invalidates cancellation links, but keeps the
   booking for the bookkeeping. **Delete** removes the booking including its participant record.
-- IP addresses for the rate limit are stored only as a keyed hash and deleted after one day.
 - A photo consent is stored as the time it was given; clearing that field records a withdrawal.
 
 ## Import
@@ -304,10 +299,7 @@ template's media folder).
 
 ## Permissions
 
-The component uses the Joomla permissions (Options → Permissions). The group Course Managers
-receives all actions except “Configure Options” on installation; changes made later are kept on updates. The manager area
-in the frontend is available to the manager group and to users with the “Access Administration
-Interface” permission of the component.
+The component uses the Joomla permissions only (Options → Permissions). Nothing is created or changed on installation. The manager area in the frontend is available to users with the “Access Administration Interface” permission of the component; changing status and payments needs “Edit” as well. Manager notification emails go to users with the “Access Administration Interface” permission who have “Receive System Emails” enabled, plus the trainer of the date.
 
 ## License
 

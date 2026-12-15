@@ -10,12 +10,11 @@ namespace CourseManager\Component\CourseManager\Site\Helper;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 
 /**
- * Access rules of the frontend manager area (PRD §14): members of the configured manager group
- * or users with the "manage" permission of the component (e.g. super users).
+ * Access rules of the frontend manager area: Joomla permissions of the component ("Access Administration
+ * Interface" = core.manage, "Edit" = core.edit), assigned to user groups under Options → Permissions.
  */
 final class ManagerAccess
 {
@@ -23,29 +22,14 @@ final class ManagerAccess
     {
         $user = Factory::getApplication()->getIdentity();
 
-        if (!$user || $user->guest || $user->block) {
-            return false;
-        }
-
-        return $user->authorise('core.manage', 'com_coursemanager') || self::inManagerGroup();
+        return $user && !$user->guest && !$user->block && $user->authorise('core.manage', 'com_coursemanager');
     }
 
     /**
-     * Changing status and payment: manager group or the "edit" permission of the component.
+     * Changing status and payment needs the "edit" permission as well.
      */
     public static function canEdit(): bool
     {
-        if (!self::canView()) {
-            return false;
-        }
-
-        return self::inManagerGroup() || Factory::getApplication()->getIdentity()->authorise('core.edit', 'com_coursemanager');
-    }
-
-    private static function inManagerGroup(): bool
-    {
-        $group = (int) ComponentHelper::getParams('com_coursemanager')->get('manager_group', 0);
-
-        return $group > 0 && \in_array($group, array_map('intval', Factory::getApplication()->getIdentity()->getAuthorisedGroups()), true);
+        return self::canView() && Factory::getApplication()->getIdentity()->authorise('core.edit', 'com_coursemanager');
     }
 }

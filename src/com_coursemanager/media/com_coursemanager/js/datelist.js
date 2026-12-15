@@ -63,7 +63,7 @@
       button.addEventListener('click', () => {
         const waitlist = button.dataset.waitlist === '1';
 
-        form.querySelector('[data-cm-date-id]').value = button.dataset.dateId;
+        form.querySelector('input[name="jform[date_id]"]').value = button.dataset.dateId;
         // Template overrides of the layout may still use the one-line summary.
         const summary = bookDialog.querySelector('[data-cm-summary]');
 
@@ -97,7 +97,7 @@
         submit.textContent = waitlist ? root.dataset.submitWaitlist : root.dataset.submitBook;
         error.hidden = true;
         bookDialog.showModal();
-        form.querySelector('input[name="name"]').focus();
+        form.querySelector('input[name="jform[name]"]').focus();
       });
     });
 
@@ -107,6 +107,11 @@
 
       if (!form.reportValidity()) {
         return;
+      }
+
+      // With a captcha the page is submitted normally (the widget has to be reset by a page load).
+      if (form.querySelector('[data-cm-captcha]')) {
+        return form.submit();
       }
 
       const data = new FormData(form);

@@ -20,6 +20,8 @@ use Joomla\CMS\Language\Text;
 /** @var array $displayData */
 $id    = $displayData['id'];
 $items = $displayData['items'];
+/** @var \Joomla\CMS\Form\Form|false $form Booking form of this instance (forms/public_booking.xml) */
+$form  = $displayData['form'];
 $e     = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 // Own icon: templates restyle Bootstrap's .btn-close, which can leave it without a visible cross.
 $closeIcon = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -151,6 +153,7 @@ $closeIcon = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"
             <p class="cm-info-text" data-cm-info-text></p>
         </dialog>
 
+        <?php if ($form) : ?>
         <dialog class="cm-dialog cm-book" data-cm-book-dialog aria-labelledby="<?php echo $id; ?>-book-title <?php echo $id; ?>-book-course"
                 style="--cm-accent: <?php echo $e($displayData['dialogColor']); ?>">
             <form class="cm-book-grid" method="post" action="<?php echo $displayData['action']; ?>" data-cm-form novalidate>
@@ -185,27 +188,23 @@ $closeIcon = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"
                     <div class="alert alert-danger" role="alert" tabindex="-1" data-cm-error hidden></div>
 
                     <div>
-                        <label class="form-label" for="<?php echo $id; ?>-name"><?php echo Text::_('COM_COURSEMANAGER_FORM_NAME'); ?> <span aria-hidden="true">*</span></label>
-                        <input class="form-control" type="text" id="<?php echo $id; ?>-name" name="name" required maxlength="80" autocomplete="name">
+                        <?php echo $form->getLabel('name'); ?>
+                        <?php echo $form->getInput('name'); ?>
                     </div>
                     <div class="cm-book-row">
                         <div>
-                            <label class="form-label" for="<?php echo $id; ?>-email"><?php echo Text::_('COM_COURSEMANAGER_FORM_EMAIL'); ?> <span aria-hidden="true">*</span></label>
-                            <input class="form-control" type="email" id="<?php echo $id; ?>-email" name="email" required maxlength="255" autocomplete="email">
+                            <?php echo $form->getLabel('email'); ?>
+                            <?php echo $form->getInput('email'); ?>
                         </div>
                         <div>
-                            <label class="form-label" for="<?php echo $id; ?>-phone"><?php echo Text::_('COM_COURSEMANAGER_FORM_PHONE'); ?></label>
-                            <input class="form-control" type="tel" id="<?php echo $id; ?>-phone" name="phone" maxlength="50" autocomplete="tel">
+                            <?php echo $form->getLabel('phone'); ?>
+                            <?php echo $form->getInput('phone'); ?>
                         </div>
-                    </div>
-                    <div class="cm-hp" aria-hidden="true">
-                        <label for="<?php echo $id; ?>-website">Website</label>
-                        <input type="text" id="<?php echo $id; ?>-website" name="cm_website" tabindex="-1" autocomplete="off">
                     </div>
 
                     <div class="cm-check">
-                        <input type="checkbox" id="<?php echo $id; ?>-privacy" name="privacy" value="1" required>
-                        <label for="<?php echo $id; ?>-privacy">
+                        <?php echo $form->getInput('privacy'); ?>
+                        <label for="<?php echo $form->getField('privacy')->id; ?>">
                             <?php if ($displayData['privacyUrl']) : ?>
                                 <?php echo Text::sprintf('COM_COURSEMANAGER_FORM_PRIVACY_LINK', $e($displayData['privacyUrl'])); ?>
                             <?php else : ?>
@@ -214,16 +213,16 @@ $closeIcon = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"
                             <span aria-hidden="true">*</span>
                         </label>
                     </div>
-                    <?php if (!empty($displayData['termsUrl'])) : ?>
+                    <?php if ($form->getField('terms')) : ?>
                         <div class="cm-check">
-                            <input type="checkbox" id="<?php echo $id; ?>-terms" name="terms" value="1" required>
-                            <label for="<?php echo $id; ?>-terms">
+                            <?php echo $form->getInput('terms'); ?>
+                            <label for="<?php echo $form->getField('terms')->id; ?>">
                                 <?php echo Text::sprintf('COM_COURSEMANAGER_FORM_TERMS_LINK', $e($displayData['termsUrl'])); ?>
                                 <span aria-hidden="true">*</span>
                             </label>
                         </div>
                     <?php endif; ?>
-                    <?php if (!empty($displayData['photoConsent'])) : ?>
+                    <?php if ($form->getField('photo_consent')) : ?>
                         <?php
                         // Voluntary consent: never required, never pre-checked.
                         $privacyLink = $displayData['privacyUrl']
@@ -234,12 +233,19 @@ $closeIcon = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"
                             : Text::sprintf('COM_COURSEMANAGER_FORM_PHOTO_CONSENT', $privacyLink);
                         ?>
                         <div class="cm-check cm-check-voluntary">
-                            <input type="checkbox" id="<?php echo $id; ?>-photo" name="photo_consent" value="1">
-                            <label for="<?php echo $id; ?>-photo"><?php echo $photoText; ?></label>
+                            <?php echo $form->getInput('photo_consent'); ?>
+                            <label for="<?php echo $form->getField('photo_consent')->id; ?>"><?php echo $photoText; ?></label>
                         </div>
                     <?php endif; ?>
+                    <?php
+                    // Empty when no captcha plugin is selected in the Global Configuration.
+                    $captcha = $form->getInput('captcha');
+                    ?>
+                    <?php if ($captcha !== '') : ?>
+                        <div class="cm-captcha" data-cm-captcha><?php echo $captcha; ?></div>
+                    <?php endif; ?>
 
-                    <input type="hidden" name="date_id" value="" data-cm-date-id>
+                    <?php echo $form->getInput('date_id'); ?>
                     <input type="hidden" name="return" value="<?php echo $e($displayData['return']); ?>">
                     <input type="hidden" name="Itemid" value="<?php echo (int) $displayData['itemId']; ?>">
                     <?php echo HTMLHelper::_('form.token'); ?>
@@ -252,5 +258,6 @@ $closeIcon = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"
                 </div>
             </form>
         </dialog>
+        <?php endif; ?>
     <?php endif; ?>
 </div>

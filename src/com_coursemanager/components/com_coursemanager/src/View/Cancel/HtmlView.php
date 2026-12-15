@@ -31,8 +31,8 @@ class HtmlView extends BaseHtmlView
         $app         = Factory::getApplication();
         $this->token = strtolower($app->getInput()->getAlnum('token', ''));
 
-        /** @var \CourseManager\Component\CourseManager\Site\Model\BookingModel $model */
-        $model      = $app->bootComponent('com_coursemanager')->getMVCFactory()->createModel('Booking', 'Site', ['ignore_request' => true]);
+        /** @var \CourseManager\Component\CourseManager\Site\Model\CancelModel $model */
+        $model      = $this->getModel();
         $this->info = $model->getCancelInfo($this->token);
 
         // Token links must not end up in search engines.

@@ -10,6 +10,8 @@ namespace CourseManager\Component\CourseManager\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Component\ComponentHelper;
+
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
@@ -310,10 +312,13 @@ final class Importer
     }
 
     /**
-     * Mail templates: only types that do not exist yet (a template already edited on this site wins).
+     * Mail templates go into Joomla's mail templates (#__mail_templates, one row per template and language,
+     * here for the site language): only types without such a row yet (a template already edited on this site wins).
      */
     private function importTemplates(array $rows): void
     {
+        $language = (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+
         foreach ($rows as $row) {
             $type = (string) ($row['type'] ?? '');
 
@@ -324,12 +329,15 @@ final class Importer
                 continue;
             }
 
+            $id     = BookingMailer::TEMPLATE_PREFIX . $type;
             $exists = (int) $this->db->setQuery(
                 $this->db->createQuery()
                     ->select('COUNT(*)')
-                    ->from($this->db->quoteName('#__coursemanager_mail_templates'))
-                    ->where($this->db->quoteName('template_type') . ' = :type')
-                    ->bind(':type', $type)
+                    ->from($this->db->quoteName('#__mail_templates'))
+                    ->where($this->db->quoteName('template_id') . ' = :id')
+                    ->where($this->db->quoteName('language') . ' = :language')
+                    ->bind(':id', $id)
+                    ->bind(':language', $language)
             )->loadResult();
 
             if ($exists) {
@@ -340,14 +348,17 @@ final class Importer
             }
 
             $record = (object) [
-                'template_type' => $type,
-                'subject'       => $this->text($row['subject'] ?? '', 255, 'mail_templates', $row),
-                'body_html'     => (string) ($row['body_html'] ?? ''),
-                'created'       => $this->utc($row['created'] ?? null) ?? $this->now,
-                'modified'      => $this->utc($row['modified'] ?? null),
+                'template_id' => $id,
+                'extension'   => 'com_coursemanager',
+                'language'    => $language,
+                'subject'     => LegacyMailText::toJoomlaTags($this->text($row['subject'] ?? '', 255, 'mail_templates', $row)),
+                'body'        => '',
+                'htmlbody'    => LegacyMailText::toJoomlaTags((string) ($row['body_html'] ?? '')),
+                'attachments' => '',
+                'params'      => json_encode(['tags' => BookingMailer::TAGS]),
             ];
 
-            $this->db->insertObject('#__coursemanager_mail_templates', $record);
+            $this->db->insertObject('#__mail_templates', $record);
             $this->report['counts']['mail_templates']['created']++;
         }
     }

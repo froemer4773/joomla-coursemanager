@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fieldset name="booking" addruleprefix="CourseManager\Component\CourseManager\Site\Rule">
+        <field name="date_id" type="hidden" filter="integer" />
+        <field name="name" type="text" label="COM_COURSEMANAGER_FORM_NAME" labelclass="form-label" class="form-control"
+               required="true" maxlength="80" autocomplete="name" filter="string"
+               validate="BookingName" validationtext="COM_COURSEMANAGER_BOOKING_ERROR_NAME" />
+        <field name="email" type="email" label="COM_COURSEMANAGER_FORM_EMAIL" labelclass="form-label" class="form-control"
+               required="true" maxlength="255" autocomplete="email" filter="string"
+               validate="email" validationtext="COM_COURSEMANAGER_ERROR_EMAIL_INVALID" />
+        <field name="phone" type="tel" label="COM_COURSEMANAGER_FORM_PHONE" labelclass="form-label" class="form-control"
+               maxlength="50" autocomplete="tel" filter="string"
+               validate="BookingPhone" validationtext="COM_COURSEMANAGER_BOOKING_ERROR_PHONE" />
+        <!-- The long consent texts (with links) are written in the layout; the label here is the short name used in messages. -->
+        <field name="privacy" type="checkbox" label="COM_COURSEMANAGER_FORM_PRIVACY_NAME" value="1" required="true" filter="integer" />
+        <field name="terms" type="checkbox" label="COM_COURSEMANAGER_FORM_TERMS_NAME" value="1" required="true" filter="integer" />
+        <field name="photo_consent" type="checkbox" label="COM_COURSEMANAGER_FORM_PHOTO_CONSENT_NAME" value="1" filter="integer" />
+    </fieldset>
+    <fieldset name="captcha">
+        <field name="captcha" type="captcha" label="COM_COURSEMANAGER_FORM_CAPTCHA" validate="captcha" namespace="coursemanager" />
+    </fieldset>
+</form>

@@ -173,6 +173,36 @@ class DateModel extends AdminModel
     }
 
     /**
+     * Bookings of a date that are informed about its cancellation (FR-001). Anonymised bookings have no
+     * address and are left out.
+     *
+     * @return list<int>
+     */
+    public function getNotifiableBookingIds(int $dateId): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('b.id'))
+            ->from($db->quoteName('#__coursemanager_bookings', 'b'))
+            ->join('INNER', $db->quoteName('#__coursemanager_participants', 'p'), $db->quoteName('p.id') . ' = ' . $db->quoteName('b.participant_id'))
+            ->where($db->quoteName('b.date_id') . ' = :date')
+            ->where($db->quoteName('p.email') . ' <> ' . $db->quote(''))
+            ->whereIn($db->quoteName('b.status'), array_merge(BookingStatus::occupying(), BookingStatus::queued()), ParameterType::STRING)
+            ->order($db->quoteName('b.id'))
+            ->bind(':date', $dateId, ParameterType::INTEGER);
+
+        return array_map('intval', $db->setQuery($query)->loadColumn());
+    }
+
+    /**
+     * Number of participants that would be informed if the date was cancelled now.
+     */
+    public function countNotifiableBookings(int $dateId): int
+    {
+        return \count($this->getNotifiableBookingIds($dateId));
+    }
+
+    /**
      * A freshly cancelled date (FR-001): all open places and waiting entries are set to "cancelled"
      * first, then the participants are mailed if the user asked for it. That order keeps the
      * bookings right even if sending fails. Payments stay recorded on the bookings. Reactivating
@@ -189,9 +219,9 @@ class DateModel extends AdminModel
 
         try {
             if ($notify && $future) {
-                $mailer = BookingMailer::create();
+                $mailer = Factory::getContainer()->get(BookingMailer::class);
                 // Read before the update: afterwards no booking holds a place any more.
-                $ids = $mailer->dateRecipientIds($dateId);
+                $ids = $this->getNotifiableBookingIds($dateId);
             }
 
             $status  = BookingStatus::Cancelled->value;

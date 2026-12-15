@@ -93,18 +93,6 @@ CREATE TABLE IF NOT EXISTS `#__coursemanager_bookings` (
   KEY `idx_participant` (`participant_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `#__coursemanager_mail_templates` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT,
-  `template_type` varchar(32) NOT NULL COMMENT 'admin|participant',
-  `subject` varchar(255) NOT NULL,
-  `body_html` mediumtext NOT NULL,
-  `created` datetime NOT NULL,
-  `modified` datetime NULL DEFAULT NULL,
-  `modified_by` int unsigned NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `idx_template_type` (`template_type`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS `#__coursemanager_booking_tokens` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `booking_id` int unsigned NOT NULL,
@@ -116,15 +104,6 @@ CREATE TABLE IF NOT EXISTS `#__coursemanager_booking_tokens` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_token_hash` (`token_hash`),
   KEY `idx_booking` (`booking_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `#__coursemanager_rate_limits` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT,
-  `ip_hash` char(64) NOT NULL,
-  `action` varchar(20) NOT NULL,
-  `created` datetime NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `idx_ip_action_created` (`ip_hash`, `action`, `created`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `#__coursemanager_date_costs` (

@@ -63,8 +63,8 @@ Einzelheiten im [Änderungsprotokoll](CHANGELOG.md) (englisch).
   durchgeführte Termine, bestätigte Buchungen, erwartete und bezahlte Einnahmen, offene Beträge,
   Erstattungen, Kosten, Ergebnis. CSV-Export für die Buchhaltung (öffnet direkt in
   Excel).
-- Mail-Vorlagen für Teilnehmer-Mail, Verwalter-Mail, „Platz frei“-Mail und Absage-Mail, mit
-  Platzhaltern.
+- Die Mail-Texte (Teilnehmer-Mail, Verwalter-Mail, „Platz frei“-Mail, Absage-Mail) sind Joomla-Mail-Templates
+  (**System → Mail-Templates**), mit Platzhaltern.
 - Termin stornieren: nach Rückfrage können alle Angemeldeten und Wartenden per Mail informiert
   werden.
 - Buchungen anonymisieren: Name, E-Mail und Telefon werden entfernt, Buchungen und Zahlungen
@@ -79,7 +79,7 @@ Einzelheiten im [Änderungsprotokoll](CHANGELOG.md) (englisch).
 
 **Sicherheit**
 - Eine Datenbank-Sperre verhindert Überbuchung, auch bei gleichzeitigen Buchungen.
-- CSRF-Token bei allen schreibenden Aktionen, Honeypot-Feld und Begrenzung je IP gegen Spam.
+- CSRF-Token bei allen schreibenden Aktionen; Spamschutz über das Joomla-Captcha (Standard-Captcha in der Globalen Konfiguration wählen).
 - Namen dürfen keine Internet-Adressen enthalten, Telefonnummern nur Ziffern und `+ - / ( )`.
 - E-Mail-Adressen der Verwalter erscheinen nie in öffentlichen Antworten.
 - Kurse mit Terminen und Termine mit Buchungen lassen sich nicht löschen; beim Löschen von
@@ -99,9 +99,10 @@ Sprachen: Deutsch (de-DE) und Englisch (en-GB).
 1. `pkg_coursemanager-<version>.zip` herunterladen.
 2. Im Joomla-Backend **System → Installieren → Erweiterungen** öffnen und die ZIP-Datei hochladen.
 3. Das Paket installiert Komponente, Modul und Inhalts-Plugin. Außerdem
-   - legt es die Benutzergruppe **Course Managers** an (unter „Registered“), mit Backend-Login und
-     den Rechten der Komponente (ohne „Optionen“),
+   - legt es die Joomla-Mail-Templates für die vier Mails an,
    - aktiviert es das Inhalts-Plugin.
+
+Benutzergruppen und globale Rechte legt oder ändert es nicht.
 
 Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
 
@@ -110,29 +111,21 @@ Updates werden genauso installiert; Daten und Einstellungen bleiben erhalten.
 
 ## Einrichtung nach der Installation
 
-1. **Verwalter zuordnen.** Die Konten der Personen, die Kurse betreuen, der Gruppe
-   *Course Managers* zuordnen (**Benutzer → Verwalten**). Sie bekommen die Buchungsmails und
-   dürfen den Verwalter-Bereich nutzen.
+1. **Rechte.** Der Gruppe Ihrer Kursverwalter die Rechte der Komponente geben unter **Komponenten → Kursverwaltung → Optionen → Berechtigungen**: „Administrationszugriff“ (Backend und Verwalter-Bereich), „Bearbeiten“ (Status und Zahlungen ändern) und weitere benötigte Aktionen. Verwalter, die die Buchungsmails bekommen sollen, brauchen in ihrem Benutzerkonto „System-E-Mails empfangen“.
 2. **Optionen** (**Komponenten → Kursverwaltung → Optionen**, nur für Administratoren):
-   - *Verwaltergruppe*: Gruppe, deren Mitglieder die Benachrichtigungen bekommen (vorbelegt mit
-     Course Managers).
-   - *Absender-Adresse / Absender-Name / Antwort-an (Reply-To)*: Absender der Buchungsmails (leer =
-     Joomla-Vorgaben).
-   - *Standard-Schlusstext*: Grußzeile der Mails.
    - *Adresse der Website*: z. B. `https://www.example.org`, für den Storno-Link in den Mails.
      Unbedingt ausfüllen, wenn `live_site` in der Joomla-Konfiguration leer ist.
    - *Datenschutzseite*: Menüeintrag der Datenschutzerklärung, verlinkt im Buchungsformular.
    - *AGB-Seite* (optional): Menüeintrag der AGB. Ist er gewählt, müssen sie bei der Buchung akzeptiert werden.
    - *Fotoeinwilligung* (optional): freiwillige Checkbox, eigener Text möglich (`{{privacy_link}}`). Widerruf: Feld an der Buchung leeren. Die Veranstaltungsliste zeigt je Termin, ob alle eingewilligt haben.
    - *Farbe der Buchungsmaske*: Farbe der Kursspalte, Knöpfe und Häkchen (dunkel wählen, darauf steht weiße Schrift).
-   - *Buchungen pro Stunde und IP*: Spamschutz (Vorgabe 10).
-3. **Inhalte anlegen:** Trainer, Kurse, dann Termine.
+3. **Spamschutz:** unter **System → Globale Konfiguration → Website** ein Standard-Captcha wählen (ab Joomla 6.1 ist „CAPTCHA – Proof of Work“ enthalten, braucht HTTPS). Das Dashboard warnt, solange keines gewählt ist.
+4. **Inhalte anlegen:** Trainer, Kurse, dann Termine.
    Optional je Kurs einen Beitrag mit weiteren Informationen wählen; die Terminliste verlinkt ihn.
-4. **Mail-Vorlagen** (**Kursverwaltung → Mail-Vorlagen**): Texte anpassen. In die
-   Teilnehmer-Vorlage `{{cancel_link}}` einfügen, damit Besucher stornieren können.
-5. **Öffentliche Seite:** Menüeintrag vom Typ **Kursverwaltung → Terminliste mit Buchung**
+5. **Mail-Vorlagen** (**System → Mail-Templates**, Erweiterung „Kursverwaltung“; Knopf im Dashboard): Texte anpassen. In der Teilnehmer-Vorlage `{CANCEL_LINK}` behalten, damit Besucher stornieren können. Absender, Antwort-Adresse und Kopien stellen Sie je Vorlage unter „Einstellungen“ ein, sobald in den Optionen der Mail-Templates „Individuelle Mail-Einstellungen“ aktiv ist.
+6. **Öffentliche Seite:** Menüeintrag vom Typ **Kursverwaltung → Terminliste mit Buchung**
    anlegen.
-6. **Verwalter-Bereich (optional):** Menüeintrag vom Typ
+7. **Verwalter-Bereich (optional):** Menüeintrag vom Typ
    **Kursverwaltung → Kursverwaltung (Verwalter-Bereich)** anlegen, am besten in einem Menü, das
    nur angemeldete Benutzer sehen.
 
@@ -203,13 +196,14 @@ In den Plugin-Optionen lässt sich ein zweiter Platzhaltername festlegen, z. B. 
 
 ## Platzhalter in Mails
 
-`{{participant_name}}`, `{{participant_email}}`, `{{participant_phone}}`, `{{course_title}}`,
-`{{course_location}}`, `{{trainer_name}}`, `{{start_at}}`, `{{end_at}}`, `{{sessions}}` (Kursreihen),
-`{{price}}`, `{{status_label}}`,
-`{{cancel_link}}` (Teilnehmer-Mail), `{{open_requests}}` („Platz frei“-Mail), `{{footer}}`.
+In den Mail-Templates stehen die Platzhalter in geschweiften Klammern, z. B. `{PARTICIPANT_NAME}`:
 
-Die Werte werden HTML-maskiert. Ohne gespeicherte Vorlage wird ein neutraler Standardtext
-verwendet.
+`{PARTICIPANT_NAME}`, `{PARTICIPANT_EMAIL}`, `{PARTICIPANT_PHONE}`, `{COURSE_TITLE}`,
+`{COURSE_LOCATION}`, `{TRAINER_NAME}`, `{START_AT}`, `{END_AT}`, `{SESSIONS}` (Kursreihen), `{SESSIONS_ROW}`,
+`{PRICE}`, `{STATUS_LABEL}`,
+`{CANCEL_LINK}` (Teilnehmer-Mail), `{OPEN_REQUESTS}` („Platz frei“-Mail).
+
+Im HTML-Text werden die Werte maskiert. Joomlas Standard-Mailformat ist „Nur Text“; für den HTML-Text unter Mail-Templates → Optionen „Beide“ oder HTML wählen.
 
 ## Finanzen
 
@@ -236,8 +230,6 @@ Der CSV-Export nutzt Semikolon, Dezimalkomma und UTF-8 mit BOM.
   eigene Teilnehmerverwaltung: Kontaktdaten werden in der Buchung gepflegt.
 - **Anonymisieren** entfernt Name, E-Mail und Telefon und macht Storno-Links ungültig, behält die
   Buchung aber für die Buchhaltung. **Löschen** entfernt die Buchung samt ihrem Teilnehmer-Datensatz.
-- IP-Adressen für die Spam-Begrenzung werden nur als verschlüsselter Hash gespeichert und nach
-  einem Tag gelöscht.
 - Eine Fotoeinwilligung wird mit dem Zeitpunkt gespeichert; bei Widerruf wird das Feld geleert.
 
 ## Import
@@ -276,10 +268,7 @@ Templates überschreibbar).
 
 ## Rechte
 
-Die Komponente nutzt die Joomla-Rechte (Optionen → Berechtigungen). Die Gruppe Course Managers
-bekommt bei der Installation alle Aktionen außer „Optionen“; spätere Änderungen bleiben bei Updates erhalten. Den
-Verwalter-Bereich im Frontend dürfen die Verwaltergruppe und Benutzer mit dem Recht
-„Administrationszugriff“ für die Komponente nutzen.
+Die Komponente nutzt ausschließlich die Joomla-Rechte (Optionen → Berechtigungen). Bei der Installation wird nichts angelegt oder verändert. Den Verwalter-Bereich im Frontend dürfen Benutzer mit dem Recht „Administrationszugriff“ für die Komponente nutzen; Status und Zahlungen ändern braucht zusätzlich „Bearbeiten“. Die Verwalter-Benachrichtigungen gehen an Benutzer mit „Administrationszugriff“, die „System-E-Mails empfangen“ aktiviert haben, und an den Trainer des Termins.
 
 ## Lizenz
 

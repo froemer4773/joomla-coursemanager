@@ -14,18 +14,14 @@ use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Service\BookingMailer;
 use CourseManager\Component\CourseManager\Site\Exception\BookingException;
 use CourseManager\Component\CourseManager\Site\Helper\DateListRenderer;
-use CourseManager\Component\CourseManager\Site\Helper\InputRules;
-use CourseManager\Component\CourseManager\Site\Helper\RateLimiter;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Mail\MailHelper;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Database\DatabaseInterface;
 
 /**
  * Public booking form (PRD §6.2). Answers JSON for the script and redirects without script.
@@ -42,72 +38,47 @@ class BookingController extends BaseController
             return;
         }
 
-        // Honeypot: bots fill every field. Pretend success, store nothing.
-        if ($this->input->post->getString('cm_website', '') !== '') {
-            $this->respond(true, Text::_('COM_COURSEMANAGER_BOOKING_SUCCESS'));
-
-            return;
-        }
-
-        $dateId  = $this->input->post->getInt('date_id', 0);
-        $name    = trim($this->input->post->getString('name', ''));
-        $email   = trim($this->input->post->getString('email', ''));
-        $phone   = trim($this->input->post->getString('phone', ''));
-        $privacy = $this->input->post->getBool('privacy', false);
-
-        if ($dateId <= 0 || $name === '' || $email === '') {
-            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_REQUIRED'));
-
-            return;
-        }
-
-        if (!InputRules::isValidName($name)) {
-            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_NAME'));
-
-            return;
-        }
-
-        if (mb_strlen($phone) > 50 || !InputRules::isValidPhone($phone)) {
-            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_PHONE'));
-
-            return;
-        }
-
-        if (!MailHelper::isEmailAddress($email)) {
-            $this->respond(false, Text::_('COM_COURSEMANAGER_ERROR_EMAIL_INVALID'));
-
-            return;
-        }
-
-        $params = ComponentHelper::getParams('com_coursemanager');
-
-        if (!$privacy) {
-            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_PRIVACY'));
-
-            return;
-        }
-
-        // The checkbox is only shown, and therefore only required, when a terms page is configured.
-        if ((int) $params->get('terms_menuitem', 0) > 0 && !$this->input->post->getBool('terms', false)) {
-            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_TERMS'));
-
-            return;
-        }
-
-        $limiter = new RateLimiter(Factory::getContainer()->get(DatabaseInterface::class));
-
-        if (!$limiter->hit('booking', (string) $this->input->server->getString('REMOTE_ADDR', ''), (int) $params->get('rate_limit_per_hour', 10))) {
-            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_RATE_LIMIT'));
-
-            return;
-        }
-
         /** @var \CourseManager\Component\CourseManager\Site\Model\BookingModel $model */
         $model = $this->getModel('Booking', 'Site', ['ignore_request' => true]);
+        $form  = $model->getForm();
+
+        if (!$form) {
+            BookingMailer::log('Booking form could not be loaded: ' . $model->getError());
+            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_FAILED'));
+
+            return;
+        }
+
+        // Filters and validates with forms/public_booking.xml: rules, required fields, Joomla captcha (if configured).
+        $data = $model->validate($form, $this->input->post->get('jform', [], 'array'));
+
+        if ($data === false) {
+            $messages = array_map(
+                static fn ($error): string => $error instanceof \Exception ? $error->getMessage() : (string) $error,
+                $model->getErrors()
+            );
+
+            $this->respond(false, implode(' ', $messages) ?: Text::_('COM_COURSEMANAGER_BOOKING_ERROR_REQUIRED'));
+
+            return;
+        }
+
+        $dateId = (int) ($data['date_id'] ?? 0);
+
+        if ($dateId <= 0) {
+            $this->respond(false, Text::_('COM_COURSEMANAGER_BOOKING_ERROR_NOT_FOUND'));
+
+            return;
+        }
 
         try {
-            $photoConsent = (bool) $params->get('photo_consent', 0) && $this->input->post->getBool('photo_consent', false);
-            $result       = $model->book($dateId, $name, mb_substr($email, 0, 255), $phone, $photoConsent);
+            $result = $model->book(
+                $dateId,
+                trim((string) $data['name']),
+                mb_substr(trim((string) $data['email']), 0, 255),
+                trim((string) ($data['phone'] ?? '')),
+                !empty($data['photo_consent'])
+            );
         } catch (BookingException $e) {
             $this->respond(false, Text::_($e->getMessage()));
 
@@ -120,7 +91,7 @@ class BookingController extends BaseController
         }
 
         try {
-            BookingMailer::create()->sendBookingMails($result['booking_id'], $this->cancelUrl($result['token']));
+            Factory::getContainer()->get(BookingMailer::class)->sendBookingMails($result['booking_id'], $this->cancelUrl($result['token']));
         } catch (\Throwable $e) {
             BookingMailer::log('Booking mails failed: ' . $e->getMessage());
         }
@@ -140,11 +111,10 @@ class BookingController extends BaseController
 
     private function cancelUrl(string $token): string
     {
-        $itemId = $this->input->post->getInt('Itemid', 0);
-
+        // No Itemid: the router picks the date list menu item (or /component/coursemanager/cancel/<token>).
         $path = Route::link(
             'site',
-            'index.php?option=com_coursemanager&view=cancel&token=' . $token . ($itemId > 0 ? '&Itemid=' . $itemId : ''),
+            'index.php?option=com_coursemanager&view=cancel&token=' . $token,
             false,
             Route::TLS_IGNORE,
             false

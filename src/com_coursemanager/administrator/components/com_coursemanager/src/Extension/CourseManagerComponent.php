@@ -10,13 +10,16 @@ namespace CourseManager\Component\CourseManager\Administrator\Extension;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Component\Router\RouterServiceInterface;
+use Joomla\CMS\Component\Router\RouterServiceTrait;
 use Joomla\CMS\Extension\MVCComponent;
 
 /**
  * Component class for com_coursemanager.
  *
- * The site router (RouterServiceInterface) is added together with the public views.
+ * The site router is `Site\Service\Router`, created through the RouterFactory (services/provider.php).
  */
-final class CourseManagerComponent extends MVCComponent
+final class CourseManagerComponent extends MVCComponent implements RouterServiceInterface
 {
+    use RouterServiceTrait;
 }
