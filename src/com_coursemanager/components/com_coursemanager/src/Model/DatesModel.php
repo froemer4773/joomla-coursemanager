@@ -23,7 +23,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 
 /**
- * Public date list (PRD §6.1, §14 "vergangene Termine", §14 "Status bei öffentlicher Buchung").
+ * Public date list.
  *
  * Used by the menu item, the module and the content plugin, so that all three count identically.
  */
@@ -73,7 +73,7 @@ class DatesModel extends BaseDatabaseModel
     }
 
     /**
-     * Adds the sessions of course series (PRD §14 "Kursreihen"): $row->sessions (all, ordered) and
+     * Adds the sessions of course series: $row->sessions (all, ordered) and
      * $row->series (summary, null for a single date).
      *
      * @param list<object> $rows

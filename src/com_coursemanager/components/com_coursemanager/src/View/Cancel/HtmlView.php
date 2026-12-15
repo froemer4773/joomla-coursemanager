@@ -18,7 +18,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 
 /**
- * Cancellation page reached via the link in the participant mail (PRD §14.5).
+ * Cancellation page reached via the link in the participant mail.
  */
 class HtmlView extends BaseHtmlView
 {

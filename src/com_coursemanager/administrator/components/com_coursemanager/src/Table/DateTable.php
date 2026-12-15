@@ -48,7 +48,7 @@ class DateTable extends AbstractTable
             return false;
         }
 
-        // PRD §3.1: linked records must exist.
+        // Linked records must exist.
         if (!$this->recordExists('#__coursemanager_courses', (int) $this->course_id)) {
             $this->setError(Text::_('COM_COURSEMANAGER_ERROR_COURSE_NOT_FOUND'));
 
@@ -67,7 +67,7 @@ class DateTable extends AbstractTable
 
         $this->registrations_count = max(0, (int) $this->registrations_count);
 
-        // Empty = NULL: no trainer, unlimited places (PRD §5.3), no price.
+        // Empty = NULL: no trainer, unlimited places, no price.
         $this->trainer_id = empty($this->trainer_id) ? null : (int) $this->trainer_id;
 
         if ($this->max_participants === null || trim((string) $this->max_participants) === '') {

@@ -5,7 +5,7 @@
  * @copyright   (C) 2026 CourseManager Contributors
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  *
- * Date list with live search, info dialog and booking dialog (PRD §7.1).
+ * Date list with live search, info dialog and booking dialog.
  * Override in templates/<template>/html/layouts/com_coursemanager/datelist.php
  */
 

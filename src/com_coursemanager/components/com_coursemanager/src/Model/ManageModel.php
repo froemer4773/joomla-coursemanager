@@ -76,7 +76,7 @@ class ManageModel extends BaseDatabaseModel
     }
 
     /**
-     * Adds $date->sessions and $date->series (null for a single date), PRD §14 "Kursreihen".
+     * Adds $date->sessions and $date->series (null for a single date).
      *
      * @param list<object> $dates
      *
@@ -287,7 +287,7 @@ class ManageModel extends BaseDatabaseModel
     }
 
     /**
-     * Manual booking by a manager (PRD §5.4): creates participant and booking, no mails,
+     * Manual booking by a manager: creates participant and booking, no mails,
      * no capacity check. Waitlist statuses get the next position.
      */
     public function addBooking(int $dateId, string $name, string $email, string $phone, BookingStatus $status): int

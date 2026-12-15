@@ -25,7 +25,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 
 /**
- * Public booking form (PRD §6.2). Answers JSON for the script and redirects without script.
+ * Public booking form. Answers JSON for the script and redirects without script.
  */
 class BookingController extends BaseController
 {

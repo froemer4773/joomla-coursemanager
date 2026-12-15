@@ -19,7 +19,7 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Database\ParameterType;
 
 /**
- * Single course (PRD §5.2). Deleting is refused while dates exist (PRD §14.6).
+ * Single course. Deleting is refused while dates exist.
  */
 class CourseModel extends AdminModel
 {

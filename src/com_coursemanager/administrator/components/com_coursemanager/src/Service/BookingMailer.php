@@ -29,10 +29,10 @@ use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 
 /**
- * Booking notifications (PRD §6.3, §14.5, §14.8, §14.9).
+ * Booking notifications.
  *
  * Mails are sent for public bookings, visitor cancellations and, on request, when a date is
- * cancelled (FR-001). A failing mail never aborts the action: errors are logged, the public response never contains recipients.
+ * cancelled. A failing mail never aborts the action: errors are logged, the public response never contains recipients.
  */
 final class BookingMailer
 {
@@ -119,7 +119,7 @@ final class BookingMailer
     }
 
     /**
-     * Tells everybody who holds or waits for a place that the date is cancelled (FR-001).
+     * Tells everybody who holds or waits for a place that the date is cancelled.
      * One mail per booking.
      *
      * @param  list<int>  $bookingIds  from DateModel::getNotifiableBookingIds(), read before the bookings were cancelled

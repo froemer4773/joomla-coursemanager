@@ -19,7 +19,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 
 /**
- * Shortcode for the date list with booking in articles (PRD §7.2), e.g.
+ * Shortcode for the date list with booking in articles, e.g.
  * {coursemanager search="Yoga" courses="3,5" limit="4" book="Anmelden" waitlist="Vormerken" embed="1"}
  * No own booking logic: the list comes from the component (DateListRenderer).
  */

@@ -18,7 +18,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 
 /**
- * Participant table (#__coursemanager_participants). One record per booking (PRD §14.3).
+ * Participant table (#__coursemanager_participants). One record per booking.
  */
 class ParticipantTable extends AbstractTable
 {

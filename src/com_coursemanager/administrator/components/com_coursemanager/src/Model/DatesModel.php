@@ -19,8 +19,8 @@ use Joomla\Database\ParameterType;
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 
 /**
- * List of course dates (PRD §5.3). Default ordering: start ascending.
- * "booked_count" follows the unified counting rule (offen + bestaetigt, PRD §14.2).
+ * List of course dates. Default ordering: start ascending.
+ * "booked_count" follows the unified counting rule (offen + bestaetigt).
  */
 class DatesModel extends ListModel
 {

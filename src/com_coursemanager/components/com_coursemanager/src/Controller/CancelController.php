@@ -21,7 +21,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 
 /**
- * Visitor cancellation via the link of the participant mail (PRD §14.5).
+ * Visitor cancellation via the link of the participant mail.
  * Opening the link only shows the booking; cancelling needs the confirmation button (POST).
  */
 class CancelController extends BaseController

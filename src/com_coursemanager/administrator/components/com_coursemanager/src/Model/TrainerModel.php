@@ -19,7 +19,7 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Database\ParameterType;
 
 /**
- * Single trainer (PRD §5.6). Deleting is refused while dates refer to the trainer.
+ * Single trainer. Deleting is refused while dates refer to the trainer.
  */
 class TrainerModel extends AdminModel
 {

@@ -19,7 +19,7 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
 
 /**
- * Visitor cancellation via the link of the participant mail (PRD §14.5).
+ * Visitor cancellation via the link of the participant mail.
  */
 class CancelModel extends BaseDatabaseModel
 {

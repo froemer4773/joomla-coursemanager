@@ -18,7 +18,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Registry\Registry;
 
 /**
- * Menu item "date list with booking" (PRD §7.1).
+ * Menu item "date list with booking".
  */
 class HtmlView extends BaseHtmlView
 {

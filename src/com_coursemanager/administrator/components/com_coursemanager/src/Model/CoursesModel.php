@@ -18,7 +18,7 @@ use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
 
 /**
- * Course list (PRD §5.2).
+ * Course list.
  */
 class CoursesModel extends ListModel
 {

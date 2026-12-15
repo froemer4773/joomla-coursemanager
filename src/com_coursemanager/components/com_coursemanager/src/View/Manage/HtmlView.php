@@ -21,7 +21,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 
 /**
- * Frontend manager area (PRD §14): overview with key figures and dates (layout "default"),
+ * Frontend manager area: overview with key figures and dates (layout "default"),
  * participant list of one date (layout "date", mobile and printable).
  */
 class HtmlView extends BaseHtmlView

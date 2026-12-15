@@ -19,7 +19,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
 /**
- * Sessions of a course series (PRD §14 "Kursreihen"): a date with sessions is booked as a whole.
+ * Sessions of a course series: a date with sessions is booked as a whole.
  * All datetimes in the database are UTC; rules and form values use the user's timezone.
  */
 final class Sessions

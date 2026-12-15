@@ -15,7 +15,7 @@ namespace CourseManager\Component\CourseManager\Administrator\Helper;
 use Joomla\CMS\HTML\HTMLHelper;
 
 /**
- * Display formats of PRD §3.2. Input values are UTC (database), output is in the user's timezone.
+ * Display formats. Input values are UTC (database), output is in the user's timezone.
  */
 final class Format
 {

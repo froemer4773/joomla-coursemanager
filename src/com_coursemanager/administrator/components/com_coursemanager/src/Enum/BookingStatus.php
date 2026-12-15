@@ -13,8 +13,8 @@ namespace CourseManager\Component\CourseManager\Administrator\Enum;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Booking status values (stored as in the legacy system) and the central counting rules
- * (PRD §6.4 and §14.2). Every count of "booked" places must use these helpers.
+ * Booking status values (as stored in the database) and the central counting rules.
+ * Every count of "booked" places must use these helpers.
  */
 enum BookingStatus: string
 {

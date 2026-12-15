@@ -17,7 +17,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 
 /**
- * Yearly financial overview (PRD §14 "Finanzübersicht", "Kursreihen").
+ * Yearly financial overview.
  *
  * Amounts use the price stored with each booking (fallback: price of the date). Two views:
  * - MODE_START: dates starting in the year; expected = confirmed bookings, paid = bookings with paid date,
@@ -171,7 +171,7 @@ class FinanceModel extends BaseDatabaseModel
             $row->income_open     = (float) $row->income_open;
             $row->income_paid     = (float) $row->income_gross - $row->refunds;
             $row->result          = $row->income_paid - $row->costs;
-            // Held = start has passed and not cancelled ("inactive" only hides a date; legacy data marked past dates that way).
+            // Held = start has passed and not cancelled ("inactive" only hides a date; imported data may mark past dates that way).
             $row->held            = $row->status !== 'cancelled' && Factory::getDate($row->start_at)->toUnix() < $now;
         }
 

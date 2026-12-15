@@ -18,7 +18,7 @@
 .cm-dialog-footer { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
 .cm-info-text { white-space: pre-line; }
 
-/* Course series (PRD §14 "Kursreihen") */
+/* Course series */
 .cm-datelist .cm-series-badge { background: #1f4e79; color: #fff; font-weight: 600; margin-top: .25rem; }
 .cm-datelist .cm-series-pattern { font-size: .875em; }
 .cm-datelist .cm-sessions { font-size: .875em; margin-top: .25rem; }

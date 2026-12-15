@@ -23,7 +23,7 @@ use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\Database\ParameterType;
 
 /**
- * Public booking (PRD §6.2 with the corrections of §6.2 and §14) and visitor cancellation (§14.5).
+ * Public booking and visitor cancellation.
  */
 class BookingModel extends FormModel
 {
@@ -107,7 +107,7 @@ class BookingModel extends FormModel
             }
 
             $booking = new BookingTable($db);
-            // PRD §14 (after first test): free place → confirmed, otherwise waiting list.
+            // Free place → confirmed, otherwise waiting list.
             $status  = $waitlistOnly ? BookingStatus::Waitlist->value : BookingStatus::Confirmed->value;
 
             if (
@@ -116,7 +116,7 @@ class BookingModel extends FormModel
                 'participant_id'    => (int) $participant->id,
                 'status'            => $status,
                 'waitlist_position' => $waitlistOnly ? $this->maxWaitlistPosition($dateId) + 1 : null,
-                // Price at booking time (PRD §14 "Preis je Buchung").
+                // Price at booking time.
                 'price'             => $date->price,
                 'photo_consent_at'  => $photoConsent ? $now->toSql() : null,
                 ])

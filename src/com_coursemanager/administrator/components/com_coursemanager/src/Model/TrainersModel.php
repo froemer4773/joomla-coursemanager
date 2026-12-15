@@ -18,7 +18,7 @@ use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
 
 /**
- * Trainer list (PRD §5.6), alphabetical.
+ * Trainer list, alphabetical.
  */
 class TrainersModel extends ListModel
 {

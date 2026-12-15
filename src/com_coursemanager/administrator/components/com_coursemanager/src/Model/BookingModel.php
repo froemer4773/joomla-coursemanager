@@ -20,11 +20,11 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Database\ParameterType;
 
 /**
- * Single booking (PRD §5.4).
+ * Single booking.
  *
  * New (manual) booking: date, participant name and email → creates a participant and the booking.
  * No emails are sent. Existing booking: the date cannot be changed; status, price, paid date, refund,
- * waitlist position and the participant's name, email and phone can (one participant per booking, PRD §14).
+ * waitlist position and the participant's name, email and phone can be changed (one participant per booking).
  * There is no separate participant administration.
  */
 class BookingModel extends AdminModel
@@ -162,7 +162,7 @@ class BookingModel extends AdminModel
                 'participant_id'    => (int) $participant->id,
                 'status'            => (string) ($data['status'] ?? ''),
                 'waitlist_position' => $data['waitlist_position'] ?? null,
-                // Empty price: the price of the date at booking time (PRD §14 "Preis je Buchung").
+                // Empty price: the price of the date at booking time.
                 'price'             => $price !== '' ? $price : $this->datePrice($dateId),
                 'paid_at'           => $data['paid_at'] ?? null,
                 'refund_amount'     => $data['refund_amount'] ?? null,

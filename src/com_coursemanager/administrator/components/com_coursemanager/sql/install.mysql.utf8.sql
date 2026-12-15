@@ -1,6 +1,6 @@
 -- com_coursemanager 1.0.0
--- Alle DATETIME-Spalten in UTC (PRD §14 Technik).
--- Keine Fremdschlüssel: Löschsperren werden in den Models geprüft (PRD §14.6).
+-- All DATETIME columns are stored in UTC.
+-- No foreign keys: the models refuse to delete records that are still referenced.
 
 CREATE TABLE IF NOT EXISTS `#__coursemanager_courses` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,

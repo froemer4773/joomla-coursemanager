@@ -18,7 +18,7 @@ use Joomla\CMS\Helper\HelperFactoryAwareInterface;
 use Joomla\CMS\Helper\HelperFactoryAwareTrait;
 
 /**
- * Date list with booking at a template position (PRD §7.2). The data comes from the module helper,
+ * Date list with booking at a template position. The data comes from the module helper,
  * which uses the component's renderer (see DateListHelper).
  */
 class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareInterface

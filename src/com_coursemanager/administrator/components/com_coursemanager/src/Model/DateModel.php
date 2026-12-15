@@ -22,9 +22,9 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Database\ParameterType;
 
 /**
- * Single course date (PRD §5.3). Deleting is refused while bookings exist (PRD §14.6).
+ * Single course date. Deleting is refused while bookings exist.
  *
- * A date with sessions is a course series (PRD §14 "Kursreihen"): it is booked as a whole, and
+ * A date with sessions is a course series: it is booked as a whole, and
  * start_at/end_at always mirror the first and last active session.
  */
 class DateModel extends AdminModel
@@ -60,7 +60,7 @@ class DateModel extends AdminModel
             }
         }
 
-        // Never restore the answer of an earlier, failed save: it is asked again (FR-001).
+        // Never restore the answer of an earlier, failed save: it is asked again.
         if (\is_array($data)) {
             $data['notify_participants'] = 0;
         }
@@ -71,7 +71,7 @@ class DateModel extends AdminModel
     }
 
     /**
-     * Adds the cost items (PRD §14 "Kosten je Termin"), the sessions (in the user's timezone, for the
+     * Adds the cost items, the sessions (in the user's timezone, for the
      * form) and the series rule.
      */
     public function getItem($pk = null)
@@ -175,7 +175,7 @@ class DateModel extends AdminModel
     }
 
     /**
-     * Bookings of a date that are informed about its cancellation (FR-001). Anonymised bookings have no
+     * Bookings of a date that are informed about its cancellation. Anonymised bookings have no
      * address and are left out.
      *
      * @return list<int>
@@ -205,7 +205,7 @@ class DateModel extends AdminModel
     }
 
     /**
-     * A freshly cancelled date (FR-001): all open places and waiting entries are set to "cancelled"
+     * A freshly cancelled date: all open places and waiting entries are set to "cancelled"
      * first, then the participants are mailed if the user asked for it. That order keeps the
      * bookings right even if sending fails. Payments stay recorded on the bookings. Reactivating
      * the date does not restore the old statuses. No mails for past dates.
@@ -355,7 +355,7 @@ class DateModel extends AdminModel
         $active = array_values(array_filter($sessions, static fn (array $s): bool => $s['status'] === Sessions::STATUS_ACTIVE)) ?: $sessions;
         $last   = $active[\count($active) - 1];
 
-        // Invariant (PRD §14): the series date spans its first to its last active session.
+        // Invariant: the series date spans its first to its last active session.
         $data['start_at']   = $active[0]['start_at'];
         $data['end_at']     = $last['end_at'];
         $data['recurrence'] = $rule ? json_encode($rule, JSON_UNESCAPED_UNICODE) : null;

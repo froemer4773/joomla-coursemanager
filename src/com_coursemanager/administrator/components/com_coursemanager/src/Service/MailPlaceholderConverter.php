@@ -13,10 +13,10 @@ namespace CourseManager\Component\CourseManager\Administrator\Service;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Mail texts of versions before 1.14.0 and of the old system used {{placeholder}}; Joomla mail templates use
+ * Mail texts of the import format (and of versions before 1.14) use {{placeholder}}; Joomla mail templates use
  * {PLACEHOLDER}. The package installer (pkg_coursemanager/script.php) contains the same conversion for the update.
  */
-final class LegacyMailText
+final class MailPlaceholderConverter
 {
     public static function toJoomlaTags(string $text): string
     {

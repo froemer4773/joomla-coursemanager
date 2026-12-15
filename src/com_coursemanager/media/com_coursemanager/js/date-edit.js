@@ -5,7 +5,7 @@
  */
 
 /*
- * Two questions when a date is switched to "cancelled" (FR-001): really cancel, and should the
+ * Two questions when a date is switched to "cancelled": really cancel, and should the
  * participants be informed. The answer to the second one goes to the hidden field
  * "notify_participants"; without it no mail is sent.
  */

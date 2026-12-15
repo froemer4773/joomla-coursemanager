@@ -18,7 +18,7 @@ use Joomla\Database\ParameterType;
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 
 /**
- * Key figures for the dashboard (PRD §5.1 with the counting rules of §14.2).
+ * Key figures for the dashboard.
  */
 class DashboardModel extends BaseDatabaseModel
 {

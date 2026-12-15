@@ -18,7 +18,7 @@ use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
 
 /**
- * Booking list (PRD §5.4), newest first.
+ * Booking list, newest first.
  */
 class BookingsModel extends ListModel
 {

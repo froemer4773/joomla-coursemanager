@@ -21,7 +21,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 
 /**
- * Renders date list plus booking dialog. Shared by menu item, module and content plugin (PRD §7.2),
+ * Renders date list plus booking dialog. Shared by menu item, module and content plugin,
  * so every embedding uses the same model and markup and can appear several times per page.
  */
 final class DateListRenderer
@@ -143,7 +143,7 @@ final class DateListRenderer
     }
 
     /**
-     * Lower-case text the live search runs over (PRD §7.1).
+     * Lower-case text the live search runs over.
      */
     public static function searchText(object $date): string
     {

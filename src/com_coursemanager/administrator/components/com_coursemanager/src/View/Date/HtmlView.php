@@ -28,7 +28,7 @@ class HtmlView extends BaseHtmlView
     protected ?object $item = null;
 
     /**
-     * Number of participants that would be informed about a cancellation (FR-001).
+     * Number of participants that would be informed about a cancellation.
      */
     protected int $recipients = 0;
 

@@ -20,7 +20,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use CourseManager\Component\CourseManager\Administrator\Model\DashboardModel;
 
 /**
- * Dashboard view (PRD §5.1).
+ * Dashboard view.
  */
 class HtmlView extends BaseHtmlView
 {

@@ -23,7 +23,7 @@ use Joomla\CMS\Router\Route;
 
 /**
  * Write actions of the frontend manager area: booking status and payment (POST + CSRF token).
- * No mails are sent (PRD §8: mails only for public bookings and visitor cancellations).
+ * No mails are sent (mails only for public bookings and visitor cancellations).
  */
 class ManageController extends BaseController
 {

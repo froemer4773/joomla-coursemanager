@@ -2,6 +2,13 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.15.4 – 2026-12
+
+- Housekeeping, no functional change: removed unused language strings (former mail editor and validation
+  texts), replaced references to project documents in code comments, comments in the SQL files are English,
+  `LegacyMailText` is now `MailPlaceholderConverter`, the update migration in the package installer is a
+  separate class inside `script.php`, and the asset registry carries the current version.
+
 ## 1.15.3 – 2026-12
 
 - **CSRF check:** controllers use `$this->checkToken()` as documented (the booking form keeps its JSON answer

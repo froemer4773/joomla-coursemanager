@@ -290,7 +290,7 @@ final class Importer
                     'participant_id'    => $participantId,
                     'status'            => $status->value,
                     'waitlist_position' => $position !== null ? max(1, $position) : null,
-                    // Price at booking time (PRD §14); legacy data has none → current price of the date.
+                    // Price at booking time; imported data may have none → current price of the date.
                     'price'             => $this->nullableMoney($row['price'] ?? null) ?? $this->datePrice($dateId),
                     'paid_at'           => $this->utc($row['paid_at'] ?? null),
                     'created'           => $this->utc($row['created'] ?? null) ?? $this->now,
@@ -353,9 +353,9 @@ final class Importer
                 'template_id' => $id,
                 'extension'   => 'com_coursemanager',
                 'language'    => $language,
-                'subject'     => LegacyMailText::toJoomlaTags($this->text($row['subject'] ?? '', 255, 'mail_templates', $row)),
+                'subject'     => MailPlaceholderConverter::toJoomlaTags($this->text($row['subject'] ?? '', 255, 'mail_templates', $row)),
                 'body'        => '',
-                'htmlbody'    => LegacyMailText::toJoomlaTags((string) ($row['body_html'] ?? '')),
+                'htmlbody'    => MailPlaceholderConverter::toJoomlaTags((string) ($row['body_html'] ?? '')),
                 'attachments' => '',
                 'params'      => json_encode(['tags' => BookingMailer::TAGS]),
             ];

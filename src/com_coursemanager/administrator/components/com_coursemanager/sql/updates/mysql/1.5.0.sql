@@ -1,4 +1,4 @@
--- 1.5.0: Kursreihen (Termin mit Einheiten), Preis und Erstattung je Buchung, Kosten pro Einheit (PRD §14 "Kursreihen").
+-- 1.5.0: course series (date with sessions), price and refund per booking, costs per session.
 
 CREATE TABLE IF NOT EXISTS `#__coursemanager_date_sessions` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
