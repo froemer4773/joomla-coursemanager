@@ -2,6 +2,13 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.15.1 – 2026-12
+
+- **Update from 1.11 and earlier:** the former options for sender, reply-to and closing text are now also
+  carried over when no mail text had been edited (a copy of the default text in the site language is created
+  with the sender settings and the closing text). Before, these values were lost in that case. Sender
+  settings still only apply while “Per Template Mail Settings” is enabled in the Mail Templates options.
+
 ## 1.15.0 – 2026-12
 
 - **Joomla standard for mail settings:** the options for sender address, sender name, reply-to and the

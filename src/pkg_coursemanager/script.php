@@ -10,8 +10,11 @@
 
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
+use Joomla\CMS\Language\Language;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\Version;
@@ -195,61 +198,98 @@ return new class () implements ServiceProviderInterface {
                 {
                     $params = $this->componentParams();
 
-                    if (!empty($params['mail_templates_migrated'])) {
-                        return;
-                    }
-
-                    if (!\in_array($this->db->getPrefix() . 'coursemanager_mail_templates', $this->db->getTableList(), true)) {
+                    if (!empty($params['legacy_mail_migrated'])) {
                         return;
                     }
 
                     $language = (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
-                    $rows     = $this->db->setQuery(
-                        $this->db->createQuery()
-                            ->select($this->db->quoteName(['template_type', 'subject', 'body_html']))
-                            ->from($this->db->quoteName('#__coursemanager_mail_templates'))
-                    )->loadObjectList() ?: [];
+                    $legacy   = [];
+
+                    if (\in_array($this->db->getPrefix() . 'coursemanager_mail_templates', $this->db->getTableList(), true)) {
+                        $rows = $this->db->setQuery(
+                            $this->db->createQuery()
+                                ->select($this->db->quoteName(['template_type', 'subject', 'body_html']))
+                                ->from($this->db->quoteName('#__coursemanager_mail_templates'))
+                        )->loadObjectList() ?: [];
+
+                        foreach ($rows as $row) {
+                            $legacy[(string) $row->template_type] = $row;
+                        }
+                    }
 
                     // Options of earlier versions (removed): moved to Joomla's own mechanisms.
                     $footer     = trim((string) ($params['mail_default_footer'] ?? ''));
+                    $fromEmail  = trim((string) ($params['mail_from_email'] ?? ''));
+                    $replyTo    = trim((string) ($params['mail_reply_to'] ?? ''));
                     $mailParams = ['tags' => self::MAIL_TAGS];
 
-                    if (trim((string) ($params['mail_from_email'] ?? '')) !== '' || trim((string) ($params['mail_reply_to'] ?? '')) !== '') {
-                        // Per-template mail settings; Joomla applies them only while "Individual Mail Settings"
+                    if ($fromEmail !== '' || $replyTo !== '') {
+                        // Per-template mail settings; Joomla applies them only while "Per Template Mail Settings"
                         // is enabled in the Mail Templates options.
                         $mailParams += [
                             'alternative_mailconfig' => '1',
-                            'mailfrom'               => trim((string) ($params['mail_from_email'] ?? '')),
+                            'mailfrom'               => $fromEmail,
                             'fromname'               => trim((string) ($params['mail_from_name'] ?? '')),
-                            'replyto'                => trim((string) ($params['mail_reply_to'] ?? '')),
+                            'replyto'                => $replyTo,
                             'replytoname'            => '',
                         ];
                     }
 
-                    foreach ($rows as $row) {
-                        $key = 'com_coursemanager.' . $row->template_type;
+                    $hasSettings = isset($mailParams['alternative_mailconfig']);
+                    $translator  = null;
 
-                        if (!\in_array($row->template_type, self::MAIL_TEMPLATES, true) || $this->mailTemplateExists($key, $language)) {
+                    foreach (self::MAIL_TEMPLATES as $type) {
+                        $key = 'com_coursemanager.' . $type;
+
+                        if ($this->mailTemplateExists($key, $language)) {
                             continue;
                         }
 
-                        $record = (object) [
+                        $name = 'COM_COURSEMANAGER_MAIL_TPL_' . strtoupper($type);
+
+                        if (isset($legacy[$type])) {
+                            $subject  = $this->toJoomlaTags((string) $legacy[$type]->subject);
+                            $htmlBody = $this->toJoomlaTags(str_ireplace('{{footer}}', $footer, (string) $legacy[$type]->body_html));
+                        } elseif ($hasSettings || ($footer !== '' && \in_array($type, ['participant', 'date_cancelled'], true))) {
+                            // No edited text: a copy of the default text in the site language (the default row
+                            // cannot carry the sender settings), with the former closing text appended.
+                            $translator ??= $this->siteTranslator($language);
+                            $subject  = $translator->_($name . '_SUBJECT');
+                            $htmlBody = $translator->_($name . '_HTMLBODY');
+
+                            if ($footer !== '' && \in_array($type, ['participant', 'date_cancelled'], true) && $htmlBody !== $name . '_HTMLBODY') {
+                                $htmlBody .= '<p>' . $footer . '</p>';
+                            }
+                        } else {
+                            continue;
+                        }
+
+                        $this->db->insertObject('#__mail_templates', (object) [
                             'template_id' => $key,
                             'extension'   => 'com_coursemanager',
                             'language'    => $language,
-                            'subject'     => $this->toJoomlaTags((string) $row->subject),
+                            'subject'     => $subject,
                             // Empty plain text body: Joomla derives it from the HTML body.
                             'body'        => '',
-                            'htmlbody'    => $this->toJoomlaTags(str_ireplace('{{footer}}', $footer, (string) $row->body_html)),
+                            'htmlbody'    => $htmlBody,
                             'attachments' => '',
                             'params'      => json_encode($mailParams),
-                        ];
-
-                        $this->db->insertObject('#__mail_templates', $record);
+                        ]);
                     }
 
-                    $params['mail_templates_migrated'] = 1;
+                    $params['legacy_mail_migrated'] = 1;
                     $this->saveComponentParams($params);
+                }
+
+                /**
+                 * Language object of the site language with the component's texts (the installer runs in the backend language).
+                 */
+                private function siteTranslator(string $tag): Language
+                {
+                    $language = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($tag, false);
+                    $language->load('com_coursemanager', JPATH_SITE . '/components/com_coursemanager');
+
+                    return $language;
                 }
 
                 /**
