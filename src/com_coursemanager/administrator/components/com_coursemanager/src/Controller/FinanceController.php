@@ -15,7 +15,6 @@ namespace CourseManager\Component\CourseManager\Administrator\Controller;
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
-use Joomla\CMS\Session\Session;
 
 /**
  * CSV export of the financial overview (for the bookkeeping).
@@ -24,11 +23,7 @@ class FinanceController extends BaseController
 {
     public function export(): void
     {
-        if (!Session::checkToken('get')) {
-            $this->setRedirect('index.php?option=com_coursemanager&view=finance', Text::_('JINVALID_TOKEN_NOTICE'), 'error');
-
-            return;
-        }
+        $this->checkToken('get');
 
         /** @var \CourseManager\Component\CourseManager\Administrator\Model\FinanceModel $model */
         $model = $this->getModel('Finance', 'Administrator', ['ignore_request' => true]);

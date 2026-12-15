@@ -2,6 +2,15 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.15.3 – 2026-12
+
+- **CSRF check:** controllers use `$this->checkToken()` as documented (the booking form keeps its JSON answer
+  with `checkToken('post', false)`).
+- **Database queries:** the finance overview now binds all values (prepared statement instead of `quote()`),
+  and the booking search binds the search text directly (as Joomla's own components do).
+- **Module:** `mod_coursemanager` gets its helper (`DateListHelper`) from a HelperFactory registered in the
+  service provider, the pattern of Joomla's own modules. Output is unchanged.
+
 ## 1.15.2 – 2026-12
 
 - **Import upload:** the file is now checked with Joomla's upload check (`MediaHelper::canUpload`: file name,

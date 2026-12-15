@@ -18,7 +18,6 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\MediaHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
-use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 
 /**
@@ -32,11 +31,7 @@ class ImportController extends BaseController
     {
         $back = 'index.php?option=com_coursemanager&view=import';
 
-        if (!Session::checkToken()) {
-            $this->setRedirect($back, Text::_('JINVALID_TOKEN_NOTICE'), 'error');
-
-            return;
-        }
+        $this->checkToken();
 
         if (!$this->app->getIdentity()->authorise('core.options', 'com_coursemanager')) {
             $this->setRedirect($back, Text::_('JERROR_ALERTNOAUTHOR'), 'error');

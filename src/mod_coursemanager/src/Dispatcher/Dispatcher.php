@@ -12,36 +12,30 @@ namespace CourseManager\Module\CourseManager\Site\Dispatcher;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
-use CourseManager\Component\CourseManager\Site\Helper\DateListRenderer;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Dispatcher\AbstractModuleDispatcher;
+use Joomla\CMS\Helper\HelperFactoryAwareInterface;
+use Joomla\CMS\Helper\HelperFactoryAwareTrait;
 
 /**
- * Date list with booking at a template position (PRD §7.2). No own booking logic: list and form
- * come from the component (DateListRenderer), so module, menu item and content plugin behave alike
- * and several instances with different filters can be on one page.
+ * Date list with booking at a template position (PRD §7.2). The data comes from the module helper,
+ * which uses the component's renderer (see DateListHelper).
  */
-class Dispatcher extends AbstractModuleDispatcher
+class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareInterface
 {
+    use HelperFactoryAwareTrait;
+
     protected function getLayoutData(): array|false
     {
         if (!ComponentHelper::isEnabled('com_coursemanager')) {
             return false;
         }
 
-        $data   = parent::getLayoutData();
-        $params = $data['params'];
+        $data = parent::getLayoutData();
 
-        // Registers the component namespaces before the renderer is used.
-        $data['app']->bootComponent('com_coursemanager');
-
-        $data['list'] = DateListRenderer::render([
-            'course_ids'     => array_map('intval', (array) $params->get('course_ids', [])),
-            'limit'          => (int) $params->get('limit', 0),
-            'search'         => (string) $params->get('search', ''),
-            'book_label'     => (string) $params->get('book_label', ''),
-            'waitlist_label' => (string) $params->get('waitlist_label', ''),
-        ]);
+        $data['list'] = $this->getHelperFactory()
+            ->getHelper('DateListHelper')
+            ->getList($data['params'], $data['app']);
 
         return $data;
     }

@@ -266,7 +266,7 @@ class ManageModel extends BaseDatabaseModel
             ->setLimit($limit);
 
         if ($search !== '') {
-            $like = '%' . $db->escape($search, true) . '%';
+            $like = '%' . $search . '%';
             $query->where('(' . implode(' OR ', [
                 $db->quoteName('p.name') . ' LIKE :s1',
                 $db->quoteName('p.email') . ' LIKE :s2',

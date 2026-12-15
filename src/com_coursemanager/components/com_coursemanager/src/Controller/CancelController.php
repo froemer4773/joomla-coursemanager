@@ -19,7 +19,6 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
-use Joomla\CMS\Session\Session;
 
 /**
  * Visitor cancellation via the link of the participant mail (PRD §14.5).
@@ -35,11 +34,7 @@ class CancelController extends BaseController
         $itemId = $this->input->getInt('Itemid', 0);
         $back   = Route::_('index.php?option=com_coursemanager&view=cancel&token=' . $token . ($itemId ? '&Itemid=' . $itemId : ''), false);
 
-        if (!Session::checkToken()) {
-            $this->setRedirect($back, Text::_('JINVALID_TOKEN_NOTICE'), 'error');
-
-            return;
-        }
+        $this->checkToken();
 
         /** @var \CourseManager\Component\CourseManager\Site\Model\CancelModel $model */
         $model = $this->getModel('Cancel', 'Site', ['ignore_request' => true]);

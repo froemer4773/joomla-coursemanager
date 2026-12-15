@@ -22,7 +22,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
-use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 
 /**
@@ -34,7 +33,8 @@ class BookingController extends BaseController
     {
         DateListRenderer::loadLanguage();
 
-        if (!Session::checkToken()) {
+        // No redirect: the script expects a JSON answer.
+        if (!$this->checkToken('post', false)) {
             $this->respond(false, Text::_('JINVALID_TOKEN_NOTICE'));
 
             return;

@@ -91,10 +91,14 @@ class FinanceModel extends BaseDatabaseModel
     {
         $db        = $this->getDatabase();
         $tz        = $this->timezone();
-        $from      = $db->quote(Factory::getDate($year . '-01-01 00:00:00', $tz)->toSql());
-        $to        = $db->quote(Factory::getDate(($year + 1) . '-01-01 00:00:00', $tz)->toSql());
+        $fromAt    = Factory::getDate($year . '-01-01 00:00:00', $tz)->toSql();
+        $toAt      = Factory::getDate(($year + 1) . '-01-01 00:00:00', $tz)->toSql();
+        $from      = ':from_at';
+        $to        = ':to_at';
         $payment   = $mode === self::MODE_PAYMENT;
-        $confirmed = $db->quote(BookingStatus::Confirmed->value);
+        $confirmedValue = BookingStatus::Confirmed->value;
+        $activeValue    = 'active';
+        $confirmed = ':confirmed';
         $price     = 'COALESCE(' . $db->quoteName('b.price') . ', ' . $db->quoteName('d.price') . ', 0)';
         $inYear    = static fn (string $column): string => $db->quoteName($column) . ' >= ' . $from . ' AND ' . $db->quoteName($column) . ' < ' . $to;
 
@@ -104,7 +108,7 @@ class FinanceModel extends BaseDatabaseModel
             . ' WHERE ' . $db->quoteName('k.date_id') . ' = ' . $db->quoteName('d.id') . ' AND ' . $db->quoteName('k.per_session') . ' = ' . $perSession . ')';
         $sessions = static fn (bool $activeOnly): string => '(SELECT COUNT(*) FROM ' . $db->quoteName('#__coursemanager_date_sessions', 's')
             . ' WHERE ' . $db->quoteName('s.date_id') . ' = ' . $db->quoteName('d.id')
-            . ($activeOnly ? ' AND ' . $db->quoteName('s.status') . ' = ' . $db->quote('active') : '') . ')';
+            . ($activeOnly ? ' AND ' . $db->quoteName('s.status') . ' = ' . ':active' : '') . ')';
 
         $paidCondition   = $db->quoteName('b.paid_at') . ' IS NOT NULL' . ($payment ? ' AND ' . $inYear('b.paid_at') : '');
         $refundCondition = $db->quoteName('b.refund_amount') . ' IS NOT NULL' . ($payment ? ' AND ' . $inYear('b.refunded_at') : '');
@@ -141,6 +145,12 @@ class FinanceModel extends BaseDatabaseModel
         } else {
             $query->where($inYear('d.start_at'));
         }
+
+        // The values are bound (prepared statement); a placeholder may occur several times in the SQL.
+        $query->bind(':from_at', $fromAt)
+            ->bind(':to_at', $toAt)
+            ->bind(':confirmed', $confirmedValue)
+            ->bind(':active', $activeValue);
 
         $now  = Factory::getDate()->toUnix();
         $rows = $db->setQuery($query)->loadObjectList() ?: [];

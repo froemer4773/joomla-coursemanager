@@ -20,7 +20,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\MailHelper;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
-use Joomla\CMS\Session\Session;
 
 /**
  * Write actions of the frontend manager area: booking status and payment (POST + CSRF token).
@@ -81,11 +80,7 @@ class ManageController extends BaseController
         $back      = Route::_('index.php?option=com_coursemanager&view=manage&layout=date&id=' . $dateId . ($itemId ? '&Itemid=' . $itemId : ''), false)
             . ($bookingId ? '#cm-booking-' . $bookingId : '');
 
-        if (!Session::checkToken()) {
-            $this->setRedirect($back, Text::_('JINVALID_TOKEN_NOTICE'), 'error');
-
-            return;
-        }
+        $this->checkToken();
 
         if (!ManagerAccess::canEdit()) {
             $this->setRedirect($back, Text::_('COM_COURSEMANAGER_MANAGE_NO_ACCESS'), 'error');
