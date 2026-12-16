@@ -2,6 +2,15 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.16.1 – 2026-12
+
+- **Date and time format follows the site language:** dates and times were output in a fixed German pattern
+  (`d.m.Y H:i`), also on English or multilingual sites and in the mails. They now use Joomla's own language
+  constants (`DATE_FORMAT_LC4` date, `DATE_FORMAT_LC5` date and time), so each language shows its usual format.
+  Only the time of day has no core constant (`COM_COURSEMANAGER_TIME_FORMAT`). The unused constant
+  `COM_COURSEMANAGER_DATETIME_FORMAT` was removed. Language overrides can adapt the format per site.
+  Thanks to the Joomla forum for the hint.
+
 ## 1.16.0 – 2026-12
 
 - **Cancellation confirmation:** a visitor who cancels a booking with the link of the booking mail now gets

@@ -10,7 +10,6 @@
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
@@ -91,7 +90,7 @@ use Joomla\CMS\Router\Route;
                         </td>
                         <td data-label="<?php echo Text::_('COM_COURSEMANAGER_MANAGE_COL_STATUS'); ?>"><?php echo $this->escape($label); ?></td>
                         <td data-label="<?php echo Text::_('COM_COURSEMANAGER_MANAGE_COL_PAID'); ?>">
-                            <?php echo $this->escape($booking->paid_at ? HTMLHelper::_('date', $booking->paid_at, 'd.m.Y') : Text::_('COM_COURSEMANAGER_PAID_NO')); ?>
+                            <?php echo $this->escape($booking->paid_at ? Format::date($booking->paid_at) : Text::_('COM_COURSEMANAGER_PAID_NO')); ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

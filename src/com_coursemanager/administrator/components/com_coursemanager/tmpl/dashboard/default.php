@@ -8,9 +8,9 @@
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Language\Text;
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
+use CourseManager\Component\CourseManager\Administrator\Helper\Format;
+use Joomla\CMS\Language\Text;
 
 /** @var \CourseManager\Component\CourseManager\Administrator\View\Dashboard\HtmlView $this */
 
@@ -59,11 +59,11 @@ $tiles = [
                                 <?php echo Text::sprintf('COM_COURSEMANAGER_DASHBOARD_NEW_BOOKING_FROM', $this->escape($booking->participant_name)); ?>
                                 <span class="text-body-secondary">
                                     – <?php echo $this->escape($booking->course_title); ?>,
-                                    <?php echo HTMLHelper::_('date', $booking->start_at, Text::_('COM_COURSEMANAGER_DATETIME_FORMAT')); ?>
+                                    <?php echo Format::dateTime($booking->start_at); ?>
                                     <?php if ($status) :
                                         ?>(<?php echo Text::_($status->languageKey()); ?>)<?php
                                     endif; ?>
-                                    · <?php echo HTMLHelper::_('date', $booking->created, Text::_('COM_COURSEMANAGER_DATETIME_FORMAT')); ?>
+                                    · <?php echo Format::dateTime($booking->created); ?>
                                 </span>
                             </li>
                         <?php endforeach; ?>

@@ -13,17 +13,20 @@ namespace CourseManager\Component\CourseManager\Administrator\Helper;
 // phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 
 /**
  * Display formats. Input values are UTC (database), output is in the user's timezone.
+ *
+ * Date and time patterns come from Joomla's own language constants (DATE_FORMAT_LC4 date,
+ * DATE_FORMAT_LC5 date and time), so they follow the language of the site. Only the time of day
+ * has no core constant, it is COM_COURSEMANAGER_TIME_FORMAT.
  */
 final class Format
 {
-    public const DATETIME = 'd.m.Y H:i';
-
     /**
-     * "dd.mm.yyyy HH:ii", or "dd.mm.yyyy HH:ii-HH:ii" if start and end are on the same day.
-     * Without end only the start. Empty start → "-".
+     * Date and time in the language's format, or "date time-time" if start and end are on the same
+     * day. Without end only the start. Empty start → "-".
      */
     public static function dateRange(?string $startUtc, ?string $endUtc = null): string
     {
@@ -31,14 +34,14 @@ final class Format
             return '-';
         }
 
-        $start = HTMLHelper::_('date', $startUtc, self::DATETIME);
+        $start = HTMLHelper::_('date', $startUtc, Text::_('DATE_FORMAT_LC5'));
 
         if (empty($endUtc)) {
             return $start;
         }
 
         if (HTMLHelper::_('date', $startUtc, 'Y-m-d') === HTMLHelper::_('date', $endUtc, 'Y-m-d')) {
-            return $start . '-' . HTMLHelper::_('date', $endUtc, 'H:i');
+            return $start . '-' . HTMLHelper::_('date', $endUtc, Text::_('COM_COURSEMANAGER_TIME_FORMAT'));
         }
 
         return $start;
@@ -46,7 +49,15 @@ final class Format
 
     public static function dateTime(?string $utc): string
     {
-        return empty($utc) ? '-' : HTMLHelper::_('date', $utc, self::DATETIME);
+        return empty($utc) ? '-' : HTMLHelper::_('date', $utc, Text::_('DATE_FORMAT_LC5'));
+    }
+
+    /**
+     * Date only, in the language's format. Empty value → "-".
+     */
+    public static function date(?string $utc): string
+    {
+        return empty($utc) ? '-' : HTMLHelper::_('date', $utc, Text::_('DATE_FORMAT_LC4'));
     }
 
     /**

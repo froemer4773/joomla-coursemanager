@@ -19,7 +19,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\Database\DatabaseInterface;
 
 /**
- * Select list of course dates: "Course title – dd.mm.yyyy HH:ii", newest first.
+ * Select list of course dates: "Course title – date and time in the language's format", newest first.
  */
 class CoursedateField extends ListField
 {

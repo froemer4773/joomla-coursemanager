@@ -68,7 +68,7 @@ $nr     = 0;
             </ol>
         </details>
     <?php endif; ?>
-    <p class="cm-printonly"><?php echo Text::sprintf('COM_COURSEMANAGER_MANAGE_PRINTED', HTMLHelper::_('date', Factory::getDate()->toSql(), Format::DATETIME)); ?></p>
+    <p class="cm-printonly"><?php echo Text::sprintf('COM_COURSEMANAGER_MANAGE_PRINTED', Format::dateTime(Factory::getDate()->toSql())); ?></p>
 
     <?php if ($this->canEdit) : ?>
         <details class="cm-add cm-noprint">
@@ -171,7 +171,7 @@ $nr     = 0;
                             <?php endif; ?>
                         </td>
                         <td data-label="<?php echo Text::_('COM_COURSEMANAGER_MANAGE_COL_PAID'); ?>">
-                            <?php $paidText = $booking->paid_at ? HTMLHelper::_('date', $booking->paid_at, 'd.m.Y') : Text::_('COM_COURSEMANAGER_PAID_NO'); ?>
+                            <?php $paidText = $booking->paid_at ? Format::date($booking->paid_at) : Text::_('COM_COURSEMANAGER_PAID_NO'); ?>
                             <span><?php echo $this->escape($paidText); ?></span>
                             <?php if ($this->canEdit) : ?>
                                 <form method="post" action="<?php echo $action; ?>" class="cm-inline-form cm-noprint">

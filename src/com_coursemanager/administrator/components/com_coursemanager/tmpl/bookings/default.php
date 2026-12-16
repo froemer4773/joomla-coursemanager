@@ -87,7 +87,7 @@ $badges = [
                             </td>
                             <td>
                                 <?php if ($item->paid_at) : ?>
-                                    <span class="badge bg-success"><?php echo HTMLHelper::_('date', $item->paid_at, 'd.m.Y'); ?></span>
+                                    <span class="badge bg-success"><?php echo Format::date($item->paid_at); ?></span>
                                 <?php else : ?>
                                     <span class="text-body-secondary"><?php echo Text::_('COM_COURSEMANAGER_PAID_NO'); ?></span>
                                 <?php endif; ?>

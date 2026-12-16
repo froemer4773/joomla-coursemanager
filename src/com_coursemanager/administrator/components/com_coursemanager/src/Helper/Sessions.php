@@ -96,7 +96,7 @@ final class Sessions
             'count'     => \count($active),
             'cancelled' => \count($sessions) - \count($active),
             'pattern'   => self::pattern($active),
-            'period'    => HTMLHelper::_('date', $first->start_at, 'd.m.Y') . ' – ' . HTMLHelper::_('date', $last->start_at, 'd.m.Y'),
+            'period'    => Format::date($first->start_at) . ' – ' . Format::date($last->start_at),
         ];
     }
 
@@ -116,7 +116,8 @@ final class Sessions
 
         foreach ($active as $session) {
             $days[(int) HTMLHelper::_('date', $session->start_at, 'N')] = true;
-            $times[HTMLHelper::_('date', $session->start_at, 'H:i') . ($session->end_at ? '–' . HTMLHelper::_('date', $session->end_at, 'H:i') : '')] = true;
+            $timeFormat = Text::_('COM_COURSEMANAGER_TIME_FORMAT');
+            $times[HTMLHelper::_('date', $session->start_at, $timeFormat) . ($session->end_at ? '–' . HTMLHelper::_('date', $session->end_at, $timeFormat) : '')] = true;
         }
 
         if (\count($times) !== 1 || \count($days) > 3) {
@@ -132,7 +133,7 @@ final class Sessions
     }
 
     /**
-     * "Mo 12.01.2027 18:00-19:30" for one session.
+     * weekday, date and time for one session (e.g. "Mon 2027-01-12 18:00-19:30").
      */
     public static function label(object $session): string
     {
