@@ -1,0 +1,4 @@
+/* com_coursemanager: backend overview. Atum styles the cards of the Joomla home dashboard only below the
+   body class .com_cpanel; these two rules give the cards of this page the same header (menu at the right). */
+.cpanel-modules .module-actions { order: 1; margin-inline-start: auto; }
+.cpanel-modules .module-actions > * { padding: 0; }

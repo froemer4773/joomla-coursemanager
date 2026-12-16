@@ -3,12 +3,13 @@
 Kurs- und Buchungsverwaltung für Joomla: Termine veröffentlichen, Besucher online buchen lassen,
 Buchungen, Wartelisten und Zahlungen verwalten und Einnahmen und Kosten im Blick behalten.
 
-Die Kursverwaltung ist ein Paket aus drei Erweiterungen, die zusammenarbeiten:
+Die Kursverwaltung ist ein Paket aus vier Erweiterungen, die zusammenarbeiten:
 
 | Erweiterung | Aufgabe |
 |---|---|
 | **Komponente** `com_coursemanager` | Verwaltung im Backend, öffentliche Terminliste mit Buchung, Storno-Seite, Verwalter-Bereich im Frontend |
 | **Modul** `mod_coursemanager` | Terminliste mit Buchung an einer Template-Position |
+| **Administrator-Modul** `mod_coursemanager_dashboard` | Eine Karte der Übersichtsseite im Backend (Handlungsbedarf, nächste Termine, Geld, Verlauf, …) |
 | **Inhalts-Plugin** `plg_content_coursemanager` | Terminliste mit Buchung in Beiträgen über `{coursemanager}` |
 
 Modul und Plugin haben keine eigene Buchungslogik, sie nutzen die Komponente. Deshalb verhalten
@@ -19,6 +20,7 @@ stehen.
 
 | Version | Neu |
 |---|---|
+| 1.18 | **Übersichtsseite mit Karten, die Sie selbst anordnen:** Handlungsbedarf (offene Zahlungen, Erstattungen, Anfragen, Wartelisten), nächste Termine, Termine mit Aufmerksamkeitsbedarf, Buchungen pro Woche, Geld im Monat, Aktivitäten. Die Karten sind Administrator-Module (Reihenfolge, Titel, Symbol und Veröffentlichung unter System → Administrator-Module) |
 | 1.16 | **Stornobestätigung:** Besucher, die über den Link der Buchungsmail stornieren, bekommen eine Bestätigungsmail; 1.16.1: Datum und Uhrzeit folgen der Sprache der Seite (Joomla-Sprachkonstanten); 1.17: Anmeldeschluss ist Pflicht und beendet die kostenfreie Stornierung (`{CANCEL_UNTIL}` in den Mails), Wartelisteneinträge sind zurückziehbar |
 | 1.15 | **Joomla-Standard überall:** Mail-Absender und Antwortadresse je Mail-Vorlage, Rechte nur über Joomla-Berechtigungen, Spam-Schutz durch das Joomla-Captcha (eigener Honeypot und Rate-Limit entfallen). 1.15.5 behebt den Mailversand und die beim Update angelegten Mail-Vorlagen; Mail-Vorlagen → Optionen → Mail-Format auf „Beide“ oder „HTML“ stellen |
 | 1.14 | **Mails nutzen die Joomla-Mail-Vorlagen** (System → Mail-Vorlagen): der eigene Vorlageneditor entfällt, bearbeitete Texte werden beim Update übernommen |
@@ -63,7 +65,7 @@ Einzelheiten im [Änderungsprotokoll](CHANGELOG.md) (englisch).
   verschieben, absagen oder ergänzen.
 - Buchungen: Status ändern (offen, bestätigt, Anfrage, Warteliste, storniert), Wartelistenplatz,
   Preis der Buchung, „Bezahlt am“, Erstattungen, Name, E-Mail und Telefon korrigieren. Buchungen von Hand eintragen, z. B. bei telefonischer Anmeldung (ohne Mails).
-- Übersicht mit Kennzahlen und den neuesten Buchungen.
+- Übersichtsseite aus Karten, die Sie selbst anordnen (Administrator-Module): Handlungsbedarf, nächste Termine mit Belegung, Termine mit Aufmerksamkeitsbedarf, Buchungen pro Woche, Geld im Monat und die letzten Aktivitäten.
 - Finanzübersicht je Jahr, nach Kursbeginn oder nach Zahlungseingang (Zuflussprinzip):
   durchgeführte Termine, bestätigte Buchungen, erwartete und bezahlte Einnahmen, offene Beträge,
   Erstattungen, Kosten, Ergebnis. CSV-Export für die Buchhaltung (öffnet direkt in
@@ -103,9 +105,10 @@ Sprachen: Deutsch (de-DE) und Englisch (en-GB).
 
 1. `pkg_coursemanager-<version>.zip` von den [Releases](../../releases) herunterladen.
 2. Im Joomla-Backend **System → Installieren → Erweiterungen** öffnen und die ZIP-Datei hochladen.
-3. Das Paket installiert Komponente, Modul und Inhalts-Plugin. Außerdem
+3. Das Paket installiert Komponente, beide Module und Inhalts-Plugin. Außerdem
    - legt es die Joomla-Mail-Templates für die vier Mails an (**System → Mail-Templates**),
-   - aktiviert es das Inhalts-Plugin.
+   - aktiviert es das Inhalts-Plugin,
+   - legt es die Karten der Übersichtsseite an (Administrator-Module in der Position `cpanel-com-coursemanager`).
 
 Das Paket legt **keine** Benutzergruppen, Benutzer oder Menüeinträge an und ändert keine globalen
 Rechte. Das richten Sie im nächsten Abschnitt ein.
@@ -201,6 +204,26 @@ erhalten. Wenn etwas fehlt:
 | Storno-Link führt auf die falsche Adresse | Option *Adresse der Website* (Schritt 2) |
 | Mails nur als Nur-Text | *Mail-Format* (Schritt 5) |
 | Verwalter kommt nicht in den Verwalter-Bereich | Gruppe hat kein *Administrationszugriff* (Schritt 3) oder der Menüeintrag ist für den Benutzer nicht sichtbar |
+
+## Die Übersichtsseite
+
+**Komponenten → Kursverwaltung → Übersicht.** Jede Karte ist ein Administrator-Modul (Typ „Kursverwaltung –
+Übersichtskarte“) in der Position `cpanel-com-coursemanager`. Sie bearbeiten die Karten wie die der Joomla-Startseite:
+
+- **Auf der Seite:** das Zahnrad einer Karte bietet *Bearbeiten* und *Veröffentlichung aufheben*; *Modul zum
+  Dashboard hinzufügen* ergänzt eine Karte.
+- **System → Administrator-Module** (Position `cpanel-com-coursemanager` filtern): Karten per Drag & Drop
+  verschieben, veröffentlichen oder ausblenden, umbenennen, Zugriffsebene setzen.
+- **In einer Karte:** *Karte* wählt, was sie zeigt (Handlungsbedarf, nächste Termine, braucht Aufmerksamkeit,
+  Buchungen pro Woche, Geld im laufenden Monat, beliebteste Kurse, Aktivitäten, Bestand), *Symbol* ist eine
+  Joomla-Symbolklasse wie `icon-bell`. Eine Karte kann mehrfach angelegt werden.
+- **Schwellwerte** der Hinweise (unbestätigt nach wie vielen Tagen, fast leer, Anmeldeschluss nah):
+  Komponenten → Kursverwaltung → Optionen → *Übersicht*.
+
+Die Einstellung gilt für alle Verwalter gemeinsam (Joomla kennt keine Anordnung pro Benutzer). Die Standardkarten
+werden bei der Installation angelegt, bei einem Update nur, wenn die Position noch keine Karte hat; spätere
+Updates ändern Ihre Karten nicht. Die Kartentitel werden als Text in der Sprache des installierenden
+Administrators gespeichert. Die Karten sehen nur Personen, die die Kursverwaltung verwalten dürfen.
 
 ## Terminliste einbinden
 

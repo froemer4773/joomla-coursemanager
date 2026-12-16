@@ -13,34 +13,38 @@ namespace CourseManager\Component\CourseManager\Administrator\View\Dashboard;
 // phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-use CourseManager\Component\CourseManager\Administrator\Model\DashboardModel;
 
 /**
- * Dashboard view.
+ * Dashboard view. Like the Joomla home dashboard (com_cpanel) it shows the administrator modules of a module
+ * position; every card is an instance of mod_coursemanager_dashboard. Order, titles, publishing and access are
+ * set in System → Administrator Modules.
  */
 class HtmlView extends BaseHtmlView
 {
     /**
-     * @var array<string, int|null>
+     * Module position of the overview. It is the position Joomla itself derives for the dashboard
+     * "com_coursemanager" (com_cpanel, view=cpanel&dashboard=com_coursemanager).
      */
-    protected array $stats = [];
+    public const POSITION = 'cpanel-com-coursemanager';
 
     /**
      * @var list<object>
      */
-    protected array $recentBookings = [];
+    protected array $modules = [];
+
+    protected string $position = self::POSITION;
 
     public function display($tpl = null): void
     {
-        /** @var DashboardModel $model */
-        $model = $this->getModel();
+        // Texts of the cpanel scripts (unpublish a card) and of the "add module" button are Joomla's own.
+        $this->getLanguage()->load('com_cpanel', JPATH_ADMINISTRATOR);
 
-        $this->stats          = $model->getStats();
-        $this->recentBookings = $model->getRecentBookings();
+        $this->modules = ModuleHelper::getModules(self::POSITION);
 
         // Spam protection is Joomla's captcha (Global Configuration → Default Captcha).
         if (!Factory::getApplication()->get('captcha')) {

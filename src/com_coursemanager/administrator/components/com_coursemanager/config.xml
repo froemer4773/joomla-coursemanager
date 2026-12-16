@@ -17,6 +17,12 @@
         <field name="photo_consent_text" type="textarea" rows="4" label="COM_COURSEMANAGER_CONFIG_PHOTO_CONSENT_TEXT_LABEL" description="COM_COURSEMANAGER_CONFIG_PHOTO_CONSENT_TEXT_DESC" filter="string" showon="photo_consent:1" />
         <field name="dialog_color" type="color" label="COM_COURSEMANAGER_CONFIG_DIALOG_COLOR_LABEL" description="COM_COURSEMANAGER_CONFIG_DIALOG_COLOR_DESC" default="#3c4b1e" filter="string" />
     </fieldset>
+    <fieldset name="dashboard" label="COM_COURSEMANAGER_CONFIG_DASHBOARD_LABEL" description="COM_COURSEMANAGER_CONFIG_DASHBOARD_DESC">
+        <field name="dashboard_unconfirmed_days" type="number" label="COM_COURSEMANAGER_CONFIG_DASHBOARD_UNCONFIRMED_DAYS_LABEL" description="COM_COURSEMANAGER_CONFIG_DASHBOARD_UNCONFIRMED_DAYS_DESC" default="3" min="1" max="60" filter="integer" validate="number" />
+        <field name="dashboard_low_days" type="number" label="COM_COURSEMANAGER_CONFIG_DASHBOARD_LOW_DAYS_LABEL" description="COM_COURSEMANAGER_CONFIG_DASHBOARD_LOW_DAYS_DESC" default="7" min="1" max="60" filter="integer" validate="number" />
+        <field name="dashboard_low_percent" type="number" label="COM_COURSEMANAGER_CONFIG_DASHBOARD_LOW_PERCENT_LABEL" description="COM_COURSEMANAGER_CONFIG_DASHBOARD_LOW_PERCENT_DESC" default="30" min="1" max="100" filter="integer" validate="number" />
+        <field name="dashboard_deadline_days" type="number" label="COM_COURSEMANAGER_CONFIG_DASHBOARD_DEADLINE_DAYS_LABEL" description="COM_COURSEMANAGER_CONFIG_DASHBOARD_DEADLINE_DAYS_DESC" default="3" min="1" max="30" filter="integer" validate="number" />
+    </fieldset>
     <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
         <field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" component="com_coursemanager" filter="rules" section="component" validate="rules" />
     </fieldset>

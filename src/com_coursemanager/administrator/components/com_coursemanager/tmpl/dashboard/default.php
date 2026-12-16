@@ -8,76 +8,50 @@
 
 \defined('_JEXEC') or die;
 
-use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
-use CourseManager\Component\CourseManager\Administrator\Helper\Format;
+use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 
 /** @var \CourseManager\Component\CourseManager\Administrator\View\Dashboard\HtmlView $this */
 
-$stats = $this->stats;
+// Same page structure and scripts as the Joomla home dashboard (com_cpanel, tmpl/cpanel/default.php).
+Text::script('COM_CPANEL_UNPUBLISH_MODULE_SUCCESS');
+Text::script('COM_CPANEL_UNPUBLISH_MODULE_ERROR');
 
-if ($stats['dates_total'] === 0) {
-    $utilization = Text::_('COM_COURSEMANAGER_DASHBOARD_UTILIZATION_NO_DATES');
-} elseif ($stats['utilization'] === null) {
-    $utilization = Text::_('COM_COURSEMANAGER_DASHBOARD_UTILIZATION_NO_CAPACITY');
-} else {
-    $utilization = $stats['utilization'] . ' %';
-}
+/** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
+$wa = $this->getDocument()->getWebAssetManager();
 
-$tiles = [
-    ['COM_COURSEMANAGER_DASHBOARD_COURSES', Text::sprintf('COM_COURSEMANAGER_DASHBOARD_COURSES_VALUE', $stats['courses_total'], $stats['courses_active'])],
-    ['COM_COURSEMANAGER_DASHBOARD_DATES', Text::sprintf('COM_COURSEMANAGER_DASHBOARD_TOTAL_VALUE', $stats['dates_total'])],
-    ['COM_COURSEMANAGER_DASHBOARD_BOOKINGS', Text::sprintf('COM_COURSEMANAGER_DASHBOARD_TOTAL_VALUE', $stats['bookings_total'])],
-    ['COM_COURSEMANAGER_DASHBOARD_UTILIZATION', $utilization],
+// The assets of com_cpanel are only registered while com_cpanel is the current component.
+$wa->getRegistry()->addExtensionRegistryFile('com_cpanel');
+$wa->useStyle('com_coursemanager.dashboard')
+    ->useScript('com_cpanel.admin-cpanel')
+    ->useScript('joomla.dialog-autocreate');
+
+$user = $this->getCurrentUser();
+
+// Modal that lets the user pick a module type for this position.
+$popupOptions = [
+    'popupType'  => 'iframe',
+    'src'        => Route::_('index.php?option=com_cpanel&task=addModule&position=' . $this->position, false),
+    'textHeader' => Text::_('COM_CPANEL_ADD_MODULE_MODAL_TITLE'),
 ];
 ?>
-<div class="row g-3 mb-4">
-    <?php foreach ($tiles as [$label, $value]) : ?>
-        <div class="col-6 col-lg">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="h6 card-title text-body-secondary"><?php echo Text::_($label); ?></h2>
-                    <p class="fs-4 mb-0"><?php echo $this->escape($value); ?></p>
-                </div>
-            </div>
+<div id="cpanel-modules">
+    <div class="cpanel-modules <?php echo $this->position; ?>">
+        <div class="card-columns">
+            <?php foreach ($this->modules as $module) : ?>
+                <?php echo ModuleHelper::renderModule($module, ['style' => 'well']); ?>
+            <?php endforeach; ?>
         </div>
-    <?php endforeach; ?>
-</div>
-
-<div class="row g-3">
-    <div class="col-lg-8">
-        <div class="card">
-            <div class="card-body">
-                <h2 class="h5 card-title"><?php echo Text::_('COM_COURSEMANAGER_DASHBOARD_ACTIVITIES'); ?></h2>
-                <?php if (!$this->recentBookings) : ?>
-                    <p class="mb-0"><?php echo Text::_('COM_COURSEMANAGER_DASHBOARD_NO_ACTIVITIES'); ?></p>
-                <?php else : ?>
-                    <ul class="list-unstyled mb-0">
-                        <?php foreach ($this->recentBookings as $booking) : ?>
-                            <?php $status = BookingStatus::tryFrom($booking->status); ?>
-                            <li class="mb-2">
-                                <?php echo Text::sprintf('COM_COURSEMANAGER_DASHBOARD_NEW_BOOKING_FROM', $this->escape($booking->participant_name)); ?>
-                                <span class="text-body-secondary">
-                                    – <?php echo $this->escape($booking->course_title); ?>,
-                                    <?php echo Format::dateTime($booking->start_at); ?>
-                                    <?php if ($status) :
-                                        ?>(<?php echo Text::_($status->languageKey()); ?>)<?php
-                                    endif; ?>
-                                    · <?php echo Format::dateTime($booking->created); ?>
-                                </span>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-    <div class="col-lg-4">
-        <div class="card">
-            <div class="card-body">
-                <h2 class="h5 card-title"><?php echo Text::_('COM_COURSEMANAGER_DASHBOARD_TASKS'); ?></h2>
-                <p class="mb-0"><?php echo Text::sprintf('COM_COURSEMANAGER_DASHBOARD_UNCONFIRMED', $stats['unconfirmed']); ?></p>
-            </div>
-        </div>
+        <?php if ($user->authorise('core.admin', 'com_modules') && $user->authorise('core.create', 'com_modules')) : ?>
+            <p class="mt-3">
+                <button type="button" class="btn btn-outline-primary"
+                        data-joomla-dialog="<?php echo htmlspecialchars(json_encode($popupOptions, JSON_UNESCAPED_SLASHES)); ?>"
+                        data-close-on-message data-reload-on-close>
+                    <span class="icon-plus-square" aria-hidden="true"></span>
+                    <?php echo Text::_('COM_CPANEL_ADD_DASHBOARD_MODULE'); ?>
+                </button>
+            </p>
+        <?php endif; ?>
     </div>
 </div>

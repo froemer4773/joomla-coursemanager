@@ -11,6 +11,7 @@
 // phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\Application\AdministratorApplication;
+use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
@@ -19,6 +20,7 @@ use Joomla\CMS\Language\Language;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\MailTemplate;
+use Joomla\CMS\Table\Module;
 use Joomla\CMS\Version;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -257,7 +259,7 @@ return new class () implements ServiceProviderInterface {
 
         $container->set(
             InstallerScriptInterface::class,
-            new class ($app, $db, $migration) implements InstallerScriptInterface {
+            new class ($app, $db, $migration, $container->get(CacheControllerFactoryInterface::class)) implements InstallerScriptInterface {
                 private const MIN_PHP    = '8.3.0';
                 private const MIN_JOOMLA = '6.2.0';
 
@@ -274,6 +276,23 @@ return new class () implements ServiceProviderInterface {
                 ];
 
                 /**
+                 * Administrator module of the overview cards, its position (the dashboard "com_coursemanager" of
+                 * com_cpanel) and the default cards: name of the card => [published, header icon].
+                 */
+                private const DASHBOARD_MODULE   = 'mod_coursemanager_dashboard';
+                private const DASHBOARD_POSITION = 'cpanel-com-coursemanager';
+                private const DASHBOARD_CARDS    = [
+                    'tasks'      => [1, 'icon-bell'],
+                    'upcoming'   => [1, 'icon-calendar'],
+                    'attention'  => [1, 'icon-warning'],
+                    'weekly'     => [1, 'icon-bars'],
+                    'money'      => [1, 'icon-credit'],
+                    'top'        => [1, 'icon-star'],
+                    'activities' => [1, 'icon-clock'],
+                    'totals'     => [0, 'icon-list'],
+                ];
+
+                /**
                  * Whether the content plugin existed before this run (set in preflight).
                  */
                 private bool $pluginExisted = true;
@@ -281,7 +300,8 @@ return new class () implements ServiceProviderInterface {
                 public function __construct(
                     private readonly AdministratorApplication $app,
                     private readonly DatabaseInterface $db,
-                    private readonly object $migration
+                    private readonly object $migration,
+                    private readonly CacheControllerFactoryInterface $cacheFactory
                 ) {
                 }
 
@@ -340,6 +360,12 @@ return new class () implements ServiceProviderInterface {
                         $this->app->enqueueMessage(Text::sprintf('PKG_COURSEMANAGER_MAIL_TEMPLATES_FAILED', $e->getMessage()), 'warning');
                     }
 
+                    try {
+                        $this->installDashboardModules();
+                    } catch (\Throwable $e) {
+                        $this->app->enqueueMessage(Text::sprintf('PKG_COURSEMANAGER_DASHBOARD_MODULES_FAILED', $e->getMessage()), 'warning');
+                    }
+
                     // The content plugin is enabled when it is installed for the first time (also on an update
                     // that adds it); an admin who disabled it later keeps it disabled.
                     if (!$this->pluginExisted) {
@@ -351,6 +377,68 @@ return new class () implements ServiceProviderInterface {
                     }
 
                     return true;
+                }
+
+                /**
+                 * Creates the default cards of the overview as instances of the administrator module, as long as the
+                 * position has no module of this type at all (a fresh install or the first update that brings the
+                 * overview cards). Afterwards the cards belong to the administrator: order, titles, publishing and
+                 * access are set in System → Administrator Modules, and nothing here touches them again.
+                 */
+                private function installDashboardModules(): void
+                {
+                    $module   = self::DASHBOARD_MODULE;
+                    $position = self::DASHBOARD_POSITION;
+                    $query    = $this->db->createQuery()
+                        ->select('COUNT(*)')
+                        ->from($this->db->quoteName('#__modules'))
+                        ->where($this->db->quoteName('module') . ' = :module')
+                        ->where($this->db->quoteName('position') . ' = :position')
+                        ->where($this->db->quoteName('client_id') . ' = 1')
+                        ->bind(':module', $module)
+                        ->bind(':position', $position);
+
+                    if ((int) $this->db->setQuery($query)->loadResult() > 0) {
+                        return;
+                    }
+
+                    // Card titles are stored as text in the language of the installing administrator (like the
+                    // modules of Joomla itself). The module language files were copied before this script runs.
+                    $language = $this->app->getLanguage();
+                    $language->load($module, JPATH_ADMINISTRATOR, null, true);
+
+                    $ordering = 0;
+
+                    foreach (self::DASHBOARD_CARDS as $card => [$published, $icon]) {
+                        $key   = 'MOD_COURSEMANAGER_DASHBOARD_CARD_' . strtoupper($card);
+                        $table = new Module($this->db);
+                        $table->bind([
+                            'title'     => $language->hasKey($key) ? $language->_($key) : $card,
+                            'note'      => '',
+                            'content'   => '',
+                            'ordering'  => ++$ordering,
+                            'position'  => $position,
+                            'published' => $published,
+                            'module'    => $module,
+                            'access'    => 1,
+                            'showtitle' => 1,
+                            'params'    => json_encode(['card' => $card, 'header_icon' => $icon, 'cache' => 0]),
+                            'client_id' => 1,
+                            'language'  => '*',
+                        ]);
+
+                        if (!$table->store()) {
+                            throw new \RuntimeException('Module "' . $card . '" could not be stored.');
+                        }
+
+                        // Administrator modules are shown on every page: one assignment with menu id 0, as
+                        // Joomla's module editor writes it.
+                        $assignment = (object) ['moduleid' => (int) $table->id, 'menuid' => 0];
+                        $this->db->insertObject('#__modules_menu', $assignment);
+                    }
+
+                    // The module list is cached per group; make the new cards visible at once.
+                    $this->cacheFactory->createCacheController('callback', ['defaultgroup' => 'com_modules'])->clean();
                 }
 
                 /**

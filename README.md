@@ -3,12 +3,13 @@
 Course and booking management for Joomla: publish your course dates, let visitors book online,
 manage bookings, waiting lists and payments, and keep track of income and costs.
 
-Course Manager is a package of three extensions that work together:
+Course Manager is a package of four extensions that work together:
 
 | Extension | What it does |
 |---|---|
 | **Component** `com_coursemanager` | Backend administration, public date list with booking, cancellation page, manager area in the frontend |
 | **Module** `mod_coursemanager` | Shows the date list with booking at a template position |
+| **Administrator module** `mod_coursemanager_dashboard` | One card of the overview page in the backend (needs action, upcoming dates, money, trends, …) |
 | **Content plugin** `plg_content_coursemanager` | Shows the date list with booking inside articles via `{coursemanager}` |
 
 Module and plugin contain no booking logic of their own. They use the component, so every
@@ -19,6 +20,7 @@ page.
 
 | Version | New |
 |---|---|
+| 1.18 | **Overview page with cards you arrange yourself:** needs action (open payments, refunds, requests, waiting lists), upcoming dates, dates that need attention, bookings per week, money of the month, activities. Cards are administrator modules (order, title, icon, publishing in System → Administrator Modules) |
 | 1.16 | **Cancellation confirmation:** visitors who cancel with the link of the booking mail get a confirmation mail; 1.16.1: dates and times follow the language of the site (Joomla language constants); 1.17: registration deadline is required and ends the free cancellation (`{CANCEL_UNTIL}` in mails), waiting list entries can be withdrawn |
 | 1.15 | **Joomla standard everywhere:** mail sender and reply-to per mail template, permissions only through Joomla permissions, spam protection by Joomla's captcha (own honeypot and rate limit removed). 1.15.5 fixes mail sending and the mail templates created on update; set Mail Templates → Options → Mail Format to “Both” or “HTML” |
 | 1.14 | **Mails use Joomla's mail templates** (System → Mail Templates): the own template editor is gone, edited texts are carried over on update |
@@ -63,7 +65,7 @@ Details in the [changelog](CHANGELOG.md).
   cancelled or added.
 - Bookings: change status (open, confirmed, request, waiting list, cancelled), waiting list
   position, price of the booking, “paid on” date, refunds, correct name, email and phone. Manual bookings for phone registrations (no emails sent).
-- Dashboard with key figures and the newest bookings.
+- Overview page of cards you arrange yourself (administrator modules): what needs action, upcoming dates with occupancy, dates that need attention, bookings per week, money of the month and the latest activities.
 - Financial overview per year, by course start or by payment date (cash basis): dates held,
   confirmed bookings, expected and paid income, open amounts, refunds, costs, result. CSV export for the bookkeeping (opens directly in Excel).
 - Email texts for participant mail, manager mail, “place available” and cancellation mail are Joomla mail
@@ -100,9 +102,10 @@ Languages: English (en-GB) and German (de-DE).
 
 1. Download `pkg_coursemanager-<version>.zip` from the [releases](../../releases).
 2. In the Joomla backend open **System → Install → Extensions** and upload the ZIP file.
-3. The package installs the component, the module and the content plugin. It also
+3. The package installs the component, the two modules and the content plugin. It also
    - creates the Joomla mail templates for the four emails (**System → Mail Templates**),
-   - enables the content plugin.
+   - enables the content plugin,
+   - creates the cards of the overview page (administrator modules in the position `cpanel-com-coursemanager`).
 
 The installer does **not** create user groups, users or menu items and does not change any global
 permissions. You set those up in the next section.
@@ -196,6 +199,25 @@ missing:
 | Cancel link points to the wrong address | *Website address* option (step 2) |
 | Emails show as plain text only | *Mail Format* (step 5) |
 | Manager cannot open the manager area | Group lacks *Access Administration Interface* (step 3), or the menu item is not visible to the user |
+
+## The overview page
+
+**Components → Course Manager → Overview.** Each card is an administrator module (type “Course Manager – overview
+card”) in the position `cpanel-com-coursemanager`, so you handle the cards like the ones of the Joomla home dashboard:
+
+- **On the page:** the cog of a card offers *Edit* and *Unpublish*; *Add module to dashboard* adds a card.
+- **System → Administrator Modules** (filter the position `cpanel-com-coursemanager`): drag the cards to change the
+  order, publish or unpublish them, rename them, set the access level.
+- **In a card:** *Card* chooses what it shows (needs action, upcoming dates, needs attention, bookings per week,
+  money this month, most booked courses, activities, totals), *Icon* is a Joomla icon class such as `icon-bell`.
+  A card can be added several times.
+- **Thresholds** of the hints (unconfirmed after how many days, nearly empty, registration deadline near):
+  Components → Course Manager → Options → *Overview*.
+
+The setting is shared by all managers (Joomla has no layout per user). The default cards are created on
+installation, and on an update only if the position has no card yet; updates never change your cards afterwards.
+Card titles are saved as text in the language of the administrator who installed the package. Only people who may
+manage Course Manager see the cards.
 
 ## Showing the date list
 

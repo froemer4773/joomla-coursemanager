@@ -2,6 +2,32 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.18.0 – 2026-12
+
+- **New overview page in the backend: cards you arrange yourself.** Like the Joomla home dashboard, the overview
+  shows administrator modules of the position `cpanel-com-coursemanager`; every card is an instance of the new
+  administrator module `mod_coursemanager_dashboard` (parameter "Card" and "Icon"). Order, title, icon,
+  publishing and access level are set in **System → Administrator Modules**; a card can also be hidden in its
+  menu on the page, and "Add module to dashboard" adds more cards. The setting is shared by all managers.
+  The package creates the default cards on installation, and on an update if the position has no card yet; after
+  that the cards belong to you and updates leave them alone. Titles are stored as text in the language of the
+  installing administrator.
+- **The cards:**
+  - *Needs action:* open payments, open refunds, unconfirmed bookings (older than the configured days) and open
+    requests of dates to come, dates with a free place and a waiting list. Each links to the filtered list.
+  - *Upcoming dates (14 days)* with occupancy bar, "fully booked" and waiting list badges.
+  - *Needs attention:* dates that are nearly empty shortly before the start, whose registration deadline is
+    close with places left, or that are fully booked with a queue.
+  - *Bookings per week* (12 weeks) with the cancellation rate of the last 90 days; *Most booked courses*.
+  - *Money this month:* paid, refunded and the amount still open (hidden while all are zero).
+  - *Activities:* latest bookings, cancellations, payments and refunds, each with its own label
+    (a cancellation shows the last change of the booking).
+  - *Totals* (courses, dates, bookings; not published by default).
+- **Utilization now counts only dates to come** instead of all dates ever held.
+- New options tab **Overview** (components → Course Manager → Options): thresholds for "unconfirmed after
+  (days)", "nearly empty" (start within days, below percent) and "registration deadline near (days)".
+- The package now contains four extensions. No database change.
+
 ## 1.17.0 – 2026-12
 
 - **Registration deadline is required and ends the free cancellation:** every date needs a registration deadline

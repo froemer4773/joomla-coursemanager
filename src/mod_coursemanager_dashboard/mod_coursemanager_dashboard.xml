@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="module" client="administrator" method="upgrade">
+    <name>mod_coursemanager_dashboard</name>
+    <author>CourseManager Contributors</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>(C) 2026 CourseManager Contributors</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <version>1.18.0</version>
+    <description>MOD_COURSEMANAGER_DASHBOARD_XML_DESCRIPTION</description>
+    <namespace path="src">CourseManager\Module\CourseManagerDashboard</namespace>
+
+    <files>
+        <folder module="mod_coursemanager_dashboard">services</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+    </files>
+
+    <languages folder="language">
+        <language tag="de-DE">de-DE/mod_coursemanager_dashboard.ini</language>
+        <language tag="de-DE">de-DE/mod_coursemanager_dashboard.sys.ini</language>
+        <language tag="en-GB">en-GB/mod_coursemanager_dashboard.ini</language>
+        <language tag="en-GB">en-GB/mod_coursemanager_dashboard.sys.ini</language>
+    </languages>
+
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field name="card" type="list" label="MOD_COURSEMANAGER_DASHBOARD_CARD_LABEL" description="MOD_COURSEMANAGER_DASHBOARD_CARD_DESC"
+                       default="tasks" required="true" validate="options">
+                    <option value="tasks">MOD_COURSEMANAGER_DASHBOARD_CARD_TASKS</option>
+                    <option value="upcoming">MOD_COURSEMANAGER_DASHBOARD_CARD_UPCOMING</option>
+                    <option value="attention">MOD_COURSEMANAGER_DASHBOARD_CARD_ATTENTION</option>
+                    <option value="weekly">MOD_COURSEMANAGER_DASHBOARD_CARD_WEEKLY</option>
+                    <option value="money">MOD_COURSEMANAGER_DASHBOARD_CARD_MONEY</option>
+                    <option value="top">MOD_COURSEMANAGER_DASHBOARD_CARD_TOP</option>
+                    <option value="activities">MOD_COURSEMANAGER_DASHBOARD_CARD_ACTIVITIES</option>
+                    <option value="totals">MOD_COURSEMANAGER_DASHBOARD_CARD_TOTALS</option>
+                </field>
+                <field name="header_icon" type="text" label="MOD_COURSEMANAGER_DASHBOARD_HEADER_ICON_LABEL" description="MOD_COURSEMANAGER_DASHBOARD_HEADER_ICON_DESC"
+                       hint="icon-bell" filter="string" />
+            </fieldset>
+            <fieldset name="advanced">
+                <field name="moduleclass_sfx" type="textarea" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" rows="3" validate="CssIdentifier" />
+                <!-- Live figures must never come from a cache. -->
+                <field name="cache" type="hidden" default="0" filter="integer" />
+            </fieldset>
+        </fields>
+    </config>
+</extension>
