@@ -2,6 +2,17 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.15.5 – 2026-12
+
+- **Mails:** since 1.15.0 no mail of the component was sent (booking confirmation, manager notification,
+  "place freed", date cancelled). The mailer was registered in the component's own container, which
+  `Factory::getContainer()` does not see; the failure was only written to the log. The mailer is now part of
+  the component class and is fetched with `bootComponent('com_coursemanager')->getBookingMailer()`.
+- **Update from versions before 1.15:** the mail templates were not created during the update (the installer
+  passed an expression to `insertObject()`, which PHP 8.5 rejects).
+- Note for operators: Users → Mail Templates → Options → Mail Format must be "HTML" or "Both", otherwise
+  only the plain text part is sent.
+
 ## 1.15.4 – 2026-12
 
 - Housekeeping, no functional change: removed unused language strings (former mail editor and validation

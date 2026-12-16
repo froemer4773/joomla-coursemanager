@@ -15,7 +15,6 @@ namespace CourseManager\Component\CourseManager\Site\Controller;
 use CourseManager\Component\CourseManager\Administrator\Service\BookingMailer;
 use CourseManager\Component\CourseManager\Site\Exception\BookingException;
 use CourseManager\Component\CourseManager\Site\Helper\DateListRenderer;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
@@ -54,7 +53,7 @@ class CancelController extends BaseController
 
         if ($result['freed']) {
             try {
-                Factory::getContainer()->get(BookingMailer::class)->sendSlotFreed($result['booking_id']);
+                $this->app->bootComponent('com_coursemanager')->getBookingMailer()->sendSlotFreed($result['booking_id']);
             } catch (\Throwable $e) {
                 BookingMailer::log('Slot mail failed: ' . $e->getMessage());
             }

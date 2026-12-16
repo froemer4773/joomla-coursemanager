@@ -17,7 +17,6 @@ use CourseManager\Component\CourseManager\Administrator\Service\BookingMailer;
 use CourseManager\Component\CourseManager\Site\Exception\BookingException;
 use CourseManager\Component\CourseManager\Site\Helper\DateListRenderer;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
@@ -93,7 +92,7 @@ class BookingController extends BaseController
         }
 
         try {
-            Factory::getContainer()->get(BookingMailer::class)->sendBookingMails($result['booking_id'], $this->cancelUrl($result['token']));
+            $this->app->bootComponent('com_coursemanager')->getBookingMailer()->sendBookingMails($result['booking_id'], $this->cancelUrl($result['token']));
         } catch (\Throwable $e) {
             BookingMailer::log('Booking mails failed: ' . $e->getMessage());
         }

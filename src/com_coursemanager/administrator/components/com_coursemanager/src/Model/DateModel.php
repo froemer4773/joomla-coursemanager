@@ -221,7 +221,7 @@ class DateModel extends AdminModel
 
         try {
             if ($notify && $future) {
-                $mailer = Factory::getContainer()->get(BookingMailer::class);
+                $mailer = $app->bootComponent('com_coursemanager')->getBookingMailer();
                 // Read before the update: afterwards no booking holds a place any more.
                 $ids = $this->getNotifiableBookingIds($dateId);
             }

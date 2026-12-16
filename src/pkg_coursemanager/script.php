@@ -175,7 +175,7 @@ return new class () implements ServiceProviderInterface {
                         continue;
                     }
 
-                    $this->db->insertObject('#__mail_templates', (object) [
+                    $record = (object) [
                         'template_id' => $key,
                         'extension'   => 'com_coursemanager',
                         'language'    => $language,
@@ -185,7 +185,9 @@ return new class () implements ServiceProviderInterface {
                         'htmlbody'    => $htmlBody,
                         'attachments' => '',
                         'params'      => json_encode($mailParams),
-                    ]);
+                    ];
+
+                    $this->db->insertObject('#__mail_templates', $record);
                 }
 
                 $params[self::MIGRATED_FLAG] = 1;

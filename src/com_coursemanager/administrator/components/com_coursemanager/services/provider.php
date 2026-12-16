@@ -31,8 +31,8 @@ return new class () implements ServiceProviderInterface {
         $container->registerServiceProvider(new ComponentDispatcherFactory($namespace));
         $container->registerServiceProvider(new RouterFactory($namespace));
 
-        // Mails of the component (booking, cancellation, date cancelled); get it with
-        // Factory::getContainer()->get(BookingMailer::class).
+        // Mails of the component (booking, cancellation, date cancelled); callers get it with
+        // $app->bootComponent('com_coursemanager')->getBookingMailer().
         $container->set(
             BookingMailer::class,
             static fn (Container $container): BookingMailer => new BookingMailer(
@@ -47,6 +47,7 @@ return new class () implements ServiceProviderInterface {
                 $component = new CourseManagerComponent($container->get(ComponentDispatcherFactoryInterface::class));
                 $component->setMVCFactory($container->get(MVCFactoryInterface::class));
                 $component->setRouterFactory($container->get(RouterFactoryInterface::class));
+                $component->setBookingMailer($container->get(BookingMailer::class));
 
                 return $component;
             }
