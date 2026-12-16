@@ -123,6 +123,12 @@ The booking form is protected by the Joomla captcha. Without one only the CSRF t
 1. **System → Plugins:** make sure a captcha plugin is enabled. Joomla 6.1 and newer include
    “CAPTCHA – Proof of Work”; it needs no keys but requires HTTPS.
 2. **System → Global Configuration → Site → Default Captcha:** select it and save.
+3. **Optional – change the captcha text:** after the check the box shows “Verified”. If you prefer other
+   wording, override the language constant under **System → Languages → Overrides** (language, area *Site*,
+   “New”; type the constant by hand, the search does not find it): `PLG_CAPTCHA_POWCAPTCHA_VERIFIED` (after the
+   check), `PLG_CAPTCHA_POWCAPTCHA_LABEL` (before), `PLG_CAPTCHA_POWCAPTCHA_VERIFYING` (during),
+   `PLG_CAPTCHA_POWCAPTCHA_WAITALERT` (for screen readers). Example: “Spam protection passed”. The texts come
+   from the Joomla plugin, not from Course Manager; overrides are per site and language and survive updates.
 
 The Course Manager dashboard shows a warning as long as no default captcha is selected.
 

@@ -126,6 +126,13 @@ Das Buchungsformular wird durch das Joomla-Captcha geschützt. Ohne Captcha sch�
 1. **System → Plugins:** prüfen, dass ein Captcha-Plugin aktiv ist. Ab Joomla 6.1 ist
    „CAPTCHA – Proof of Work“ enthalten; es braucht keine Schlüssel, aber HTTPS.
 2. **System → Globale Konfiguration → Website → Standard-Captcha:** auswählen und speichern.
+3. **Optional – Captcha-Text ändern:** Nach der Prüfung zeigt das Feld „Verifiziert“. Gefällt der Standardtext
+   nicht, die Sprachkonstante unter **System → Sprachen → Overrides** überschreiben (Sprache, Bereich *Seite*,
+   „Neu“; die Konstante von Hand eintragen, die Suche findet sie nicht): `PLG_CAPTCHA_POWCAPTCHA_VERIFIED`
+   (nach der Prüfung), `PLG_CAPTCHA_POWCAPTCHA_LABEL` (davor), `PLG_CAPTCHA_POWCAPTCHA_VERIFYING` (währenddessen),
+   `PLG_CAPTCHA_POWCAPTCHA_WAITALERT` (für Screenreader). Beispiel: „Spam-Schutz bestanden“. Die Texte stammen
+   aus dem Joomla-Plugin, nicht aus der Kursverwaltung; Overrides gelten je Website und Sprache und bleiben bei
+   Updates erhalten.
 
 Das Dashboard der Kursverwaltung zeigt eine Warnung, solange kein Standard-Captcha gewählt ist.
 
