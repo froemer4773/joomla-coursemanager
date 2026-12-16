@@ -5,7 +5,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>(C) 2026 CourseManager Contributors</copyright>
     <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-    <version>1.18.1</version>
+    <version>1.18.2</version>
     <description>MOD_COURSEMANAGER_DASHBOARD_XML_DESCRIPTION</description>
     <namespace path="src">CourseManager\Module\CourseManagerDashboard</namespace>
 
@@ -40,9 +40,14 @@
                        hint="icon-bell" filter="string" />
             </fieldset>
             <fieldset name="advanced">
+                <field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" class="form-select" validate="moduleLayout" />
                 <field name="moduleclass_sfx" type="textarea" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" rows="3" validate="CssIdentifier" />
-                <!-- Live figures must never come from a cache. -->
-                <field name="cache" type="hidden" default="0" filter="integer" />
+                <!-- Default "no caching": the figures are live. -->
+                <field name="cache" type="list" label="COM_MODULES_FIELD_CACHING_LABEL" default="0" filter="integer" validate="options">
+                    <option value="1">JGLOBAL_USE_GLOBAL</option>
+                    <option value="0">COM_MODULES_FIELD_VALUE_NOCACHING</option>
+                </field>
+                <field name="cache_time" type="number" label="COM_MODULES_FIELD_CACHE_TIME_LABEL" default="900" filter="integer" min="1" validate="number" />
             </fieldset>
         </fields>
     </config>

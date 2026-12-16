@@ -2,6 +2,14 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.18.2 – 2026-12
+
+- **Prices follow the language.** Amounts are shown with the decimal and thousands separators of the active
+  language (Joomla's `DECIMALS_SEPARATOR` and `THOUSANDS_SEPARATOR`), e.g. `1.580,00 EUR` in German instead of
+  `1580.00 EUR`. This applies to lists, the finance view, the dashboard card, the public date list and the mails.
+- **Dashboard card module:** the module now offers the standard fields "Alternative Layout" and "Caching" (as
+  `mod_quickicon`). Caching stays off by default, new cards are created without cache.
+
 ## 1.18.1 – 2026-12
 
 - **The overview page is now Joomla's own dashboard.** The component declares the dashboard `coursemanager` in its

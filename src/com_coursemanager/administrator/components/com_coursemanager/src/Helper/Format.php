@@ -61,7 +61,7 @@ final class Format
     }
 
     /**
-     * "12.50 EUR", "-" if empty.
+     * Amount in EUR with the separators of the active language (core strings DECIMALS_SEPARATOR / THOUSANDS_SEPARATOR), "-" if empty.
      */
     public static function price(int|float|string|null $price): string
     {
@@ -69,7 +69,7 @@ final class Format
             return '-';
         }
 
-        return number_format((float) $price, 2, '.', '') . ' EUR';
+        return number_format((float) $price, 2, Text::_('DECIMALS_SEPARATOR'), Text::_('THOUSANDS_SEPARATOR')) . ' EUR';
     }
 
     /**
