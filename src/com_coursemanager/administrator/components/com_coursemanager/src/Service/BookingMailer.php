@@ -40,8 +40,9 @@ final class BookingMailer
     public const TYPE_ADMIN       = 'admin';
     public const TYPE_SLOT_FREED  = 'slot_freed';
     public const TYPE_DATE_CANCELLED = 'date_cancelled';
+    public const TYPE_CANCEL_CONFIRMED = 'cancel_confirmed';
 
-    public const TYPES = [self::TYPE_PARTICIPANT, self::TYPE_ADMIN, self::TYPE_SLOT_FREED, self::TYPE_DATE_CANCELLED];
+    public const TYPES = [self::TYPE_PARTICIPANT, self::TYPE_ADMIN, self::TYPE_SLOT_FREED, self::TYPE_DATE_CANCELLED, self::TYPE_CANCEL_CONFIRMED];
 
     /**
      * Mail template ids in Joomla's mail templates (System → Mail Templates): "com_coursemanager.<type>".
@@ -96,6 +97,22 @@ final class BookingMailer
         foreach ($this->managerRecipients($context->trainer_email, $context->participant_email) as $recipient) {
             $this->send(self::TYPE_ADMIN, $recipient, $values);
         }
+    }
+
+    /**
+     * Confirmation to the participant after a visitor cancellation with the link of the booking mail.
+     */
+    public function sendCancelConfirmed(int $bookingId): void
+    {
+        self::loadLanguage();
+
+        $context = $this->loadContext($bookingId);
+
+        if ($context === null) {
+            return;
+        }
+
+        $this->send(self::TYPE_CANCEL_CONFIRMED, $context->participant_email, $this->placeholders($context));
     }
 
     /**

@@ -2,6 +2,13 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.16.0 – 2026-12
+
+- **Cancellation confirmation:** a visitor who cancels a booking with the link of the booking mail now gets
+  a confirmation mail (new mail template "Cancellation confirmed (to participants)", System → Mail Templates).
+  It is sent for every successful visitor cancellation, also for waiting list requests. The "place available"
+  mail to the managers is unchanged. The template is created when updating.
+
 ## 1.15.5 – 2026-12
 
 - **Mails:** since 1.15.0 no mail of the component was sent (booking confirmation, manager notification,

@@ -265,7 +265,7 @@ return new class () implements ServiceProviderInterface {
                  * Joomla mail templates of the component: id "com_coursemanager.<type>" (System → Mail Templates).
                  * The texts are language constants (COM_COURSEMANAGER_MAIL_TPL_<TYPE>_SUBJECT / _BODY / _HTMLBODY).
                  */
-                private const MAIL_TEMPLATES = ['participant', 'admin', 'slot_freed', 'date_cancelled'];
+                private const MAIL_TEMPLATES = ['participant', 'admin', 'slot_freed', 'date_cancelled', 'cancel_confirmed'];
 
                 private const MAIL_TAGS = [
                     'participant_name', 'participant_email', 'participant_phone', 'course_title', 'course_location',

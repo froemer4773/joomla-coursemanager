@@ -51,12 +51,15 @@ class CancelController extends BaseController
             return;
         }
 
-        if ($result['freed']) {
-            try {
-                $this->app->bootComponent('com_coursemanager')->getBookingMailer()->sendSlotFreed($result['booking_id']);
-            } catch (\Throwable $e) {
-                BookingMailer::log('Slot mail failed: ' . $e->getMessage());
+        try {
+            $mailer = $this->app->bootComponent('com_coursemanager')->getBookingMailer();
+            $mailer->sendCancelConfirmed($result['booking_id']);
+
+            if ($result['freed']) {
+                $mailer->sendSlotFreed($result['booking_id']);
             }
+        } catch (\Throwable $e) {
+            BookingMailer::log('Cancellation mails failed: ' . $e->getMessage());
         }
 
         $this->setRedirect($back, Text::_('COM_COURSEMANAGER_CANCEL_SUCCESS'), 'success');
