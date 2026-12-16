@@ -19,6 +19,10 @@ stehen.
 
 | Version | Neu |
 |---|---|
+| 1.15 | **Joomla-Standard überall:** Mail-Absender und Antwortadresse je Mail-Vorlage, Rechte nur über Joomla-Berechtigungen, Spam-Schutz durch das Joomla-Captcha (eigener Honeypot und Rate-Limit entfallen). 1.15.5 behebt den Mailversand und die beim Update angelegten Mail-Vorlagen; Mail-Vorlagen → Optionen → Mail-Format auf „Beide“ oder „HTML“ stellen |
+| 1.14 | **Mails nutzen die Joomla-Mail-Vorlagen** (System → Mail-Vorlagen): der eigene Vorlageneditor entfällt, bearbeitete Texte werden beim Update übernommen |
+| 1.13 | **Buchungsformular auf Joomlas Formular-Framework** mit dem Captcha aus der Globalen Konfiguration |
+| 1.12 | **SEF-URLs** mit Frontend-Router (Storno-Link `/<Menü-Alias>/<Token>`); bei der Installation wird keine Benutzergruppe mehr angelegt |
 | 1.11 | **Beitrag je Kurs:** „Mehr erfahren“ in der Terminliste und in der Buchungsmaske. **Neue Buchungsmaske** in zwei Spalten mit wählbarer Farbe |
 | 1.9 | Veranstaltungsliste im Backend zeigt je Termin, ob alle in Fotos eingewilligt haben |
 | 1.8 | Freiwillige **Fotoeinwilligung** im Buchungsformular, gespeichert an der Buchung |

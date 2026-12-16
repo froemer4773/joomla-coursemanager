@@ -19,6 +19,10 @@ page.
 
 | Version | New |
 |---|---|
+| 1.15 | **Joomla standard everywhere:** mail sender and reply-to per mail template, permissions only through Joomla permissions, spam protection by Joomla's captcha (own honeypot and rate limit removed). 1.15.5 fixes mail sending and the mail templates created on update; set Mail Templates → Options → Mail Format to “Both” or “HTML” |
+| 1.14 | **Mails use Joomla's mail templates** (System → Mail Templates): the own template editor is gone, edited texts are carried over on update |
+| 1.13 | **Booking form on Joomla's form framework** with the captcha selected in the Global Configuration |
+| 1.12 | **SEF URLs** with a site router (cancel link `/<menu-alias>/<token>`); no user group is created on installation any more |
 | 1.11 | **Article per course:** “Learn more” in the date list and in the booking dialog. **New booking dialog** in two columns with a selectable colour |
 | 1.9 | Date list in the backend shows per date whether everyone has agreed to photos |
 | 1.8 | Voluntary **photo consent** in the booking form, stored with the booking |
