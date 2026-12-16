@@ -5,7 +5,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>(C) 2026 CourseManager Contributors</copyright>
     <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-    <version>1.18.0</version>
+    <version>1.18.1</version>
     <description>COM_COURSEMANAGER_XML_DESCRIPTION</description>
     <namespace path="src">CourseManager\Component\CourseManager</namespace>
 
@@ -40,9 +40,14 @@
     </media>
 
     <administration>
-        <menu img="class:calendar">COM_COURSEMANAGER</menu>
+        <menu img="class:calendar">
+            COM_COURSEMANAGER
+            <params>
+                <dashboard>coursemanager</dashboard>
+            </params>
+        </menu>
         <submenu>
-            <menu link="option=com_coursemanager&amp;view=dashboard">COM_COURSEMANAGER_MENU_DASHBOARD</menu>
+            <menu link="option=com_cpanel&amp;view=cpanel&amp;dashboard=coursemanager">COM_COURSEMANAGER_MENU_DASHBOARD</menu>
             <menu link="option=com_coursemanager&amp;view=courses">COM_COURSEMANAGER_MENU_COURSES</menu>
             <menu link="option=com_coursemanager&amp;view=dates">COM_COURSEMANAGER_MENU_DATES</menu>
             <menu link="option=com_coursemanager&amp;view=bookings">COM_COURSEMANAGER_MENU_BOOKINGS</menu>
@@ -61,4 +66,8 @@
             <folder>tmpl</folder>
         </files>
     </administration>
+
+    <dashboards>
+        <dashboard title="COM_COURSEMANAGER_DASHBOARD_TITLE" icon="icon-calendar">coursemanager</dashboard>
+    </dashboards>
 </extension>

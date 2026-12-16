@@ -24,7 +24,7 @@ class DisplayController extends BaseController
     /**
      * @var string
      */
-    protected $default_view = 'dashboard';
+    protected $default_view = 'courses';
 
     /**
      * Edit views that may only be opened after the record was held by the matching form controller

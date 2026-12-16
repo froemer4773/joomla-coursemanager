@@ -20,7 +20,7 @@ page.
 
 | Version | New |
 |---|---|
-| 1.18 | **Overview page with cards you arrange yourself:** needs action (open payments, refunds, requests, waiting lists), upcoming dates, dates that need attention, bookings per week, money of the month, activities. Cards are administrator modules (order, title, icon, publishing in System → Administrator Modules) |
+| 1.18 | **Overview page with cards you arrange yourself:** needs action (open payments, refunds, requests, waiting lists), upcoming dates, dates that need attention, bookings per week, money of the month, activities. Cards are administrator modules (order, title, icon, publishing in System → Administrator Modules); since 1.18.1 on Joomla's own dashboard |
 | 1.16 | **Cancellation confirmation:** visitors who cancel with the link of the booking mail get a confirmation mail; 1.16.1: dates and times follow the language of the site (Joomla language constants); 1.17: registration deadline is required and ends the free cancellation (`{CANCEL_UNTIL}` in mails), waiting list entries can be withdrawn |
 | 1.15 | **Joomla standard everywhere:** mail sender and reply-to per mail template, permissions only through Joomla permissions, spam protection by Joomla's captcha (own honeypot and rate limit removed). 1.15.5 fixes mail sending and the mail templates created on update; set Mail Templates → Options → Mail Format to “Both” or “HTML” |
 | 1.14 | **Mails use Joomla's mail templates** (System → Mail Templates): the own template editor is gone, edited texts are carried over on update |
@@ -105,7 +105,7 @@ Languages: English (en-GB) and German (de-DE).
 3. The package installs the component, the two modules and the content plugin. It also
    - creates the Joomla mail templates for the four emails (**System → Mail Templates**),
    - enables the content plugin,
-   - creates the cards of the overview page (administrator modules in the position `cpanel-com-coursemanager`).
+   - creates the cards of the overview page (administrator modules in the position `cpanel-coursemanager`).
 
 The installer does **not** create user groups, users or menu items and does not change any global
 permissions. You set those up in the next section.
@@ -203,10 +203,10 @@ missing:
 ## The overview page
 
 **Components → Course Manager → Overview.** Each card is an administrator module (type “Course Manager – overview
-card”) in the position `cpanel-com-coursemanager`, so you handle the cards like the ones of the Joomla home dashboard:
+card”) in the position `cpanel-coursemanager`, so you handle the cards like the ones of the Joomla home dashboard:
 
 - **On the page:** the cog of a card offers *Edit* and *Unpublish*; *Add module to dashboard* adds a card.
-- **System → Administrator Modules** (filter the position `cpanel-com-coursemanager`): drag the cards to change the
+- **System → Administrator Modules** (filter the position `cpanel-coursemanager`): drag the cards to change the
   order, publish or unpublish them, rename them, set the access level.
 - **In a card:** *Card* chooses what it shows (needs action, upcoming dates, needs attention, bookings per week,
   money this month, most booked courses, activities, totals), *Icon* is a Joomla icon class such as `icon-bell`.

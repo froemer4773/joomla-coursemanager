@@ -20,7 +20,7 @@ stehen.
 
 | Version | Neu |
 |---|---|
-| 1.18 | **Übersichtsseite mit Karten, die Sie selbst anordnen:** Handlungsbedarf (offene Zahlungen, Erstattungen, Anfragen, Wartelisten), nächste Termine, Termine mit Aufmerksamkeitsbedarf, Buchungen pro Woche, Geld im Monat, Aktivitäten. Die Karten sind Administrator-Module (Reihenfolge, Titel, Symbol und Veröffentlichung unter System → Administrator-Module) |
+| 1.18 | **Übersichtsseite mit Karten, die Sie selbst anordnen:** Handlungsbedarf (offene Zahlungen, Erstattungen, Anfragen, Wartelisten), nächste Termine, Termine mit Aufmerksamkeitsbedarf, Buchungen pro Woche, Geld im Monat, Aktivitäten. Die Karten sind Administrator-Module (Reihenfolge, Titel, Symbol und Veröffentlichung unter System → Administrator-Module); seit 1.18.1 im Joomla-eigenen Dashboard |
 | 1.16 | **Stornobestätigung:** Besucher, die über den Link der Buchungsmail stornieren, bekommen eine Bestätigungsmail; 1.16.1: Datum und Uhrzeit folgen der Sprache der Seite (Joomla-Sprachkonstanten); 1.17: Anmeldeschluss ist Pflicht und beendet die kostenfreie Stornierung (`{CANCEL_UNTIL}` in den Mails), Wartelisteneinträge sind zurückziehbar |
 | 1.15 | **Joomla-Standard überall:** Mail-Absender und Antwortadresse je Mail-Vorlage, Rechte nur über Joomla-Berechtigungen, Spam-Schutz durch das Joomla-Captcha (eigener Honeypot und Rate-Limit entfallen). 1.15.5 behebt den Mailversand und die beim Update angelegten Mail-Vorlagen; Mail-Vorlagen → Optionen → Mail-Format auf „Beide“ oder „HTML“ stellen |
 | 1.14 | **Mails nutzen die Joomla-Mail-Vorlagen** (System → Mail-Vorlagen): der eigene Vorlageneditor entfällt, bearbeitete Texte werden beim Update übernommen |
@@ -108,7 +108,7 @@ Sprachen: Deutsch (de-DE) und Englisch (en-GB).
 3. Das Paket installiert Komponente, beide Module und Inhalts-Plugin. Außerdem
    - legt es die Joomla-Mail-Templates für die vier Mails an (**System → Mail-Templates**),
    - aktiviert es das Inhalts-Plugin,
-   - legt es die Karten der Übersichtsseite an (Administrator-Module in der Position `cpanel-com-coursemanager`).
+   - legt es die Karten der Übersichtsseite an (Administrator-Module in der Position `cpanel-coursemanager`).
 
 Das Paket legt **keine** Benutzergruppen, Benutzer oder Menüeinträge an und ändert keine globalen
 Rechte. Das richten Sie im nächsten Abschnitt ein.
@@ -208,11 +208,11 @@ erhalten. Wenn etwas fehlt:
 ## Die Übersichtsseite
 
 **Komponenten → Kursverwaltung → Übersicht.** Jede Karte ist ein Administrator-Modul (Typ „Kursverwaltung –
-Übersichtskarte“) in der Position `cpanel-com-coursemanager`. Sie bearbeiten die Karten wie die der Joomla-Startseite:
+Übersichtskarte“) in der Position `cpanel-coursemanager`. Sie bearbeiten die Karten wie die der Joomla-Startseite:
 
 - **Auf der Seite:** das Zahnrad einer Karte bietet *Bearbeiten* und *Veröffentlichung aufheben*; *Modul zum
   Dashboard hinzufügen* ergänzt eine Karte.
-- **System → Administrator-Module** (Position `cpanel-com-coursemanager` filtern): Karten per Drag & Drop
+- **System → Administrator-Module** (Position `cpanel-coursemanager` filtern): Karten per Drag & Drop
   verschieben, veröffentlichen oder ausblenden, umbenennen, Zugriffsebene setzen.
 - **In einer Karte:** *Karte* wählt, was sie zeigt (Handlungsbedarf, nächste Termine, braucht Aufmerksamkeit,
   Buchungen pro Woche, Geld im laufenden Monat, beliebteste Kurse, Aktivitäten, Bestand), *Symbol* ist eine

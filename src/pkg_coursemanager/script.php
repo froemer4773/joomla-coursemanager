@@ -20,7 +20,6 @@ use Joomla\CMS\Language\Language;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\MailTemplate;
-use Joomla\CMS\Table\Module;
 use Joomla\CMS\Version;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -276,11 +275,13 @@ return new class () implements ServiceProviderInterface {
                 ];
 
                 /**
-                 * Administrator module of the overview cards, its position (the dashboard "com_coursemanager" of
-                 * com_cpanel) and the default cards: name of the card => [published, header icon].
+                 * Administrator module of the overview cards, its position (the dashboard "coursemanager" of
+                 * com_cpanel, declared in the component manifest) and the default cards: name of the card =>
+                 * [published, header icon]. Version 1.18.0 used the position "cpanel-com-coursemanager".
                  */
-                private const DASHBOARD_MODULE   = 'mod_coursemanager_dashboard';
-                private const DASHBOARD_POSITION = 'cpanel-com-coursemanager';
+                private const DASHBOARD_MODULE       = 'mod_coursemanager_dashboard';
+                private const DASHBOARD_POSITION     = 'cpanel-coursemanager';
+                private const DASHBOARD_POSITION_OLD = 'cpanel-com-coursemanager';
                 private const DASHBOARD_CARDS    = [
                     'tasks'      => [1, 'icon-bell'],
                     'upcoming'   => [1, 'icon-calendar'],
@@ -382,14 +383,31 @@ return new class () implements ServiceProviderInterface {
                 /**
                  * Creates the default cards of the overview as instances of the administrator module, as long as the
                  * position has no module of this type at all (a fresh install or the first update that brings the
-                 * overview cards). Afterwards the cards belong to the administrator: order, titles, publishing and
-                 * access are set in System → Administrator Modules, and nothing here touches them again.
+                 * overview cards). Cards that still sit in the position of version 1.18.0 are moved to the position
+                 * of the Joomla dashboard first. Afterwards the cards belong to the administrator: order, titles,
+                 * publishing and access are set in System → Administrator Modules, and nothing here touches them
+                 * again. New cards are saved through the module model of com_modules, as Joomla does in
+                 * InstallerScript::addDashboardMenu().
                  */
                 private function installDashboardModules(): void
                 {
                     $module   = self::DASHBOARD_MODULE;
                     $position = self::DASHBOARD_POSITION;
-                    $query    = $this->db->createQuery()
+                    $old      = self::DASHBOARD_POSITION_OLD;
+                    $move     = $this->db->createQuery()
+                        ->update($this->db->quoteName('#__modules'))
+                        ->set($this->db->quoteName('position') . ' = :position')
+                        ->where($this->db->quoteName('module') . ' = :module')
+                        ->where($this->db->quoteName('position') . ' = :old')
+                        ->where($this->db->quoteName('client_id') . ' = 1')
+                        ->bind(':position', $position)
+                        ->bind(':module', $module)
+                        ->bind(':old', $old);
+
+                    $this->db->setQuery($move)->execute();
+
+                    $moved = $this->db->getAffectedRows();
+                    $query = $this->db->createQuery()
                         ->select('COUNT(*)')
                         ->from($this->db->quoteName('#__modules'))
                         ->where($this->db->quoteName('module') . ' = :module')
@@ -399,6 +417,10 @@ return new class () implements ServiceProviderInterface {
                         ->bind(':position', $position);
 
                     if ((int) $this->db->setQuery($query)->loadResult() > 0) {
+                        if ($moved > 0) {
+                            $this->cleanModuleCache();
+                        }
+
                         return;
                     }
 
@@ -407,37 +429,45 @@ return new class () implements ServiceProviderInterface {
                     $language = $this->app->getLanguage();
                     $language->load($module, JPATH_ADMINISTRATOR, null, true);
 
+                    // Like InstallerScript::addDashboardMenu() of Joomla: the cards are saved through the model of
+                    // com_modules, which also writes the menu assignment (0 = all pages), triggers the save events
+                    // and cleans the module cache.
+                    $model = $this->app->bootComponent('com_modules')->getMVCFactory()
+                        ->createModel('Module', 'Administrator', ['ignore_request' => true]);
                     $ordering = 0;
 
                     foreach (self::DASHBOARD_CARDS as $card => [$published, $icon]) {
-                        $key   = 'MOD_COURSEMANAGER_DASHBOARD_CARD_' . strtoupper($card);
-                        $table = new Module($this->db);
-                        $table->bind([
-                            'title'     => $language->hasKey($key) ? $language->_($key) : $card,
-                            'note'      => '',
-                            'content'   => '',
-                            'ordering'  => ++$ordering,
-                            'position'  => $position,
-                            'published' => $published,
-                            'module'    => $module,
-                            'access'    => 1,
-                            'showtitle' => 1,
-                            'params'    => json_encode(['card' => $card, 'header_icon' => $icon, 'cache' => 0]),
-                            'client_id' => 1,
-                            'language'  => '*',
-                        ]);
+                        $key = 'MOD_COURSEMANAGER_DASHBOARD_CARD_' . strtoupper($card);
 
-                        if (!$table->store()) {
-                            throw new \RuntimeException('Module "' . $card . '" could not be stored.');
+                        $data = [
+                            'id'         => 0,
+                            'asset_id'   => 0,
+                            'title'      => $language->hasKey($key) ? $language->_($key) : $card,
+                            'note'       => '',
+                            'content'    => '',
+                            'ordering'   => ++$ordering,
+                            'position'   => $position,
+                            'published'  => $published,
+                            'module'     => $module,
+                            'access'     => (int) $this->app->get('access', 1),
+                            'showtitle'  => 1,
+                            'params'     => ['card' => $card, 'header_icon' => $icon, 'cache' => 0],
+                            'client_id'  => 1,
+                            'language'   => '*',
+                            'assignment' => 0,
+                        ];
+
+                        if (!$model->save($data)) {
+                            throw new \RuntimeException('Module "' . $card . '" could not be saved: ' . $model->getError());
                         }
-
-                        // Administrator modules are shown on every page: one assignment with menu id 0, as
-                        // Joomla's module editor writes it.
-                        $assignment = (object) ['moduleid' => (int) $table->id, 'menuid' => 0];
-                        $this->db->insertObject('#__modules_menu', $assignment);
                     }
+                }
 
-                    // The module list is cached per group; make the new cards visible at once.
+                /**
+                 * The module list is cached per group; make new or moved cards visible at once.
+                 */
+                private function cleanModuleCache(): void
+                {
                     $this->cacheFactory->createCacheController('callback', ['defaultgroup' => 'com_modules'])->clean();
                 }
 

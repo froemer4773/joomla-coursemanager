@@ -2,6 +2,21 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.18.1 – 2026-12
+
+- **The overview page is now Joomla's own dashboard.** The component declares the dashboard `coursemanager` in its
+  manifest (`<dashboards>` and the menu parameter `dashboard`, see the Joomla manual, "Dashboard"), and Joomla
+  renders the cards itself. The own overview view and its stylesheet are gone; the cards look and behave like the
+  ones of the Joomla home dashboard (icon left, cog right, Joomla's "Add module to dashboard" tile). The menu shows
+  the dashboard icon next to "Course Manager", and the sub menu entry "Dashboard" opens it.
+- **The cards moved to the module position `cpanel-coursemanager`.** An update moves existing cards from
+  `cpanel-com-coursemanager` automatically; order, titles and settings are kept. New cards are created through the
+  module model of com_modules, as Joomla does for its own dashboards, with the default access level of the site.
+- **Changes you will notice:** Joomla's dashboard page has no toolbar of its own, so the buttons "Mail templates"
+  and "Options" and the captcha hint are no longer shown there. Mail templates stay under *System → Mail
+  Templates*; the options are in the toolbar of the component's lists. Clicking "Course Manager" in the menu now
+  opens the course list.
+
 ## 1.18.0 – 2026-12
 
 - **New overview page in the backend: cards you arrange yourself.** Like the Joomla home dashboard, the overview
