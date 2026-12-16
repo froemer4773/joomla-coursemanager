@@ -2,6 +2,17 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.18.4 – 2026-12
+
+- **The sub menu entry "Dashboard" is back, now visible for everybody who may manage the component.** Its link has
+  no `option` (`index.php?view=cpanel&dashboard=coursemanager`), so Joomla does not check the right of `com_cpanel`
+  (which only administrators have) for it. Opened through this entry, the sidebar keeps "Course Manager" expanded
+  and marks the entry as active.
+- **Known behaviour of Joomla's dashboard icon:** On a dashboard page that is opened with the icon next to the menu
+  entry, Joomla 6.2 does not expand the sub menu (the entry gets `mm-active` without an open list, and clicking it
+  does nothing). Use the sub menu entry "Dashboard" instead; this is a behaviour of Joomla's menu script
+  (`admin-menu.es6.js`), not of this extension.
+
 ## 1.18.3 – 2026-12
 
 - **The overview is reachable for course managers.** The sub menu entry "Dashboard" is removed: Joomla checks the
