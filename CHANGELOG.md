@@ -2,6 +2,17 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.18.3 – 2026-12
+
+- **The overview is reachable for course managers.** The sub menu entry "Dashboard" is removed: Joomla checks the
+  right of the linked component (`com_cpanel`), which only administrators have, so everybody else never saw it. The
+  overview opens with the dashboard icon next to "Course Manager" in the menu, which has no such check.
+- **New cards get the access level "Public"** (as the dashboard modules in Joomla's own installation) instead of the
+  site's default access level. With a default such as "Special" the cards were invisible to groups that are not part
+  of that level. A card is still shown only to users with the right "Access Administration Interface" for the
+  component. Existing cards keep their access level; if they are hidden from your managers, set it in
+  *System → Administrator Modules* (position `cpanel-coursemanager`, batch "Set access level").
+
 ## 1.18.2 – 2026-12
 
 - **Prices follow the language.** Amounts are shown with the decimal and thousands separators of the active

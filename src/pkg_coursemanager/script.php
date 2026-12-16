@@ -431,7 +431,9 @@ return new class () implements ServiceProviderInterface {
 
                     // Like InstallerScript::addDashboardMenu() of Joomla: the cards are saved through the model of
                     // com_modules, which also writes the menu assignment (0 = all pages), triggers the save events
-                    // and cleans the module cache.
+                    // and cleans the module cache. The access level is "Public" (1) like the dashboard modules in
+                    // Joomla's base.sql, not the site default: a default of "Special" would hide the cards from
+                    // groups below Registered. The dispatcher still shows a card only with core.manage on the component.
                     $model = $this->app->bootComponent('com_modules')->getMVCFactory()
                         ->createModel('Module', 'Administrator', ['ignore_request' => true]);
                     $ordering = 0;
@@ -449,7 +451,7 @@ return new class () implements ServiceProviderInterface {
                             'position'   => $position,
                             'published'  => $published,
                             'module'     => $module,
-                            'access'     => (int) $this->app->get('access', 1),
+                            'access'     => 1,
                             'showtitle'  => 1,
                             'params'     => ['card' => $card, 'header_icon' => $icon, 'cache' => 0],
                             'client_id'  => 1,
