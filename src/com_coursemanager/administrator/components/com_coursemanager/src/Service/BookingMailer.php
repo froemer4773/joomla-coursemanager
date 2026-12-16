@@ -13,6 +13,7 @@ namespace CourseManager\Component\CourseManager\Administrator\Service;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
+use CourseManager\Component\CourseManager\Administrator\Helper\Deadline;
 use CourseManager\Component\CourseManager\Administrator\Helper\Format;
 use CourseManager\Component\CourseManager\Administrator\Helper\Sessions;
 use Joomla\CMS\Component\ComponentHelper;
@@ -55,7 +56,7 @@ final class BookingMailer
     public const TAGS = [
         'participant_name', 'participant_email', 'participant_phone', 'course_title', 'course_location',
         'trainer_name', 'start_at', 'end_at', 'price', 'status_label', 'sessions', 'sessions_row',
-        'cancel_link', 'open_requests',
+        'cancel_link', 'cancel_until', 'open_requests',
     ];
 
     /**
@@ -203,6 +204,7 @@ final class BookingMailer
                 . ($series !== null && $series->count > 1 ? ' ' . Text::plural('COM_COURSEMANAGER_SERIES_PRICE_FOR_ALL', $series->count) : ''),
             'status_label'      => Text::_($isWaitlist ? 'COM_COURSEMANAGER_MAIL_LABEL_WAITLIST' : 'COM_COURSEMANAGER_MAIL_LABEL_BOOKING'),
             'cancel_link'       => (string) ($extra['cancel_link'] ?? ''),
+            'cancel_until'      => Format::dateTime(Deadline::cancelUntil((string) $context->status, $context->registration_deadline, $context->start_at)),
             'open_requests'     => (string) ($extra['open_requests'] ?? '0'),
         ];
 
@@ -280,6 +282,7 @@ final class BookingMailer
                 $db->quoteName('p.phone', 'participant_phone'),
                 $db->quoteName('d.start_at'),
                 $db->quoteName('d.end_at'),
+                $db->quoteName('d.registration_deadline'),
                 $db->quoteName('d.location'),
                 $db->quoteName('c.title', 'course_title'),
                 $db->quoteName('t.name', 'trainer_name'),

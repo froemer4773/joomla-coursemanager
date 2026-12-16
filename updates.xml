@@ -5,13 +5,13 @@
         <description>Course and booking management for Joomla (component, module, content plugin)</description>
         <element>pkg_coursemanager</element>
         <type>package</type>
-        <version>1.16.1</version>
+        <version>1.17.0</version>
         <client>site</client>
-        <infourl title="Course Manager 1.16.1">https://github.com/froemer4773/joomla-coursemanager/releases/tag/v1.16.1</infourl>
+        <infourl title="Course Manager 1.17.0">https://github.com/froemer4773/joomla-coursemanager/releases/tag/v1.17.0</infourl>
         <downloads>
-            <downloadurl type="full" format="zip">https://github.com/froemer4773/joomla-coursemanager/releases/download/v1.16.1/pkg_coursemanager-1.16.1.zip</downloadurl>
+            <downloadurl type="full" format="zip">https://github.com/froemer4773/joomla-coursemanager/releases/download/v1.17.0/pkg_coursemanager-1.17.0.zip</downloadurl>
         </downloads>
-        <sha512>7013f8e5e87414c164a2aa7eb6c1fa95eac5bd79057f81d2cac51468e4f97a1c67a5d316b543bb0cbb8d2397228fee7ad66b8e98e3b596e5fc503d06d0b79815</sha512>
+        <sha512>9f5142e108df9c712e86a3c453d21eca9683feb2621e8c4a663f42d9fbeb092f14b0233cc67cfc5a5de5aad957d27c37c731756a7ea4f6eac4dcab259c14978a</sha512>
         <tags>
             <tag>stable</tag>
         </tags>

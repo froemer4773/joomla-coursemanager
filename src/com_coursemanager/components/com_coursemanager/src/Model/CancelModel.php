@@ -13,6 +13,7 @@ namespace CourseManager\Component\CourseManager\Site\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
+use CourseManager\Component\CourseManager\Administrator\Helper\Deadline;
 use CourseManager\Component\CourseManager\Site\Exception\BookingException;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -65,7 +66,8 @@ class CancelModel extends BaseDatabaseModel
         }
 
         // Deadline is evaluated now (the date may have been moved since the mail was sent).
-        $info->cancel_until = $info->registration_deadline ?: $info->start_at;
+        $info->queued       = \in_array($info->status, BookingStatus::queued(), true);
+        $info->cancel_until = Deadline::cancelUntil($info->status, $info->registration_deadline, $info->start_at);
         $info->cancelled    = $info->status === BookingStatus::Cancelled->value;
         $info->expired      = Factory::getDate()->toUnix() >= Factory::getDate($info->cancel_until)->toUnix();
 

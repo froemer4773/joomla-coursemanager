@@ -19,7 +19,7 @@ stehen.
 
 | Version | Neu |
 |---|---|
-| 1.16 | **Stornobestätigung:** Besucher, die über den Link der Buchungsmail stornieren, bekommen eine Bestätigungsmail; 1.16.1: Datum und Uhrzeit folgen der Sprache der Seite (Joomla-Sprachkonstanten) |
+| 1.16 | **Stornobestätigung:** Besucher, die über den Link der Buchungsmail stornieren, bekommen eine Bestätigungsmail; 1.16.1: Datum und Uhrzeit folgen der Sprache der Seite (Joomla-Sprachkonstanten); 1.17: Anmeldeschluss ist Pflicht und beendet die kostenfreie Stornierung (`{CANCEL_UNTIL}` in den Mails), Wartelisteneinträge sind zurückziehbar |
 | 1.15 | **Joomla-Standard überall:** Mail-Absender und Antwortadresse je Mail-Vorlage, Rechte nur über Joomla-Berechtigungen, Spam-Schutz durch das Joomla-Captcha (eigener Honeypot und Rate-Limit entfallen). 1.15.5 behebt den Mailversand und die beim Update angelegten Mail-Vorlagen; Mail-Vorlagen → Optionen → Mail-Format auf „Beide“ oder „HTML“ stellen |
 | 1.14 | **Mails nutzen die Joomla-Mail-Vorlagen** (System → Mail-Vorlagen): der eigene Vorlageneditor entfällt, bearbeitete Texte werden beim Update übernommen |
 | 1.13 | **Buchungsformular auf Joomlas Formular-Framework** mit dem Captcha aus der Globalen Konfiguration |

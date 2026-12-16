@@ -13,6 +13,7 @@ namespace CourseManager\Component\CourseManager\Site\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
+use CourseManager\Component\CourseManager\Administrator\Helper\Deadline;
 use CourseManager\Component\CourseManager\Administrator\Table\BookingTable;
 use CourseManager\Component\CourseManager\Administrator\Table\ParticipantTable;
 use CourseManager\Component\CourseManager\Site\Exception\BookingException;
@@ -125,7 +126,7 @@ class BookingModel extends FormModel
             }
 
             $token = bin2hex(random_bytes(32));
-            $this->storeToken((int) $booking->id, $token, $date->registration_deadline ?: $date->start_at);
+            $this->storeToken((int) $booking->id, $token, Deadline::cancelUntil($status, $date->registration_deadline, $date->start_at));
 
             $db->transactionCommit();
         } catch (\Throwable $e) {

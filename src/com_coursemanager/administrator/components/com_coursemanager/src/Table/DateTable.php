@@ -48,6 +48,19 @@ class DateTable extends AbstractTable
             return false;
         }
 
+        // The registration deadline is also the end of the free cancellation, so every date needs one.
+        if (empty($this->registration_deadline)) {
+            $this->setError(Text::_('COM_COURSEMANAGER_ERROR_DEADLINE_REQUIRED'));
+
+            return false;
+        }
+
+        if ($this->registration_deadline > $this->start_at) {
+            $this->setError(Text::_('COM_COURSEMANAGER_ERROR_DEADLINE_AFTER_START'));
+
+            return false;
+        }
+
         // Linked records must exist.
         if (!$this->recordExists('#__coursemanager_courses', (int) $this->course_id)) {
             $this->setError(Text::_('COM_COURSEMANAGER_ERROR_COURSE_NOT_FOUND'));

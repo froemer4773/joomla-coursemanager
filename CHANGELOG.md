@@ -2,6 +2,17 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.17.0 – 2026-12
+
+- **Registration deadline is required and ends the free cancellation:** every date needs a registration deadline
+  (it must not be after the start). It is the end of the free cancellation, so operators can state it in their
+  terms by reference to the date. It is shown in the date list and in the booking dialog, and the new mail
+  placeholder `{CANCEL_UNTIL}` prints it in the mails (default texts of the confirmation mail include it).
+  Existing dates without a deadline keep working (the start counts), but need a deadline the next time they are saved.
+- **Waiting list entries and requests can be withdrawn until the start** with the link of the mail (non-binding),
+  also after the registration deadline.
+- Hints after the end of the cancellation period refer to the operator's cancellation terms.
+
 ## 1.16.1 – 2026-12
 
 - **Date and time format follows the site language:** dates and times were output in a fixed German pattern

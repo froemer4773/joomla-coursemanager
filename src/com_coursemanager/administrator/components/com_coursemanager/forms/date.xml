@@ -35,7 +35,7 @@
         <field name="registrations_count" type="number" label="COM_COURSEMANAGER_FIELD_REGISTRATIONS_COUNT_LABEL"
                description="COM_COURSEMANAGER_FIELD_REGISTRATIONS_COUNT_DESC" min="0" default="0" filter="integer" />
         <field name="registration_deadline" type="calendar" label="COM_COURSEMANAGER_FIELD_DEADLINE_LABEL"
-               description="COM_COURSEMANAGER_FIELD_DEADLINE_DESC" showtime="true" translateformat="true" filter="user_utc" />
+               description="COM_COURSEMANAGER_FIELD_DEADLINE_DESC" required="true" showtime="true" translateformat="true" filter="user_utc" />
         <field name="notes" type="textarea" label="COM_COURSEMANAGER_FIELD_NOTES_LABEL" rows="4" filter="string" />
     </fieldset>
     <fieldset name="series">

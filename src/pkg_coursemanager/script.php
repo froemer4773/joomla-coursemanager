@@ -270,7 +270,7 @@ return new class () implements ServiceProviderInterface {
                 private const MAIL_TAGS = [
                     'participant_name', 'participant_email', 'participant_phone', 'course_title', 'course_location',
                     'trainer_name', 'start_at', 'end_at', 'price', 'status_label', 'sessions', 'sessions_row',
-                    'cancel_link', 'open_requests',
+                    'cancel_link', 'cancel_until', 'open_requests',
                 ];
 
                 /**

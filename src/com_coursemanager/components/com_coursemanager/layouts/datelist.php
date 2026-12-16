@@ -134,6 +134,7 @@ $closeIcon = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"
                                     data-when="<?php echo $e($when); ?>"
                                     data-when-label="<?php echo $e(Text::_($series ? 'COM_COURSEMANAGER_FACT_PERIOD' : 'COM_COURSEMANAGER_FACT_DATE')); ?>"
                                     data-location="<?php echo $e($item->location); ?>"
+                                    data-deadline="<?php echo $item->registration_deadline && !$item->waitlist_only ? $e(Format::dateTime($item->registration_deadline)) : ''; ?>"
                                     data-scope="<?php echo $series ? $e(Text::plural('COM_COURSEMANAGER_SERIES_N_SESSIONS', $series->count)) : ''; ?>"
                                     data-summary="<?php echo $e($item->course_title . ' – ' . $when . ($item->location ? ' – ' . $item->location : '')); ?>">
                                 <?php echo $e($item->waitlist_only ? $displayData['waitlistLabel'] : $displayData['bookLabel']); ?>
@@ -168,6 +169,10 @@ $closeIcon = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"
                         <div data-cm-fact-row>
                             <dt><?php echo Text::_('COM_COURSEMANAGER_COL_LOCATION'); ?></dt>
                             <dd data-cm-fact="location"></dd>
+                        </div>
+                        <div data-cm-fact-row>
+                            <dt><?php echo Text::_('COM_COURSEMANAGER_FACT_DEADLINE'); ?></dt>
+                            <dd data-cm-fact="deadline"></dd>
                         </div>
                         <div data-cm-fact-row>
                             <dt><?php echo Text::_('COM_COURSEMANAGER_FACT_SCOPE'); ?></dt>

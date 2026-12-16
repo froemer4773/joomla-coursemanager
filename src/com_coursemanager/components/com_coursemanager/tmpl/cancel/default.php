@@ -38,7 +38,7 @@ $info = $this->info;
         <?php elseif ($info->expired) : ?>
             <div class="alert alert-warning"><?php echo Text::sprintf('COM_COURSEMANAGER_CANCEL_EXPIRED_UNTIL', Format::dateTime($info->cancel_until)); ?></div>
         <?php else : ?>
-            <p><?php echo Text::sprintf('COM_COURSEMANAGER_CANCEL_QUESTION', Format::dateTime($info->cancel_until)); ?></p>
+            <p><?php echo Text::sprintf($info->queued ? 'COM_COURSEMANAGER_CANCEL_QUESTION_QUEUED' : 'COM_COURSEMANAGER_CANCEL_QUESTION', Format::dateTime($info->cancel_until)); ?></p>
             <form method="post" action="<?php echo Route::_('index.php?option=com_coursemanager&task=cancel.confirm'); ?>">
                 <input type="hidden" name="token" value="<?php echo $this->escape($this->token); ?>">
                 <?php echo HTMLHelper::_('form.token'); ?>
