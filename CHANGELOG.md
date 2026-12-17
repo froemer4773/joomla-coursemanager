@@ -2,6 +2,11 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.18.6 – 2026-12
+
+- **Fixed: the number of dates in the course list led to an empty list** if the dates of that course were
+  inactive (since 1.18.5). The link now sets the status filter to "All", so the list matches the number.
+
 ## 1.18.5 – 2026-12
 
 - **The list of course dates hides inactive dates by default.** Active and cancelled dates are shown; select

@@ -84,7 +84,7 @@ $canEdit   = $user->authorise('core.edit', 'com_coursemanager');
                                     </th>
                                     <td class="d-none d-md-table-cell small"><?php echo $this->escape(Format::preview($item->description)); ?></td>
                                     <td class="text-center d-none d-md-table-cell">
-                                        <a href="<?php echo Route::_('index.php?option=com_coursemanager&view=dates&filter[course_id]=' . (int) $item->id); ?>">
+                                        <a href="<?php echo Route::_('index.php?option=com_coursemanager&view=dates&filter[course_id]=' . (int) $item->id . '&filter[status]=*'); ?>">
                                             <?php echo (int) $item->dates_count; ?>
                                         </a>
                                     </td>
