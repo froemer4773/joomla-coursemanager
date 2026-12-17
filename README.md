@@ -20,6 +20,7 @@ page.
 
 | Version | New |
 |---|---|
+| 1.19 | **The search field can be hidden:** `searchbox="0"` in the content plugin placeholder, e.g. for a fixed date list of one course inside an article |
 | 1.18 | **Overview page with cards you arrange yourself:** needs action (open payments, refunds, requests, waiting lists), upcoming dates, dates that need attention, bookings per week, money of the month, activities. Cards are administrator modules (order, title, icon, publishing in System → Administrator Modules); since 1.18.1 on Joomla's own dashboard; since 1.18.5 the list of dates hides inactive dates and shows the newest first (1.18.6: the date count in the course list opens all dates of the course) |
 | 1.16 | **Cancellation confirmation:** visitors who cancel with the link of the booking mail get a confirmation mail; 1.16.1: dates and times follow the language of the site (Joomla language constants); 1.17: registration deadline is required and ends the free cancellation (`{CANCEL_UNTIL}` in mails), waiting list entries can be withdrawn |
 | 1.15 | **Joomla standard everywhere:** mail sender and reply-to per mail template, permissions only through Joomla permissions, spam protection by Joomla's captcha (own honeypot and rate limit removed). 1.15.5 fixes mail sending and the mail templates created on update; set Mail Templates → Options → Mail Format to “Both” or “HTML” |
@@ -245,12 +246,14 @@ Write a placeholder into an article:
 ```
 {coursemanager}
 {coursemanager search="Yoga" limit="3"}
+{coursemanager search="Kids yoga" searchbox="0"}
 {coursemanager courses="3,5" book="Sign up" waitlist="Join list" embed="1"}
 ```
 
 | Attribute | Meaning |
 |---|---|
 | `search` | Preset search |
+| `searchbox` | `0` = hide the search field; the preset search still filters |
 | `courses` | Comma-separated course IDs |
 | `limit` | Number of dates |
 | `book`, `waitlist` | Button texts |

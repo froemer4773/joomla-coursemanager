@@ -29,7 +29,7 @@ final class DateListRenderer
     private static int $instance = 0;
 
     /**
-     * @param array{course_ids?: list<int>, limit?: int, search?: string, embed?: bool, book_label?: string, waitlist_label?: string} $options
+     * @param array{course_ids?: list<int>, limit?: int, search?: string, search_box?: bool, embed?: bool, book_label?: string, waitlist_label?: string} $options
      */
     public static function render(array $options = []): string
     {
@@ -81,6 +81,7 @@ final class DateListRenderer
             'form'         => $form,
             'items'        => $items,
             'search'       => trim((string) ($options['search'] ?? '')),
+            'searchBox'    => (bool) ($options['search_box'] ?? true),
             'embed'        => !empty($options['embed']),
             'bookLabel'    => trim((string) ($options['book_label'] ?? '')) ?: Text::_('COM_COURSEMANAGER_BOOK'),
             'waitlistLabel' => trim((string) ($options['waitlist_label'] ?? '')) ?: Text::_('COM_COURSEMANAGER_WAITLIST'),

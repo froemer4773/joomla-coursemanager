@@ -40,11 +40,16 @@ $closeIcon = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"
     <?php if (!$items) : ?>
         <p class="cm-empty"><?php echo Text::_('COM_COURSEMANAGER_NO_DATES'); ?></p>
     <?php else : ?>
-        <div class="cm-search mb-3">
-            <label class="visually-hidden" for="<?php echo $id; ?>-search"><?php echo Text::_('COM_COURSEMANAGER_SEARCH_LABEL'); ?></label>
-            <input type="search" class="form-control" id="<?php echo $id; ?>-search" data-cm-search
-                   placeholder="<?php echo $e(Text::_('COM_COURSEMANAGER_SEARCH_PLACEHOLDER')); ?>" value="<?php echo $e($displayData['search']); ?>">
-        </div>
+        <?php if ($displayData['searchBox'] ?? true) : ?>
+            <div class="cm-search mb-3">
+                <label class="visually-hidden" for="<?php echo $id; ?>-search"><?php echo Text::_('COM_COURSEMANAGER_SEARCH_LABEL'); ?></label>
+                <input type="search" class="form-control" id="<?php echo $id; ?>-search" data-cm-search
+                       placeholder="<?php echo $e(Text::_('COM_COURSEMANAGER_SEARCH_PLACEHOLDER')); ?>" value="<?php echo $e($displayData['search']); ?>">
+            </div>
+        <?php else : ?>
+            <?php // The preset search still filters the rows: the script reads this field. ?>
+            <input type="hidden" data-cm-search value="<?php echo $e($displayData['search']); ?>">
+        <?php endif; ?>
 
         <table class="table cm-table">
             <caption class="visually-hidden"><?php echo Text::_('COM_COURSEMANAGER_DATES_CAPTION'); ?></caption>

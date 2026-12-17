@@ -20,6 +20,7 @@ stehen.
 
 | Version | Neu |
 |---|---|
+| 1.19 | **Suchfeld ausblendbar:** `searchbox="0"` im Platzhalter des Inhalts-Plugins, z. B. für eine feste Terminliste zu einem Kurs im Beitrag |
 | 1.18 | **Übersichtsseite mit Karten, die Sie selbst anordnen:** Handlungsbedarf (offene Zahlungen, Erstattungen, Anfragen, Wartelisten), nächste Termine, Termine mit Aufmerksamkeitsbedarf, Buchungen pro Woche, Geld im Monat, Aktivitäten. Die Karten sind Administrator-Module (Reihenfolge, Titel, Symbol und Veröffentlichung unter System → Administrator-Module); seit 1.18.1 im Joomla-eigenen Dashboard; seit 1.18.5 blendet die Terminliste inaktive Termine aus und zeigt die neuesten oben (1.18.6: die Terminanzahl in der Kursliste öffnet alle Termine des Kurses) |
 | 1.16 | **Stornobestätigung:** Besucher, die über den Link der Buchungsmail stornieren, bekommen eine Bestätigungsmail; 1.16.1: Datum und Uhrzeit folgen der Sprache der Seite (Joomla-Sprachkonstanten); 1.17: Anmeldeschluss ist Pflicht und beendet die kostenfreie Stornierung (`{CANCEL_UNTIL}` in den Mails), Wartelisteneinträge sind zurückziehbar |
 | 1.15 | **Joomla-Standard überall:** Mail-Absender und Antwortadresse je Mail-Vorlage, Rechte nur über Joomla-Berechtigungen, Spam-Schutz durch das Joomla-Captcha (eigener Honeypot und Rate-Limit entfallen). 1.15.5 behebt den Mailversand und die beim Update angelegten Mail-Vorlagen; Mail-Vorlagen → Optionen → Mail-Format auf „Beide“ oder „HTML“ stellen |
@@ -251,12 +252,14 @@ Platzhalter in einen Beitrag schreiben:
 ```
 {coursemanager}
 {coursemanager search="Yoga" limit="3"}
+{coursemanager search="Kinder-Yoga" searchbox="0"}
 {coursemanager courses="3,5" book="Anmelden" waitlist="Auf die Warteliste" embed="1"}
 ```
 
 | Attribut | Bedeutung |
 |---|---|
 | `search` | Suche vorbelegen |
+| `searchbox` | `0` = Suchfeld ausblenden; die vorbelegte Suche filtert weiter |
 | `courses` | Kurs-IDs, mit Komma getrennt |
 | `limit` | Anzahl Termine |
 | `book`, `waitlist` | Button-Texte |

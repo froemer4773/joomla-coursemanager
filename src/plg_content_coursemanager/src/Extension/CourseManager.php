@@ -20,7 +20,7 @@ use Joomla\Event\SubscriberInterface;
 
 /**
  * Shortcode for the date list with booking in articles, e.g.
- * {coursemanager search="Yoga" courses="3,5" limit="4" book="Anmelden" waitlist="Vormerken" embed="1"}
+ * {coursemanager search="Yoga" courses="3,5" limit="4" book="Anmelden" waitlist="Vormerken" embed="1" searchbox="0"}
  * No own booking logic: the list comes from the component (DateListRenderer).
  */
 final class CourseManager extends CMSPlugin implements SubscriberInterface
@@ -82,7 +82,7 @@ final class CourseManager extends CMSPlugin implements SubscriberInterface
      * Attributes of the shortcode: key="value", key='value' or key=value. Editors often store
      * quotes as entities, therefore the string is decoded first.
      *
-     * @return array{course_ids: list<int>, limit: int, search: string, embed: bool, book_label: string, waitlist_label: string}
+     * @return array{course_ids: list<int>, limit: int, search: string, search_box: bool, embed: bool, book_label: string, waitlist_label: string}
      */
     private function options(string $attributes): array
     {
@@ -101,6 +101,7 @@ final class CourseManager extends CMSPlugin implements SubscriberInterface
             'course_ids'     => $courses,
             'limit'          => max(0, (int) ($values['limit'] ?? 0)),
             'search'         => (string) ($values['search'] ?? ''),
+            'search_box'     => !\in_array(strtolower($values['searchbox'] ?? ''), ['0', 'no', 'false', 'nein', 'off', 'aus'], true),
             'embed'          => \in_array(strtolower($values['embed'] ?? ''), ['1', 'yes', 'true', 'ja'], true),
             'book_label'     => (string) ($values['book'] ?? ''),
             'waitlist_label' => (string) ($values['waitlist'] ?? ''),

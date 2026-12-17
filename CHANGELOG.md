@@ -2,6 +2,11 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.19.0 – 2026-12
+
+- **New: the content plugin can hide the search field** with `searchbox="0"`, e.g.
+  `{coursemanager search="Kids yoga" searchbox="0"}`. The preset search still filters the list.
+
 ## 1.18.6 – 2026-12
 
 - **Fixed: the number of dates in the course list led to an empty list** if the dates of that course were
