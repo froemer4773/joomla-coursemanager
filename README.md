@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" alt="Course Manager logo" width="480">
+</p>
+
 # Course Manager for Joomla 6
 
 Course and booking management for Joomla: publish your course dates, let visitors book online,

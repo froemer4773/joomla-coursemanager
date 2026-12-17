@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" alt="Logo der Kursverwaltung" width="480">
+</p>
+
 # Kursverwaltung für Joomla 6 (Course Manager)
 
 Kurs- und Buchungsverwaltung für Joomla: Termine veröffentlichen, Besucher online buchen lassen,
