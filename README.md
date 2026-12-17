@@ -20,7 +20,7 @@ page.
 
 | Version | New |
 |---|---|
-| 1.18 | **Overview page with cards you arrange yourself:** needs action (open payments, refunds, requests, waiting lists), upcoming dates, dates that need attention, bookings per week, money of the month, activities. Cards are administrator modules (order, title, icon, publishing in System → Administrator Modules); since 1.18.1 on Joomla's own dashboard |
+| 1.18 | **Overview page with cards you arrange yourself:** needs action (open payments, refunds, requests, waiting lists), upcoming dates, dates that need attention, bookings per week, money of the month, activities. Cards are administrator modules (order, title, icon, publishing in System → Administrator Modules); since 1.18.1 on Joomla's own dashboard; since 1.18.5 the list of dates hides inactive dates and shows the newest first |
 | 1.16 | **Cancellation confirmation:** visitors who cancel with the link of the booking mail get a confirmation mail; 1.16.1: dates and times follow the language of the site (Joomla language constants); 1.17: registration deadline is required and ends the free cancellation (`{CANCEL_UNTIL}` in mails), waiting list entries can be withdrawn |
 | 1.15 | **Joomla standard everywhere:** mail sender and reply-to per mail template, permissions only through Joomla permissions, spam protection by Joomla's captcha (own honeypot and rate limit removed). 1.15.5 fixes mail sending and the mail templates created on update; set Mail Templates → Options → Mail Format to “Both” or “HTML” |
 | 1.14 | **Mails use Joomla's mail templates** (System → Mail Templates): the own template editor is gone, edited texts are carried over on update |

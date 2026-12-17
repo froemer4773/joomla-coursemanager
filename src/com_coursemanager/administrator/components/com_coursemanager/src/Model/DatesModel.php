@@ -19,7 +19,8 @@ use Joomla\Database\ParameterType;
 use CourseManager\Component\CourseManager\Administrator\Enum\BookingStatus;
 
 /**
- * List of course dates. Default ordering: start ascending.
+ * List of course dates. Default ordering: start descending (newest first).
+ * Without a status filter inactive dates are hidden; "*" shows all.
  * "booked_count" follows the unified counting rule (offen + bestaetigt).
  */
 class DatesModel extends ListModel
@@ -46,7 +47,7 @@ class DatesModel extends ListModel
         parent::__construct($config, $factory);
     }
 
-    protected function populateState($ordering = 'a.start_at', $direction = 'ASC'): void
+    protected function populateState($ordering = 'a.start_at', $direction = 'DESC'): void
     {
         parent::populateState($ordering, $direction);
     }
@@ -93,7 +94,11 @@ class DatesModel extends ListModel
 
         $status = (string) $this->getState('filter.status');
 
-        if ($status !== '') {
+        if ($status === '') {
+            $hidden = 'inactive';
+            $query->where($db->quoteName('a.status') . ' <> :hidden')
+                ->bind(':hidden', $hidden);
+        } elseif ($status !== '*') {
             $query->where($db->quoteName('a.status') . ' = :status')
                 ->bind(':status', $status);
         }
@@ -127,7 +132,7 @@ class DatesModel extends ListModel
         }
 
         $ordering  = $this->getState('list.ordering', 'a.start_at');
-        $direction = strtoupper($this->getState('list.direction', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        $direction = strtoupper($this->getState('list.direction', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
         $query->order($db->escape($ordering) . ' ' . $direction);
 
         return $query;

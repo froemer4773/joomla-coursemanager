@@ -2,6 +2,13 @@
 
 All notable changes to Course Manager for Joomla.
 
+## 1.18.5 – 2026-12
+
+- **The list of course dates hides inactive dates by default.** Active and cancelled dates are shown; select
+  "Inactive" or "All" in the status filter to see the others (as Joomla's article list does with its own states).
+- **Newest dates first.** The list is sorted by start date, descending. Joomla remembers filters and sorting for
+  the session: if you still see the old order, use "Clear" in the search tools or log in again.
+
 ## 1.18.4 – 2026-12
 
 - **The sub menu entry "Dashboard" is back, now visible for everybody who may manage the component.** Its link has
